@@ -1,0 +1,19 @@
+{
+  "schema_version": "agora-course-v1",
+  "course_id": "urbanismo-ii-arc-1039",
+  "title": "Urbanismo II",
+  "code": "ARC-1039",
+  "program": "Arquitectura",
+  "semester": 7,
+  "instructors": [
+    { "id": "urbanismo-ii-docente", "name": "Docente de Urbanismo II" }
+  ],
+  "course_competency": "Diseña y estructura soluciones urbanas que respondan a problemáticas actuales con una visión estratégica y metodológica para mejorar el hábitat humano.",
+  "unit": {
+    "id": "unidad-2",
+    "title": "Metodología para la planeación estratégica de ciudades",
+    "competency": "Demuestra dominio del proceso de la metodología de la planeación estratégica para aplicarla a la solución de un problema urbano específico.",
+    "steps": ["Arranque del plan", "Caracterización del modelo de desarrollo", "Análisis interno y externo", "Formulación de la visión estratégica", "Desarrollo de estrategias", "Implantación", "Revisión"]
+  },
+  "source": "Urbanismo II.pdf, TecNM, mayo de 2016, pp. 1-5"
+}

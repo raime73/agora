@@ -1,0 +1,59 @@
+# Ágora: piloto de defensa oral de aprendizaje
+
+Ágora permite entregar un trabajo, reconocer la materia, actividad y docente, y sostener una entrevista de voz sobre decisiones reales de la entrega. La voz pregunta sin enseñar ni calificar en vivo. Después, el docente puede solicitar una valoración de comprensión con evidencia y revisar la grabación.
+
+Diagramas en imagen: [docente](docs/imagenes/agora-docente.png), [estudiante](docs/imagenes/agora-estudiante.png) y [arquitectura](docs/imagenes/agora-arquitectura.png). Las versiones explicadas están en [operación docente](docs/DIAGRAMA_DOCENTE.md), [recorrido del alumno](docs/DIAGRAMA_ESTUDIANTE.md) y [mapa de componentes](docs/ARQUITECTURA_OPERATIVA.md). El docente puede llenar la [ficha Word](docs/PLANTILLA_DOCENTE_AGORA.docx); la skill local [word-a-json-agora](skills/word-a-json-agora/SKILL.md) la convierte en los JSON de materia y actividad.
+
+El [contrato de contenido](docs/CONTRATO_JSON_DOCENTE.md) explica cómo cada tema del JSON guía la interpretación del trabajo y la formulación de preguntas sin revelar respuestas.
+
+## Arranque local
+
+1. Copiar `.env.example` a `.env` y sustituir los marcadores por una clave propia de OpenAI y una clave privada para la revisión docente. En este equipo el `.env` local ya está configurado; nunca debe subirse a GitHub.
+2. En esta carpeta, ejecutar `npm start` con Node.js 20 o posterior. No hay dependencias npm.
+3. Abrir `http://127.0.0.1:3100` en Chrome o Edge recientes y permitir cámara y micrófono.
+4. El estudiante elige materia, docente y actividad, escribe matrícula, nombre y equipo, selecciona su eje y adjunta el reporte del equipo en PDF con texto seleccionable, TXT o Markdown. Si la bitácora individual «Yo + IA» está separada, la adjunta en el segundo campo.
+5. Para la revisión docente, usar la clave `AGORA_TEACHER_TOKEN` guardada en el `.env` local. La clave de OpenAI no se presenta en la interfaz.
+
+La clave `OPENAI_API_KEY` del paciente simulado se copió a `Agora/.env` sólo para este entorno local, tal como solicitó el propietario. `.env` tiene permisos `0600` y está excluido del control de versiones. Cambiar la clave en el proyecto de paciente **no** actualiza automáticamente esta copia.
+
+## Configurar otra actividad
+
+El docente llena `docs/PLANTILLA_DOCENTE_AGORA.docx` y puede pedir a Codex: «Usa `$word-a-json-agora` con esta ficha para generar la materia y la actividad». La skill entrega ambos JSON para revisión y señala los campos o pesos faltantes. También se puede ejecutar el conversor directamente con `python3 skills/word-a-json-agora/scripts/convert.py FICHA.docx --output-dir SALIDA`. Una vez revisados, se colocan los archivos en `config/courses/` y `config/assignments/` y se reinicia Ágora. No se sobrescribe una actividad que ya tenga entrevistas: se crea otra versión.
+
+## Modelos
+
+| Función | Paciente simulado | Evaluador Hackathon | Ágora |
+|---|---|---|---|
+| Voz | `gpt-realtime` | `gpt-realtime-2` por defecto en código | `gpt-realtime-2` |
+| Transcripción de entrada | `gpt-4o-mini-transcribe` | Configurable | `gpt-live-transcribe` |
+| Interpretación y valoración | Documento de diseño: `gpt-5.4-mini` | `gpt-4o-2024-11-20` para evaluación integral; S2 configurable | `gpt-6-sol` |
+
+Ágora usa la misma **API Realtime por WebRTC** y la misma cuenta de OpenAI que paciente simulado, pero usa un modelo de voz y otro de texto para planear y valorar. Los tres modelos son configurables en `.env`. `gpt-realtime-2` no produce la nota: sólo pronuncia preguntas; `gpt-6-sol` prepara preguntas y clasifica evidencia. La aritmética de la rúbrica se hace en el servidor.
+
+Para controlar consumo, las llamadas de texto usan razonamiento bajo, límites de salida por tarea y fragmentos acotados del reporte y la bitácora. El servidor registra únicamente los conteos de tokens de entrada y salida de cada llamada, sin imprimir los trabajos ni la clave. Los límites pueden requerir ajuste tras probar entregas reales largas.
+
+## Contratos de contenido
+
+- `config/courses/urbanismo-ii.json`: datos duraderos de Urbanismo II y competencia de la unidad.
+- `config/assignments/urbanismo-ii-u2-proyecto1.json`: encargo versionado con mapa de conocimientos, evidencias a buscar, decisiones a explorar, rúbrica del documento y defensa oral.
+- `config/schemas/assignment-v2.schema.json`: contrato de estructura para actividades nuevas.
+- `data/submissions/*.json`: entregas vinculadas a materia, actividad, docente, matrícula y equipo. El reporte del equipo y la bitácora individual opcional quedan en `data/files/`.
+- `data/sessions/*.json`: plan, turnos, copia de la versión del encargo, hash, grabaciones y evaluaciones. La copia impide que un cambio posterior al JSON altere la valoración de una entrevista ya hecha. El video y audio separado quedan en `data/media/`.
+
+La persona docente en el catálogo tiene un nombre genérico porque los PDF no identifican inequívocamente su nombre completo. Editar `instructors` en el JSON de materia antes de usarlo con un grupo real.
+
+## Conducta del entrevistador
+
+Ágora genera una pregunta inicial por cada criterio de defensa. Puede formular hasta tres repreguntas adicionales, siempre ligadas a la respuesta previa. La entrevista pregunta por fundamento, evidencia, alternativas, límites y contribución individual. El planificador distingue el reporte colectivo de la bitácora personal y pregunta por la autoría sin suponerla. No corrige, felicita, revela respuestas ni sugiere pasos durante la conversación. El modelo de voz pronuncia preguntas elaboradas por el planificador; el servidor conserva el texto esperado y la transcripción de lo pronunciado cuando está disponible.
+
+La valoración posterior usa sólo la entrega y las respuestas, conserva citas por criterio y calcula el total con los pesos del JSON. Si faltan criterios, citas verificables o hubo una falla de seguimiento, deja la nota pendiente de revisión humana. La rúbrica del reporte original se conserva como referencia docente y **no** se confunde con la rúbrica oral propuesta.
+
+## Video y señales multimodales
+
+Se graba el video del estudiante y la conversación completa. El micrófono del estudiante se guarda también en una pista separada. Desde el panel docente se puede ejecutar la cadena facial y vocal existente del proyecto de paciente simulado (`scripts/analyze_emotions.py` y `scripts/analyze_voice.py`). Requiere `ffmpeg`, Python y los paquetes y pesos usados allí. Para habilitarlo, crear un entorno en esta carpeta con `python3 -m venv .venv` e instalar `../paciente-simulado/scripts/requirements.txt` en ese entorno; el servidor lo detecta al iniciar. El modelo vocal descarga pesos grandes en su primera ejecución. Si faltan dependencias, se muestra `unavailable`. Los resultados son exploratorios; no se interpretan como sentimientos internos ni afectan la nota de aprendizaje.
+
+## Estado y límites del piloto
+
+Esta versión se vincula a una entrega cargada en Ágora. La búsqueda usa matrícula y nombre, sin autenticación institucional. El servidor sólo escucha en `127.0.0.1`; **no debe publicarse en Internet** con este mecanismo de identidad. Para un despliegue escolar faltan inicio de sesión institucional, roles, cifrado, retención/borrado, accesibilidad, recuperación de sesiones, manejo de PDF escaneado y pruebas con alumnos reales. El ejemplo recibido es una consigna, no una entrega estudiantil; aún no se ha comprobado la personalización de preguntas con un trabajo auténtico.
+
+El análisis facial y vocal es opcional y posterior. Su ausencia no invalida una entrevista correctamente registrada. Las notas orales requieren calibración con docentes antes de usarse como calificación oficial.

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agora.local/schemas/assignment-v2.schema.json",
+  "title": "Actividad de defensa oral Ágora v2",
+  "type": "object",
+  "required": ["schema_version", "assignment_id", "version", "course_id", "title", "case_study", "modality", "axes", "learning_goals", "artifact_expectations", "knowledge_topics", "oral_rubric", "interview_policy", "question_generation"],
+  "properties": {
+    "schema_version": { "const": "agora-assignment-v2" },
+    "assignment_id": { "type": "string", "minLength": 3 },
+    "version": { "type": "string", "minLength": 1 },
+    "course_id": { "type": "string", "minLength": 3 },
+    "title": { "type": "string", "minLength": 3 },
+    "case_study": { "type": "string" },
+    "modality": { "type": "string" },
+    "principle": { "type": "string" },
+    "source": { "type": "string" },
+    "axes": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "learning_goals": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "artifact_expectations": {
+      "type": "object", "required": ["report", "individual_log"],
+      "properties": {
+        "report": { "$ref": "#/$defs/artifact" },
+        "individual_log": { "$ref": "#/$defs/artifact" }
+      }, "additionalProperties": false
+    },
+    "knowledge_topics": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/topic" } },
+    "oral_rubric": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rubricItem" } },
+    "report_rubric": { "type": "array", "items": { "$ref": "#/$defs/reportRubricItem" } },
+    "interview_policy": {
+      "type": "object", "required": ["target_questions", "max_questions", "max_followups_per_topic", "style", "prohibitions"],
+      "properties": {
+        "target_questions": { "type": "integer", "minimum": 1 },
+        "max_questions": { "type": "integer", "minimum": 1 },
+        "max_followups_per_topic": { "type": "integer", "minimum": 0 },
+        "style": { "type": "string" },
+        "prohibitions": { "type": "array", "items": { "type": "string" } }
+      }, "additionalProperties": false
+    },
+    "question_generation": {
+      "type": "object", "required": ["selection_rule", "one_question_at_a_time", "no_expected_answer_in_question", "no_correction_during_interview"],
+      "properties": {
+        "selection_rule": { "type": "string" },
+        "one_question_at_a_time": { "const": true },
+        "no_expected_answer_in_question": { "const": true },
+        "no_correction_during_interview": { "const": true }
+      }, "additionalProperties": false
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "artifact": {
+      "type": "object", "required": ["scope", "required", "look_for"],
+      "properties": {
+        "scope": { "enum": ["team", "individual"] },
+        "required": { "type": "boolean" },
+        "look_for": { "type": "array", "items": { "type": "string" } }
+      }, "additionalProperties": false
+    },
+    "rubricItem": {
+      "type": "object", "required": ["id", "label", "weight", "anchor"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "weight": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "anchor": { "type": "string", "minLength": 1 }
+      }, "additionalProperties": true
+    },
+    "reportRubricItem": {
+      "type": "object", "required": ["id", "label", "weight", "teacher_anchor"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "weight": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "teacher_anchor": { "type": "string", "minLength": 1 }
+      }, "additionalProperties": true
+    },
+    "topic": {
+      "type": "object",
+      "required": ["criterion_id", "title", "weight", "core_understanding", "why_relevant", "question_focus", "artifact_sources", "artifact_cues", "evidence_to_find", "decisions_to_probe", "reflection_lenses", "acceptable_variations", "avoid_assuming"],
+      "properties": {
+        "criterion_id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "weight": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "core_understanding": { "type": "string", "minLength": 20 },
+        "why_relevant": { "type": "string", "minLength": 10 },
+        "question_focus": { "type": "string", "minLength": 10 },
+        "artifact_sources": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["report", "individual_log"] } },
+        "artifact_cues": { "type": "array", "items": { "type": "string" } },
+        "evidence_to_find": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "decisions_to_probe": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "reflection_lenses": { "type": "array", "minItems": 1, "items": { "enum": ["fundamento", "verificación", "conexión", "alternativa", "consecuencia", "límite", "transferencia", "revisión", "autoría"] } },
+        "acceptable_variations": { "type": "array", "items": { "type": "string" } },
+        "avoid_assuming": { "type": "array", "items": { "type": "string" } }
+      }, "additionalProperties": false
+    }
+  }
+}

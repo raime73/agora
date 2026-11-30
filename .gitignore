@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+data/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+.venv/
+graphify-out/

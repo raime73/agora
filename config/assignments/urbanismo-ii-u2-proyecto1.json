@@ -1,0 +1,154 @@
+{
+  "schema_version": "agora-assignment-v2",
+  "assignment_id": "urbanismo-ii-u2-proyecto1-2026-10",
+  "version": "1.0.0",
+  "course_id": "urbanismo-ii-arc-1039",
+  "title": "Del problema urbano a la estrategia: pensar la ciudad con apoyo de IA",
+  "case_study": "Colonia FOVISSSTE Las Fuentes, Hidalgo del Parral, Chihuahua",
+  "modality": "Equipo de 4 a 5 estudiantes; defensa individual de un trabajo colectivo",
+  "principle": "La IA puede ayudarme a pensar, pero no puede pensar por mí.",
+  "observable_process": ["observar", "preguntar", "investigar", "verificar", "analizar", "cuestionar", "decidir", "proponer"],
+  "ai_use_policy": {
+    "green": ["formular preguntas", "identificar variables", "comparar alternativas", "organizar información propia", "cuestionar supuestos", "revisar claridad"],
+    "yellow_verify": ["datos", "referencias", "normativa", "antecedentes", "información histórica", "características urbanas"],
+    "red_avoid": ["inventar datos", "sustituir trabajo de campo", "copiar un diagnóstico o FODA", "tomar decisiones automáticamente", "presentar como propias respuestas no comprendidas"]
+  },
+  "source": "Proyecto 1. Unidad 2_Urbanismo II_Tec Parral_Oct26.pdf, 7 de octubre de 2026",
+  "axes": [
+    "Estructura urbana y movilidad",
+    "Espacio público, imagen urbana y paisaje",
+    "Equipamiento, servicios e infraestructura",
+    "Uso de suelo, vivienda y dinámica urbana",
+    "Dimensión social, ambiental y percepción urbana"
+  ],
+  "learning_goals": [
+    "Distinguir dato comprobado, observación propia, hipótesis y dato por verificar.",
+    "Relacionar las condiciones del territorio con el problema urbano identificado.",
+    "Fundamentar el FODA con evidencia, explicación y fundamento.",
+    "Justificar la priorización y enlazar diagnóstico, visión y estrategias.",
+    "Explicar la contribución individual y comprender el proyecto colectivo.",
+    "Verificar, modificar o rechazar críticamente las respuestas de IA."
+  ],
+  "artifact_expectations": {
+    "report": { "scope": "team", "required": true, "look_for": ["afirmaciones iniciales", "caracterización del contexto", "FODA", "matriz de priorización", "visión", "estrategias", "evidencias y reflexión"] },
+    "individual_log": { "scope": "individual", "required": false, "look_for": ["preguntas hechas a la IA", "respuestas verificadas o rechazadas", "decisiones tomadas por el estudiante"] }
+  },
+  "knowledge_topics": [
+    {
+      "criterion_id": "evidence_literacy", "title": "Distinguir y verificar evidencia", "weight": 20,
+      "core_understanding": "Una observación, un dato comprobado y una hipótesis tienen alcances distintos; una decisión urbana debe reconocerlos y explicar cómo se verificó cada afirmación relevante.",
+      "why_relevant": "Evita convertir impresiones o cifras no verificadas en fundamentos del diagnóstico.",
+      "question_focus": "Cómo cambió una afirmación inicial al contrastarla con evidencia",
+      "artifact_sources": ["report"], "artifact_cues": ["hipótesis", "observación", "verificar", "evidencia"],
+      "evidence_to_find": ["afirmaciones clasificadas", "registros de campo", "fuentes o evidencias citadas"],
+      "decisions_to_probe": ["clasificar una afirmación", "decidir si un dato era suficiente", "corregir una hipótesis"],
+      "reflection_lenses": ["fundamento", "verificación", "límite"],
+      "acceptable_variations": ["distintos métodos de comprobación pertinentes al tipo de afirmación"],
+      "avoid_assuming": ["que toda afirmación del reporte fue verificada", "que el estudiante hizo personalmente todo el trabajo de campo"]
+    },
+    {
+      "criterion_id": "method", "title": "Comprender el proceso estratégico", "weight": 25,
+      "core_understanding": "El diagnóstico, el FODA, la priorización, la visión y las estrategias forman una cadena de razonamiento que debe poder justificarse y revisarse.",
+      "why_relevant": "Una estrategia sólo es defendible si responde a condiciones observadas y a un problema priorizado.",
+      "question_focus": "Relación entre un hallazgo de campo, el FODA y una decisión posterior",
+      "artifact_sources": ["report"], "artifact_cues": ["FODA", "diagnóstico", "debilidad", "amenaza", "visión"],
+      "evidence_to_find": ["elementos del FODA fundamentados", "relación entre diagnóstico y estrategia"],
+      "decisions_to_probe": ["incluir un elemento en el FODA", "pasar del diagnóstico a la visión o a una estrategia"],
+      "reflection_lenses": ["conexión", "fundamento", "revisión"],
+      "acceptable_variations": ["distintos recorridos metodológicos que mantengan una relación explicada entre evidencia y propuesta"],
+      "avoid_assuming": ["que una sección existe sólo porque la consigna la pidió", "que un FODA numeroso está bien fundamentado"]
+    },
+    {
+      "criterion_id": "decisions", "title": "Fundamentar decisiones", "weight": 20,
+      "core_understanding": "Priorizar implica comparar problemas con criterios explícitos, reconocer alternativas y explicar las consecuencias de la elección.",
+      "why_relevant": "La decisión central del proyecto debe ser trazable y discutible, no una preferencia sin fundamento.",
+      "question_focus": "Por qué se eligió un problema prioritario frente a otra alternativa",
+      "artifact_sources": ["report"], "artifact_cues": ["priorización", "magnitud", "urgencia", "población afectada", "factibilidad"],
+      "evidence_to_find": ["problemas candidatos", "matriz de seis criterios", "justificación de puntajes"],
+      "decisions_to_probe": ["asignar un puntaje", "elegir un problema", "descartar o posponer otra alternativa"],
+      "reflection_lenses": ["alternativa", "fundamento", "consecuencia", "límite"],
+      "acceptable_variations": ["prioridades diferentes si se explican los criterios y la evidencia disponible"],
+      "avoid_assuming": ["que la puntuación numérica por sí sola explica la elección"]
+    },
+    {
+      "criterion_id": "transfer", "title": "Aplicar y revisar lo aprendido", "weight": 15,
+      "core_understanding": "Una propuesta estratégica depende de condiciones, actores y recursos; si cambian, también puede necesitar revisión.",
+      "why_relevant": "Permite observar si el estudiante entiende para qué sirve el método más allá del caso entregado.",
+      "question_focus": "Qué condición haría modificar una estrategia del trabajo y por qué",
+      "artifact_sources": ["report"], "artifact_cues": ["visión", "estrategia", "obstáculo", "actores", "recursos"],
+      "evidence_to_find": ["visión propuesta", "acciones y actores", "recursos y obstáculos"],
+      "decisions_to_probe": ["ajustar una acción", "cambiar un actor o recurso", "revisar una estrategia"],
+      "reflection_lenses": ["transferencia", "límite", "consecuencia"],
+      "acceptable_variations": ["cambios de estrategia distintos si se justifican con una condición nueva"],
+      "avoid_assuming": ["que la estrategia funcionaría igual en otra colonia o con otros recursos"]
+    },
+    {
+      "criterion_id": "ai_critical", "title": "Usar IA con criterio", "weight": 10,
+      "core_understanding": "Una respuesta de IA es una propuesta que puede ser útil, incompleta o incorrecta y requiere contraste con evidencia antes de incorporarse al proyecto.",
+      "why_relevant": "La tarea busca que la IA ayude a pensar sin sustituir la observación ni la decisión del estudiante.",
+      "question_focus": "Qué respuesta de IA se verificó, modificó o rechazó y cómo se decidió",
+      "artifact_sources": ["report", "individual_log"], "artifact_cues": ["IA", "bitácora", "verificamos", "rechazamos", "Desafía a la IA"],
+      "evidence_to_find": ["tres respuestas de IA analizadas", "interacciones de la bitácora individual", "fuentes usadas para contrastar"],
+      "decisions_to_probe": ["aceptar, modificar o rechazar una respuesta de IA", "elegir una fuente de verificación"],
+      "reflection_lenses": ["verificación", "fundamento", "autoría"],
+      "acceptable_variations": ["uso limitado o rechazo de IA si el estudiante explica el criterio aplicado"],
+      "avoid_assuming": ["que la IA proporcionó un dato verdadero", "que el reporte colectivo refleja exactamente el uso individual de IA"]
+    },
+    {
+      "criterion_id": "ownership", "title": "Comprender el aporte personal y colectivo", "weight": 10,
+      "core_understanding": "El estudiante debe poder distinguir su contribución y explicar decisiones esenciales del proyecto del equipo, aunque no haya elaborado cada sección.",
+      "why_relevant": "La defensa es individual sobre una entrega colectiva y debe observar comprensión propia.",
+      "question_focus": "Qué decisión tomó personalmente y cómo entiende otra decisión importante del equipo",
+      "artifact_sources": ["report", "individual_log"], "artifact_cues": ["equipo", "bitácora", "reflexión", "consenso"],
+      "evidence_to_find": ["reparto o acuerdos de trabajo", "bitácora personal", "reflexión final"],
+      "decisions_to_probe": ["definir un aporte propio", "explicar una decisión colectiva"],
+      "reflection_lenses": ["autoría", "fundamento", "conexión"],
+      "acceptable_variations": ["contribuciones distintas dentro del mismo equipo"],
+      "avoid_assuming": ["que el estudiante redactó todo el informe", "que una respuesta en plural demuestra participación individual"]
+    }
+  ],
+  "deliverable_requirements": {
+    "initial_claims": { "min": 5, "max": 10, "kinds": ["dato conocido", "observación propia", "hipótesis", "dato por verificar"] },
+    "swot_min_per_category": 5,
+    "candidate_problems_min": 3,
+    "prioritization": { "criteria": ["magnitud", "población afectada", "impacto urbano", "urgencia", "posibilidad de intervención", "relación con otros problemas"], "scale": "1-5", "maximum": 30 },
+    "vision_words": { "min": 100, "max": 150 },
+    "strategies": { "count": 3, "fields": ["nombre", "objetivo", "acciones", "actores", "beneficiarios", "recursos o condiciones", "obstáculos"] },
+    "ai_responses_challenged": 3,
+    "individual_ai_log_min": 5,
+    "report_pages_max_excluding_cover_and_references": 10,
+    "evidence_items_min": 8,
+    "team_reflection_words": { "min": 300, "max": 400 }
+  },
+  "report_rubric": [
+    { "id": "arranque", "label": "Arranque y delimitación", "weight": 10, "teacher_anchor": "Área y actores delimitados, situación inicial y 5–10 afirmaciones clasificadas." },
+    { "id": "contexto", "label": "Caracterización del contexto", "weight": 15, "teacher_anchor": "Seis o más dimensiones urbanas y relación explicada con el problema." },
+    { "id": "foda", "label": "Análisis interno y externo", "weight": 15, "teacher_anchor": "Cinco o más elementos pertinentes por categoría, con evidencia, explicación y fundamento." },
+    { "id": "priorizacion", "label": "Identificación y priorización", "weight": 15, "teacher_anchor": "Problemas candidatos, seis criterios y justificación con evidencia; la tabla describe cuatro o más para nivel excelente aunque la consigna pide mínimo tres." },
+    { "id": "vision", "label": "Visión estratégica", "weight": 10, "teacher_anchor": "100–150 palabras, claridad, realismo y relación con diagnóstico y problema." },
+    { "id": "estrategias", "label": "Desarrollo de estrategias", "weight": 15, "teacher_anchor": "Tres estrategias con acciones, objetivos, actores, beneficiarios, recursos y obstáculos." },
+    { "id": "evidencia", "label": "Evidencia y comunicación", "weight": 10, "teacher_anchor": "Ocho o más evidencias pertinentes y comunicación coherente." },
+    { "id": "ia", "label": "Pensamiento crítico y uso de IA", "weight": 10, "teacher_anchor": "Bitácora individual con cinco interacciones; tres respuestas de IA analizadas y verificadas." }
+  ],
+  "oral_rubric": [
+    { "id": "evidence_literacy", "label": "Distingue y verifica evidencia", "weight": 20, "anchor": "Explica qué observó, qué comprobó y qué sigue siendo hipótesis." },
+    { "id": "method", "label": "Comprende el proceso estratégico", "weight": 25, "anchor": "Enlaza diagnóstico, FODA, priorización, visión, estrategias y revisión." },
+    { "id": "decisions", "label": "Fundamenta decisiones", "weight": 20, "anchor": "Explica criterios, alternativas, consecuencias y límites de decisiones propias." },
+    { "id": "transfer", "label": "Aplica y revisa lo aprendido", "weight": 15, "anchor": "Adapta el razonamiento a otra condición o reconoce cuándo cambiaría su propuesta." },
+    { "id": "ai_critical", "label": "Usa IA con criterio", "weight": 10, "anchor": "Describe una respuesta de IA contrastada y cómo decidió aceptarla, modificarla o rechazarla." },
+    { "id": "ownership", "label": "Comprende su aporte y el trabajo colectivo", "weight": 10, "anchor": "Distingue su contribución y explica decisiones relevantes del equipo." }
+  ],
+  "interview_policy": {
+    "target_questions": 6,
+    "max_questions": 9,
+    "max_followups_per_topic": 2,
+    "style": "Curioso, breve, neutral; una pregunta cada vez, basada en la entrega o en la respuesta previa.",
+    "prohibitions": ["No corregir ni calificar en voz alta", "No enseñar ni sugerir respuestas", "No felicitar por aparente acierto", "No presentar como hecho una inferencia sobre la entrega", "No interpretar emociones como conocimiento"]
+  },
+  "question_generation": {
+    "selection_rule": "Elegir un caso concreto del archivo por tema; si falta, preguntar por el proceso sin atribuir hechos inexistentes.",
+    "one_question_at_a_time": true,
+    "no_expected_answer_in_question": true,
+    "no_correction_during_interview": true
+  }
+}

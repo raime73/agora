@@ -1,0 +1,44 @@
+# Contrato de contenido para actividades Ágora
+
+La ficha Word registra lo que el docente considera importante aprender. La skill `word-a-json-agora` la transforma en dos archivos: un JSON de materia y un JSON de actividad. El alumno no ve los campos de interpretación; ve preguntas construidas desde su entrega.
+
+## Qué expresa cada capa
+
+| Capa | Campos principales | Función |
+|---|---|---|
+| Materia | `course_id`, competencias, unidad y docente | Identifica el marco académico que se reutiliza entre actividades. |
+| Actividad | `assignment_id`, versión, contexto, objetivos y ejes | Define el encargo concreto que el alumno selecciona. |
+| Archivos esperados | `artifact_expectations` | Distingue el trabajo principal del archivo individual y señala qué contenido buscar. |
+| Mapa de conocimientos | `knowledge_topics` | Relaciona cada conocimiento con evidencia del archivo, decisiones que el alumno puede explicar y dimensiones de reflexión. |
+| Valoración oral | `oral_rubric` | Define pesos y evidencia oral suficiente. El conversor la deriva de los temas; el docente sólo llena los temas una vez. |
+| Límites de entrevista | `interview_policy`, `question_generation` | Mantiene una pregunta por turno, repreguntas limitadas y la prohibición de dar respuestas o corregir. |
+
+## Forma de un tema
+
+```json
+{
+  "criterion_id": "decisions",
+  "title": "Fundamentar decisiones",
+  "weight": 20,
+  "core_understanding": "Priorizar requiere comparar problemas con criterios y evidencia explícitos.",
+  "why_relevant": "Permite defender y revisar la elección del problema urbano.",
+  "question_focus": "Por qué se eligió un problema frente a otra alternativa",
+  "artifact_sources": ["report"],
+  "artifact_cues": ["priorización", "urgencia"],
+  "evidence_to_find": ["matriz de criterios", "justificación de puntajes"],
+  "decisions_to_probe": ["elegir un problema", "descartar una alternativa"],
+  "reflection_lenses": ["fundamento", "alternativa", "límite"],
+  "acceptable_variations": ["otra prioridad si los criterios y evidencias la sostienen"],
+  "avoid_assuming": ["que el puntaje por sí solo justifica la elección"]
+}
+```
+
+El modelo usa `core_understanding` y `why_relevant` para saber **qué observar**, y `artifact_sources`, `artifact_cues` y `evidence_to_find` para ubicar **dónde mirar**. `decisions_to_probe` y `reflection_lenses` orientan preguntas abiertas sobre el razonamiento del alumno. `acceptable_variations` evita imponer una solución única; `avoid_assuming` impide atribuir al alumno hechos o aportes que el archivo no demuestra. El código verifica que haya un tema por criterio oral y que los pesos coincidan y sumen 100.
+
+## Separación entre pregunta y valoración
+
+En la entrevista, el planificador recibe el mapa y fragmentos del trabajo. Debe formular una pregunta breve anclada en una decisión o evidencia del archivo, sin repetir la comprensión esperada ni sugerir la respuesta. La voz sólo pronuncia esa pregunta. Las repreguntas parten de lo que dijo el estudiante y se limitan por el JSON.
+
+Después de terminar, la valoración usa la rúbrica, el mapa y la transcripción. El reporte proporciona contexto, pero el nivel se sustenta en una cita literal de la explicación oral. Si falta evidencia o una cita no se comprueba, el puntaje queda pendiente de revisión humana. El análisis de rostro y voz no participa en esta valoración.
+
+La estructura formal está en `config/schemas/assignment-v2.schema.json`. El ejemplo completo de Urbanismo II está en `config/assignments/urbanismo-ii-u2-proyecto1.json`. La ficha Word se encuentra en `docs/PLANTILLA_DOCENTE_AGORA.docx`.
