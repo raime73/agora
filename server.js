@@ -10,7 +10,6 @@ const exec = promisify(execFile);
 await loadEnv();
 const PORT = Number(process.env.AGORA_PORT || 3100);
 const HOST = "127.0.0.1";
-const TEACHER_TOKEN = process.env.AGORA_TEACHER_TOKEN || "";
 const PYTHON = process.env.AGORA_PYTHON || await fs.access(path.join(ROOT, ".venv", "bin", "python3")).then(
   () => path.join(ROOT, ".venv", "bin", "python3"), () => "python3");
 const CATALOG = await catalog();
@@ -21,7 +20,6 @@ function json(res, status, value) {
   res.end(JSON.stringify(value));
 }
 function error(res, status, message) { json(res, status, { error: message }); }
-function teacher(req) { return Boolean(TEACHER_TOKEN) && req.headers["x-agora-teacher-token"] === TEACHER_TOKEN; }
 function routeParts(req) { return new URL(req.url, `http://${HOST}:${PORT}`).pathname.split("/").filter(Boolean); }
 async function body(req, limit = 20 * 1024 * 1024) {
   const chunks = []; let bytes = 0;
@@ -225,7 +223,6 @@ async function uploadMedia(req, res, sessionId, kind) {
   json(res, 200, { ok: true, bytes: media.length });
 }
 async function runAnalysis(req, res, sessionId) {
-  if (!teacher(req)) return error(res, 403, "Acceso docente requerido.");
   const session = await readJson(sessionPath(sessionId));
   if (!session.media.video) return error(res, 409, "Primero se necesita el video.");
   const dir = path.join(DATA, "media", sessionId);
@@ -251,7 +248,6 @@ async function runAnalysis(req, res, sessionId) {
   json(res, 200, session.multimodal);
 }
 async function evaluate(req, res, sessionId) {
-  if (!teacher(req)) return error(res, 403, "Acceso docente requerido.");
   const session = await readJson(sessionPath(sessionId));
   if (session.status !== "completed") return error(res, 409, "La entrevista sigue activa.");
   const submission = await readJson(submissionPath(session.submission_id));
@@ -301,21 +297,18 @@ http.createServer(async (req, res) => {
       }
     }
     if (req.method === "GET" && pathname === "/api/teacher/submissions") {
-      if (!teacher(req)) return error(res, 403, "Acceso docente requerido.");
       const submissions = await listStored(path.join(DATA, "submissions"));
       const sessions = await listStored(path.join(DATA, "sessions"));
       return json(res, 200, { submissions: submissions.map(({ extracted_text, individual_log_text, ...rest }) => rest),
         sessions: sessions.map(({ plan, turns, spoken, assignment_snapshot, ...rest }) => rest) });
     }
     if (req.method === "GET" && parts[0] === "api" && parts[1] === "teacher" && parts[2] === "sessions" && parts.length === 4) {
-      if (!teacher(req)) return error(res, 403, "Acceso docente requerido.");
       if (!isId(parts[3])) return error(res, 400, "Sesión inválida.");
       const session = await readJson(sessionPath(parts[3]));
       const submission = await readJson(submissionPath(session.submission_id));
       return json(res, 200, { session, submission });
     }
     if (req.method === "GET" && parts[0] === "api" && parts[1] === "teacher" && parts[2] === "video" && parts.length === 4) {
-      if (!teacher(req)) return error(res, 403, "Acceso docente requerido.");
       if (!isId(parts[3])) return error(res, 400, "Sesión inválida.");
       const session = await readJson(sessionPath(parts[3]));
       if (!session.media.video) return error(res, 404, "Video no disponible.");

@@ -1,0 +1,42 @@
+{
+  "note": "Ejemplo generado para la prueba; una nueva sesión puede formular preguntas diferentes.",
+  "submission_id": "05ef49de-b614-478c-aba5-ea162d4ccf0b",
+  "plan": [
+    {
+      "id": "Q1",
+      "criterion_id": "evidence_literacy",
+      "artifact_quote": "La cambiamos: E2 también sugiere visibilidad limitada y maniobras de giro.",
+      "question": "¿Cómo se revisó la afirmación A3 a partir de los registros simulados y qué quedó sin comprobar?"
+    },
+    {
+      "id": "Q2",
+      "criterion_id": "method",
+      "artifact_quote": "La **debilidad 1** del FODA no equivale por sí sola a «cruce peligroso».",
+      "question": "¿Cómo se relacionó esa debilidad con la formulación del problema que orientó la propuesta?"
+    },
+    {
+      "id": "Q3",
+      "criterion_id": "decisions",
+      "artifact_quote": "La acera del tramo B tuvo mayor magnitud relativa (5 frente a 4) y quedó cerca en el total",
+      "question": "¿Cómo justificarías la prioridad del cruce A frente al tramo B, más allá de los totales?"
+    },
+    {
+      "id": "Q4",
+      "criterion_id": "transfer",
+      "artifact_quote": "Si esas comprobaciones contradicen el diagnóstico inicial, la ubicación y el tipo de acción deberán cambiar.",
+      "question": "¿Qué resultado de esas comprobaciones te llevaría a revisar la estrategia del cruce y cómo la revisarías?"
+    },
+    {
+      "id": "Q5",
+      "criterion_id": "ai_critical",
+      "artifact_quote": "Rechacé la frase sobre accidentes.",
+      "question": "¿Cómo decidiste rechazar esa conclusión de la IA a partir de lo que registraba E3?"
+    },
+    {
+      "id": "Q6",
+      "criterion_id": "ownership",
+      "artifact_quote": "Yo organicé la clasificación de A1–A7 y propuse retirar A5",
+      "question": "¿Cómo fundamentaste tu propuesta de retirar A5 y cómo entiendes la posterior elección colectiva del cruce A?"
+    }
+  ]
+}

@@ -36,7 +36,7 @@ flowchart LR
     Voz --> Transcripcion
     Transcripcion -->|Evento de transcripción| Alumno
     API -->|Intercambio inicial SDP| Voz
-    Docente -->|Clave local y revisión| API
+    Docente -->|Revisión| API
     API -->|Video y audio grabados| Analisis
     Analisis -->|Señales exploratorias| Registro
 ```

@@ -11,7 +11,7 @@ flowchart TD
     A3 -- No --> A
     A3 -- Sí --> B[Revisar los JSON e iniciar Ágora<br/>para cargar el catálogo]
     B --> C[Los estudiantes registran su entrega<br/>y realizan la defensa oral]
-    C --> D[Entrar a Revisión docente<br/>con la clave local]
+    C --> D[Entrar a Revisión docente]
     D --> E[Elegir una sesión terminada]
     E --> F[Revisar reporte, bitácora individual,<br/>preguntas, respuestas y video]
     F --> G[Solicitar valoración oral]
@@ -36,4 +36,4 @@ flowchart TD
 
 El panel muestra la entrega extraída, la bitácora, los turnos de la entrevista y el video. Al pulsar **Generar valoración**, Ágora devuelve observaciones por criterio con citas de las respuestas y un puntaje propuesto sólo cuando la evidencia es suficiente. El docente puede solicitar aparte el análisis facial y vocal, que es exploratorio y no cambia la nota.
 
-**Alcance actual:** la ficha Word se convierte con una skill; todavía no hay un editor dentro de la web. Es un piloto local con clave docente; no hay autenticación institucional ni publicación automática de resultados al alumno. La rúbrica oral propuesta necesita calibración docente antes de emplearse como calificación oficial.
+**Alcance actual:** la ficha Word se convierte con una skill; todavía no hay un editor dentro de la web. Es un piloto local sin autenticación docente ni institucional y sin publicación automática de resultados al alumno. La rúbrica oral propuesta necesita calibración docente antes de emplearse como calificación oficial.

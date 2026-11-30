@@ -21,7 +21,6 @@ async function api(url, options = {}) {
   return response.headers.get("content-type")?.includes("application/json") ? response.json() : response.text();
 }
 const post = (url, value, headers = {}) => api(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(value) });
-const teacherHeaders = () => ({ "x-agora-teacher-token": $("teacherToken").value.trim() });
 
 function selectOptions(select, items, valueKey, labelKey) {
   select.replaceChildren(...items.map((item) => {
@@ -214,7 +213,7 @@ function teacherCard(session, submissions) {
 }
 async function loadTeacher() {
   status("teacherStatus", "Cargando sesiones...");
-  try { const data = await api("/api/teacher/submissions", { headers: teacherHeaders() });
+  try { const data = await api("/api/teacher/submissions");
     $("teacherList").replaceChildren(...data.sessions.sort((a, b) => b.created_at.localeCompare(a.created_at)).map((session) => teacherCard(session, data.submissions)));
     status("teacherStatus", `${data.sessions.length} sesión(es); ${data.submissions.length} entrega(s).`); }
   catch (error) { status("teacherStatus", error.message, true); }
@@ -222,7 +221,7 @@ async function loadTeacher() {
 async function loadDetail(sessionId) {
   status("teacherStatus", "Cargando evidencia...");
   try {
-    const { session, submission } = await api(`/api/teacher/sessions/${sessionId}`, { headers: teacherHeaders() });
+    const { session, submission } = await api(`/api/teacher/sessions/${sessionId}`);
     const box = $("teacherDetail"); box.replaceChildren();
     box.append(element("h3", `${submission.student_name} · ${submission.team}`), element("p", `${submission.axis} · ${submission.original_filename}`));
     box.append(element("h3", "Entrega extraída"), element("pre", submission.extracted_text));
@@ -232,12 +231,12 @@ async function loadDetail(sessionId) {
     const actions = element("div", undefined, "actions");
     const evaluate = element("button", "Generar valoración", "primary"); evaluate.onclick = async () => {
       evaluate.disabled = true; status("teacherStatus", "Analizando comprensión demostrada...");
-      try { await post(`/api/sessions/${sessionId}/evaluate`, {}, teacherHeaders()); await loadDetail(sessionId); }
+      try { await post(`/api/sessions/${sessionId}/evaluate`, {}); await loadDetail(sessionId); }
       catch (error) { status("teacherStatus", error.message, true); evaluate.disabled = false; }
     };
     const analyze = element("button", "Analizar señales de video y voz", "secondary"); analyze.onclick = async () => {
       analyze.disabled = true; status("teacherStatus", "Procesando video y voz; puede tardar varios minutos...");
-      try { await post(`/api/sessions/${sessionId}/analyze`, {}, teacherHeaders()); await loadDetail(sessionId); }
+      try { await post(`/api/sessions/${sessionId}/analyze`, {}); await loadDetail(sessionId); }
       catch (error) { status("teacherStatus", error.message, true); analyze.disabled = false; }
     };
     if (session.status === "completed") actions.append(evaluate);
@@ -247,7 +246,7 @@ async function loadDetail(sessionId) {
     if (session.multimodal) { box.append(element("h3", "Señales multimodales exploratorias"), element("pre", JSON.stringify(session.multimodal, null, 2))); }
     if (session.media.video) {
       const button = element("button", "Cargar video", "secondary"); box.append(element("h3", "Grabación"), button);
-      button.onclick = async () => { button.disabled = true; const response = await fetch(`/api/teacher/video/${sessionId}`, { headers: teacherHeaders() });
+      button.onclick = async () => { button.disabled = true; const response = await fetch(`/api/teacher/video/${sessionId}`);
         if (!response.ok) return status("teacherStatus", "No se pudo cargar el video.", true);
         const video = document.createElement("video"); video.controls = true; video.src = URL.createObjectURL(await response.blob()); box.append(video); button.remove(); };
     }

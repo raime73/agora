@@ -8,11 +8,11 @@ El [contrato de contenido](docs/CONTRATO_JSON_DOCENTE.md) explica cómo cada tem
 
 ## Arranque local
 
-1. Copiar `.env.example` a `.env` y sustituir los marcadores por una clave propia de OpenAI y una clave privada para la revisión docente. En este equipo el `.env` local ya está configurado; nunca debe subirse a GitHub.
+1. Copiar `.env.example` a `.env` y sustituir el marcador por una clave propia de OpenAI. En este equipo el `.env` local ya está configurado; nunca debe subirse a GitHub.
 2. En esta carpeta, ejecutar `npm start` con Node.js 20 o posterior. No hay dependencias npm.
 3. Abrir `http://127.0.0.1:3100` en Chrome o Edge recientes y permitir cámara y micrófono.
 4. El estudiante elige materia, docente y actividad, escribe matrícula, nombre y equipo, selecciona su eje y adjunta el reporte del equipo en PDF con texto seleccionable, TXT o Markdown. Si la bitácora individual «Yo + IA» está separada, la adjunta en el segundo campo.
-5. Para la revisión docente, usar la clave `AGORA_TEACHER_TOKEN` guardada en el `.env` local. La clave de OpenAI no se presenta en la interfaz.
+5. La pestaña **Revisión docente** está disponible sin inicio de sesión en este piloto local. La clave de OpenAI no se presenta en la interfaz.
 
 La clave `OPENAI_API_KEY` del paciente simulado se copió a `Agora/.env` sólo para este entorno local, tal como solicitó el propietario. `.env` tiene permisos `0600` y está excluido del control de versiones. Cambiar la clave en el proyecto de paciente **no** actualiza automáticamente esta copia.
 
@@ -54,6 +54,6 @@ Se graba el video del estudiante y la conversación completa. El micrófono del 
 
 ## Estado y límites del piloto
 
-Esta versión se vincula a una entrega cargada en Ágora. La búsqueda usa matrícula y nombre, sin autenticación institucional. El servidor sólo escucha en `127.0.0.1`; **no debe publicarse en Internet** con este mecanismo de identidad. Para un despliegue escolar faltan inicio de sesión institucional, roles, cifrado, retención/borrado, accesibilidad, recuperación de sesiones, manejo de PDF escaneado y pruebas con alumnos reales. El ejemplo recibido es una consigna, no una entrega estudiantil; aún no se ha comprobado la personalización de preguntas con un trabajo auténtico.
+Esta versión se vincula a una entrega cargada en Ágora. La búsqueda usa matrícula y nombre, sin comprobar identidad institucional. La revisión docente tampoco tiene autenticación. El servidor sólo escucha en `127.0.0.1`; **no debe publicarse en Internet** con este mecanismo de identidad. Para un despliegue escolar faltan inicio de sesión institucional, roles, cifrado, retención/borrado, accesibilidad, recuperación de sesiones, manejo de PDF escaneado y pruebas con alumnos reales. El ejemplo recibido es una consigna, no una entrega estudiantil; aún no se ha comprobado la personalización de preguntas con un trabajo auténtico.
 
 El análisis facial y vocal es opcional y posterior. Su ausencia no invalida una entrevista correctamente registrada. Las notas orales requieren calibración con docentes antes de usarse como calificación oficial.
