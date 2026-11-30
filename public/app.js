@@ -1,8 +1,10 @@
+import { createAnswerBuffer } from "./answer-buffer.js";
+
 const $ = (id) => document.getElementById(id);
 const state = { catalog: null, submissionId: null, sessionId: null, question: null,
   stream: null, pc: null, channel: null, remoteStream: null, audioContext: null,
   mixedDestination: null, videoRecorder: null, audioRecorder: null, videoChunks: [], audioChunks: [],
-  busy: false, asking: false, heardItems: new Set(), stopped: false };
+  busy: false, asking: false, heardItems: new Set(), stopped: false, answerBuffer: null };
 
 function status(id, message, isError = false) { const el = $(id); el.textContent = message; el.classList.toggle("error", isError); }
 function element(tag, text, className) { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (className) el.className = className; return el; }
@@ -21,6 +23,12 @@ async function api(url, options = {}) {
   return response.headers.get("content-type")?.includes("application/json") ? response.json() : response.text();
 }
 const post = (url, value, headers = {}) => api(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(value) });
+function updateAnswerControls() {
+  const button = $("finishAnswerBtn");
+  button.classList.toggle("hidden", state.stopped || state.asking || !state.question);
+  button.disabled = state.busy || !state.answerBuffer?.canFinish();
+}
+state.answerBuffer = createAnswerBuffer({ onReady: (answer) => submitAnswer(answer), onChange: updateAnswerControls });
 
 function selectOptions(select, items, valueKey, labelKey) {
   select.replaceChildren(...items.map((item) => {
@@ -119,6 +127,7 @@ function stopRecorder(recorder) {
 }
 async function finishInterview(aborted = false) {
   if (state.stopped) return; state.stopped = true;
+  state.answerBuffer.clear();
   $("stopBtn").classList.add("hidden");
   status("interviewStatus", aborted ? "Cerrando sesión interrumpida..." : "Guardando grabación...");
   await Promise.all([stopRecorder(state.videoRecorder), stopRecorder(state.audioRecorder)]);
@@ -139,6 +148,7 @@ async function finishInterview(aborted = false) {
 function sendEvent(value) { if (state.channel?.readyState !== "open") throw new Error("El canal de voz no está disponible."); state.channel.send(JSON.stringify(value)); }
 function speakQuestion(question) {
   state.question = question; state.asking = true;
+  state.answerBuffer.reset(question.id);
   state.stream.getAudioTracks()[0].enabled = false;
   $("questionText").textContent = question.question;
   $("progress").textContent = `Pregunta ${document.querySelectorAll(".turn.agora").length + 1}`;
@@ -149,27 +159,51 @@ function speakQuestion(question) {
     instructions: `Pronuncia exactamente esta pregunta, sin agregar ninguna palabra antes o después: "${exact}". Después guarda silencio.` } });
 }
 async function submitAnswer(text) {
-  if (state.busy || state.stopped || !state.question) return;
+  if (state.busy || state.stopped || !state.question || !text.trim()) return;
+  const questionId = state.question.id;
   state.busy = true; state.stream.getAudioTracks()[0].enabled = false;
-  appendTurn("Estudiante", text); status("interviewStatus", "Preparando la siguiente pregunta...");
+  state.answerBuffer.clear();
+  status("interviewStatus", "Guardando tu respuesta y preparando la siguiente pregunta...");
   try {
-    const result = await post(`/api/sessions/${state.sessionId}/answer`, { question_id: state.question.id, text });
+    const result = await post(`/api/sessions/${state.sessionId}/answer`, { question_id: questionId, text });
+    appendTurn("Estudiante", text);
     if (result.done) await finishInterview();
     else speakQuestion(result.question);
-  } catch (error) { status("interviewStatus", `${error.message} Puedes reenviar tu respuesta por escrito.`, true); state.stream.getAudioTracks()[0].enabled = true; }
-  finally { state.busy = false; }
+  } catch (error) {
+    state.answerBuffer.restore(text, questionId);
+    status("interviewStatus", `${error.message} Puedes reintentar con «Terminar respuesta» o escribirla.`, true);
+    state.stream.getAudioTracks()[0].enabled = true;
+  }
+  finally { state.busy = false; updateAnswerControls(); }
 }
 function handleRealtime(event) {
-  if (event.type === "conversation.item.input_audio_transcription.completed" && event.transcript && !state.stopped) {
+  if (event.type === "input_audio_buffer.speech_started" && !state.asking && !state.busy && !state.stopped) {
+    state.answerBuffer.speechStarted();
+    status("interviewStatus", "Te escucho. Toma el tiempo que necesites.");
+  }
+  if (event.type === "input_audio_buffer.speech_stopped" && !state.asking && !state.busy && !state.stopped) {
+    state.answerBuffer.speechStopped(event.item_id);
+  }
+  if (event.type === "conversation.item.input_audio_transcription.completed" && !state.stopped) {
     if (event.item_id && state.heardItems.has(event.item_id)) return;
     if (event.item_id) state.heardItems.add(event.item_id);
-    if (!state.asking) submitAnswer(event.transcript.trim());
+    if (!event.transcript?.trim()) { state.answerBuffer.transcriptionFailed(event.item_id); return; }
+    if (!state.asking && !state.busy && state.answerBuffer.addTranscript(event.transcript, event.item_id)) {
+      status("interviewStatus", "Te escucho. Puedes continuar o pulsar «Terminar respuesta» cuando hayas acabado.");
+    }
+  }
+  if (event.type === "conversation.item.input_audio_transcription.failed" && !state.asking && !state.stopped) {
+    state.answerBuffer.transcriptionFailed(event.item_id);
+    status("interviewStatus", "No se pudo transcribir un fragmento. Puedes continuar o usar la respuesta escrita.", true);
   }
   if (["response.output_audio_transcript.done", "response.audio_transcript.done"].includes(event.type) && event.transcript && state.question) {
     post(`/api/sessions/${state.sessionId}/spoken`, { question_id: state.question.id, text: event.transcript }).catch(() => {});
   }
-  if (event.type === "response.done" || event.type === "output_audio_buffer.stopped") {
-    window.setTimeout(() => { if (!state.stopped && !state.busy) { state.asking = false; state.stream.getAudioTracks()[0].enabled = true; status("interviewStatus", "Te escucho. Responde en voz alta."); } }, 800);
+  if (event.type === "output_audio_buffer.stopped" && state.asking && !state.stopped && !state.busy) {
+    state.asking = false;
+    state.stream.getAudioTracks()[0].enabled = true;
+    updateAnswerControls();
+    status("interviewStatus", "Te escucho. Toma el tiempo que necesites y responde en voz alta.");
   }
   if (event.type === "error") status("interviewStatus", "La voz informó un problema. Puedes usar la respuesta escrita.", true);
 }
@@ -194,7 +228,7 @@ async function startInterview() {
     $("preview").srcObject = state.stream;
     status("interviewStatus", "Preparando preguntas a partir de tu trabajo...");
     const created = await post("/api/sessions", { submission_id: state.submissionId, student_id: $("studentId").value.trim() });
-    state.sessionId = created.session_id; state.stopped = false;
+    state.sessionId = created.session_id; state.stopped = false; state.heardItems.clear();
     status("interviewStatus", "Conectando voz avanzada...");
     await connectVoice(); startRecording();
     $("stopBtn").classList.remove("hidden"); $("startBtn").classList.add("hidden");
@@ -259,7 +293,8 @@ $("teacherTab").onclick = () => { $("teacherTab").classList.add("active"); $("st
 $("course").onchange = updateCourse; $("assignment").onchange = updateAssignment;
 $("uploadBtn").onclick = uploadSubmission; $("lookupBtn").onclick = lookup; $("startBtn").onclick = startInterview;
 $("stopBtn").onclick = async () => { if (state.sessionId) await post(`/api/sessions/${state.sessionId}/abort`, {}); await finishInterview(true); };
-$("manualBtn").onclick = () => { const text = $("manualAnswer").value.trim(); if (text) { $("manualAnswer").value = ""; submitAnswer(text); } };
+$("finishAnswerBtn").onclick = () => { const answer = state.answerBuffer.finish(); if (answer) submitAnswer(answer); };
+$("manualBtn").onclick = () => { const text = $("manualAnswer").value.trim(); if (text) { $("manualAnswer").value = ""; state.answerBuffer.clear(); submitAnswer(text); } };
 $("loadTeacherBtn").onclick = loadTeacher;
 try { state.catalog = await api("/api/catalog"); selectOptions($("course"), state.catalog.courses, "course_id", "title"); updateCourse(); }
 catch (error) { status("submissionStatus", error.message, true); }

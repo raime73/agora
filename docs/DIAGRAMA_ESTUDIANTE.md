@@ -30,4 +30,6 @@ flowchart TD
 
 Ágora pregunta por evidencia, fundamentos, alternativas, límites, uso de IA y contribución personal. No te dice durante la entrevista si una respuesta es correcta, no te da pistas y no muestra una calificación al terminar. Si falla la transcripción, puedes escribir la respuesta en el campo de respaldo. Si interrumpes la sesión, queda sin valoración.
 
+Puedes pensar antes de hablar y hacer pausas durante la respuesta. Ágora espera unos segundos tras un fragmento transcrito y reúne lo que digas si continúas. Cuando termines, también puedes pulsar **Terminar respuesta**. Una respuesta muy breve espera ese botón para evitar que un titubeo avance la entrevista.
+
 **Alcance actual:** la plataforma sólo encuentra entregas registradas en Ágora. Nombre y matrícula sirven para buscarlas, pero este piloto todavía no está conectado al sistema de identidad de la escuela.

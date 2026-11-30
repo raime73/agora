@@ -7,7 +7,7 @@ La entrega ya está registrada en el Ágora local. **Alicia Demo y todos los reg
 1. Inicia `npm start` desde la carpeta del proyecto y abre `http://127.0.0.1:3100`.
 2. Selecciona **Urbanismo II**, **Docente de Urbanismo II** y **Del problema urbano a la estrategia: pensar la ciudad con apoyo de IA**.
 3. Escribe **DEMO-URB-001** en matrícula y **Alicia Demo** en nombre. Pulsa **Buscar mi entrega** y elige la entrega sintética. Si prefieres cargarla de nuevo, usa el reporte y la bitácora de esta carpeta con **Equipo de prueba 1** y **Estructura urbana y movilidad**.
-4. Pulsa **Iniciar defensa con voz** y permite cámara y micrófono. Lee en voz alta una de las opciones siguientes para la pregunta correspondiente. Ágora puede formular una repregunta; responde libremente o usa el campo de respaldo si falla la transcripción.
+4. Pulsa **Iniciar defensa con voz** y permite cámara y micrófono. Lee en voz alta una de las opciones siguientes para la pregunta correspondiente. Puedes detenerte a pensar, continuar después de una pausa o pulsar **Terminar respuesta** cuando hayas terminado. Ágora puede formular una repregunta; responde libremente o usa el campo de respaldo si falla la transcripción.
 5. Completa la defensa. La revisión de video y la valoración se hacen después en el panel docente. **Interrumpir sesión** la deja sin valoración.
 
 Las seis preguntas siguientes fueron generadas con el planificador real sobre esta entrega. Una sesión nueva puede formularlas con otras palabras. Las letras son alternativas para probar el sistema, no opciones que la web mostrará al alumno. El nivel indicado es una **expectativa de la prueba**, no una calificación emitida por Ágora.

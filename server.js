@@ -264,7 +264,8 @@ async function evaluate(req, res, sessionId) {
   json(res, 200, evaluation);
 }
 async function staticFile(req, res, pathname) {
-  const allowed = { "/": "index.html", "/index.html": "index.html", "/app.js": "app.js", "/style.css": "style.css" };
+  const allowed = { "/": "index.html", "/index.html": "index.html", "/app.js": "app.js",
+    "/answer-buffer.js": "answer-buffer.js", "/style.css": "style.css" };
   const filename = allowed[pathname];
   if (!filename) return error(res, 404, "No encontrado.");
   const mime = filename.endsWith(".js") ? "text/javascript" : filename.endsWith(".css") ? "text/css" : "text/html";
