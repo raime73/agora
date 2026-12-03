@@ -11,7 +11,7 @@ La ficha Word registra lo que el docente considera importante aprender. La skill
 | Archivos esperados | `artifact_expectations` | Distingue el trabajo principal del archivo individual y señala qué contenido buscar. |
 | Mapa de conocimientos | `knowledge_topics` | Relaciona cada conocimiento con evidencia del archivo, decisiones que el alumno puede explicar y dimensiones de reflexión. |
 | Valoración oral | `oral_rubric` | Define pesos y evidencia oral suficiente. El conversor la deriva de los temas; el docente sólo llena los temas una vez. |
-| Límites de entrevista | `interview_policy`, `question_generation` | Mantiene una pregunta por turno, repreguntas limitadas y la prohibición de dar respuestas o corregir. |
+| Límites de entrevista | `interview_policy`, `question_generation` | Define cantidad máxima, repreguntas y nivel de detalle (`abstraction_level`), además de prohibir respuestas o correcciones. |
 
 ## Forma de un tema
 
@@ -37,7 +37,9 @@ El modelo usa `core_understanding` y `why_relevant` para saber **qué observar**
 
 ## Separación entre pregunta y valoración
 
-En la entrevista, el planificador recibe el mapa y fragmentos del trabajo. Debe formular una pregunta breve anclada en una decisión o evidencia del archivo, sin repetir la comprensión esperada ni sugerir la respuesta. La voz sólo pronuncia esa pregunta. Las repreguntas parten de lo que dijo el estudiante y se limitan por el JSON.
+En la entrevista, el planificador recibe el mapa y fragmentos del trabajo. Con `abstraction_level: "specific"` puede formular una pregunta breve anclada en una decisión o evidencia concreta. Con `abstraction_level: "conceptual"` usa el trabajo como contexto general y pregunta cuándo, por qué o bajo qué circunstancias se tomaría una decisión, sin exigir cifras, campos o sintaxis. En ambos casos evita repetir la comprensión esperada o sugerir la respuesta. La voz sólo pronuncia la pregunta. Las repreguntas parten de lo que dijo el estudiante y se limitan por el JSON; `max_questions` igual a `target_questions` y `max_followups_per_topic: 0` las desactivan.
+
+Un formato escrito puede recorrer más conceptos que los que se entrevistan por separado. La actividad de Fundamentos de programación agrupa diez conceptos del Word en seis criterios orales amplios y hace exactamente seis preguntas.
 
 Después de terminar, la valoración usa la rúbrica, el mapa y la transcripción. El reporte proporciona contexto, pero el nivel se sustenta en una cita literal de la explicación oral. Si falta evidencia o una cita no se comprueba, el puntaje queda pendiente de revisión humana. El análisis de rostro y voz no participa en esta valoración.
 

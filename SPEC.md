@@ -30,7 +30,7 @@ Obtener evidencia del aprendizaje auténtico mediante una entrevista oral indivi
 
 ## Primera prueba piloto prevista
 
-La nueva prueba descrita en las Partes 1 y 2 usa propuestas de proyecto de un curso introductorio de Python. Sus conocimientos críticos son análisis de requerimientos, pensamiento algorítmico, archivos, listas, diccionarios, `if`/`else`, `for`, `while`, `match-case` y APIs. Fundamentos de programación ya está configurada como actividad individual con esos diez temas. La ponderación oral uniforme es una propuesta piloto pendiente de calibración docente. La entrega sintética del semáforo describe un Excel hipotético de eventos; no incluye ese archivo ni un sistema implementado.
+La nueva prueba descrita en las Partes 1 y 2 usa propuestas de proyecto de un curso introductorio de Python. Su formato escrito recorre análisis de requerimientos, pensamiento algorítmico, archivos, listas, diccionarios, `if`/`else`, `for`, `while`, `match-case` y APIs. Para la defensa de Fundamentos de programación esos conocimientos se agrupan en seis criterios de comprensión: propósito, proceso, datos, lógica, información externa y validación. La entrevista hace seis preguntas conceptuales en total, sin repreguntas, para explorar circunstancias, razones y comprobación sin examinar cada elemento del formato por separado. La ponderación oral es una propuesta piloto pendiente de calibración docente. La entrega sintética del semáforo describe un Excel hipotético de eventos; no incluye ese archivo ni un sistema implementado.
 
 ## Fases de implementación y validación
 
@@ -58,3 +58,4 @@ Las secciones de la Parte 2 que proponen acceso individual (9), despliegue web p
 - 2026-12-03: el propietario aclaró explícitamente que, por el momento, Ágora no tendrá autenticación. Esta decisión acota los requisitos de acceso de la Parte 2 sin cambiar la finalidad pedagógica de la Parte 1.
 - 2026-12-03: el propietario pidió consentimiento, prueba de dispositivos e instrucciones en pantallas sucesivas, con inicio formal y grabación únicamente tras el último botón.
 - 2026-12-03: se incorporó Fundamentos de programación como propuesta individual; el libro Excel de eventos se describe en la entrega sintética y no se genera, conforme a la última precisión del propietario.
+- 2026-12-03: el propietario pidió reducir la defensa de Python a seis preguntas conceptuales sin detalles excesivos; se agruparon los diez conceptos del formato y se eliminaron las repreguntas de esta actividad.
