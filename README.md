@@ -45,7 +45,7 @@ Para controlar consumo, las llamadas de texto usan razonamiento bajo, límites d
 - `data/submissions/*.json`: entregas vinculadas a materia, actividad, docente, matrícula y equipo. El reporte del equipo y la bitácora individual opcional quedan en `data/files/`.
 - `data/sessions/*.json`: plan, turnos, copia de la versión del encargo, hash, grabaciones y evaluaciones. La copia impide que un cambio posterior al JSON altere la valoración de una entrevista ya hecha. El video y audio separado quedan en `data/media/`.
 
-Las personas docentes del catálogo tienen nombres genéricos porque las fuentes no identifican inequívocamente un nombre completo. Editar `instructors` en el JSON de cada materia antes de usarlo con un grupo real.
+Fundamentos de programación muestra a Raime Bustos como docente. Urbanismo II conserva un nombre genérico porque sus fuentes no identifican inequívocamente al docente; editar `instructors` en su JSON antes de usarlo con un grupo real.
 
 ## Conducta del entrevistador
 
