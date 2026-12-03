@@ -13,7 +13,7 @@ La [especificación vigente del piloto](SPEC.md) fija el alcance actual: no hay 
 1. Copiar `.env.example` a `.env` y sustituir el marcador por una clave propia de OpenAI. En este equipo el `.env` local ya está configurado; nunca debe subirse a GitHub.
 2. En esta carpeta, ejecutar `npm start` con Node.js 20 o posterior. No hay dependencias npm.
 3. Abrir `http://127.0.0.1:3100` en Chrome o Edge recientes.
-4. El estudiante elige materia, docente y actividad, escribe matrícula, nombre y equipo, selecciona su eje y adjunta el reporte del equipo en PDF con texto seleccionable, TXT o Markdown. Si la bitácora individual «Yo + IA» está separada, la adjunta en el segundo campo.
+4. El estudiante elige materia, docente y actividad, escribe matrícula y nombre, selecciona su eje y adjunta su trabajo en PDF con texto seleccionable, TXT o Markdown. Indica equipo sólo cuando la actividad es colectiva. Si hay un archivo individual o bitácora separado, lo adjunta en el segundo campo.
 5. Después avanza por pantallas separadas: información y consentimiento, prueba de cámara y micrófono sin grabación, e instrucciones. El botón **Siguiente: iniciar entrevista y grabación** es el inicio formal. Antes de ese clic no se graba nada.
 6. La pestaña **Revisión docente** está disponible sin inicio de sesión en este piloto local. La clave de OpenAI no se presenta en la interfaz.
 
@@ -39,15 +39,17 @@ Para controlar consumo, las llamadas de texto usan razonamiento bajo, límites d
 
 - `config/courses/urbanismo-ii.json`: datos duraderos de Urbanismo II y competencia de la unidad.
 - `config/assignments/urbanismo-ii-u2-proyecto1.json`: encargo versionado con mapa de conocimientos, evidencias a buscar, decisiones a explorar, rúbrica del documento y defensa oral.
+- `config/courses/fundamentos-programacion.json` y `config/assignments/fundamentos-programacion-propuesta-python.json`: piloto de propuestas individuales de Python, con diez temas del formato Word y rúbrica oral propuesta de 10 % por tema. El docente debe revisar esa ponderación antes de usarla como calificación oficial.
+- `demo/fundamentos-programacion-semaforo-sintetico.docx` y su PDF: ejemplo ficticio de propuesta individual para probar la entrevista. El Excel de eventos se describe en el documento, pero no se creó ni se adjunta. Para cargarlo en Ágora se usa el PDF.
 - `config/schemas/assignment-v2.schema.json`: contrato de estructura para actividades nuevas.
 - `data/submissions/*.json`: entregas vinculadas a materia, actividad, docente, matrícula y equipo. El reporte del equipo y la bitácora individual opcional quedan en `data/files/`.
 - `data/sessions/*.json`: plan, turnos, copia de la versión del encargo, hash, grabaciones y evaluaciones. La copia impide que un cambio posterior al JSON altere la valoración de una entrevista ya hecha. El video y audio separado quedan en `data/media/`.
 
-La persona docente en el catálogo tiene un nombre genérico porque los PDF no identifican inequívocamente su nombre completo. Editar `instructors` en el JSON de materia antes de usarlo con un grupo real.
+Las personas docentes del catálogo tienen nombres genéricos porque las fuentes no identifican inequívocamente un nombre completo. Editar `instructors` en el JSON de cada materia antes de usarlo con un grupo real.
 
 ## Conducta del entrevistador
 
-Ágora genera una pregunta inicial por cada criterio de defensa. Puede formular hasta tres repreguntas adicionales, siempre ligadas a la respuesta previa. La entrevista pregunta por fundamento, evidencia, alternativas, límites y contribución individual. El planificador distingue el reporte colectivo de la bitácora personal y pregunta por la autoría sin suponerla. No corrige, felicita, revela respuestas ni sugiere pasos durante la conversación. El modelo de voz pronuncia preguntas elaboradas por el planificador; el servidor conserva el texto esperado y la transcripción de lo pronunciado cuando está disponible. La detección semántica de voz espera más cuando una frase queda en suspenso; la interfaz reúne fragmentos transcritos y concede 3.5 segundos adicionales antes de enviar una respuesta sustantiva. El alumno puede pulsar **Terminar respuesta** para cerrar antes o para enviar una respuesta breve. Una pausa inicial no avanza la entrevista.
+Ágora genera una pregunta inicial por cada criterio de defensa. Puede formular hasta tres repreguntas adicionales, siempre ligadas a la respuesta previa. La entrevista pregunta por fundamento, evidencia, alternativas, límites y contribución individual. El planificador distingue las entregas colectivas de las individuales y no presume que una propuesta ya se implementó. No corrige, felicita, revela respuestas ni sugiere pasos durante la conversación. El modelo de voz pronuncia preguntas elaboradas por el planificador; el servidor conserva el texto esperado y la transcripción de lo pronunciado cuando está disponible. La detección semántica de voz espera más cuando una frase queda en suspenso; la interfaz reúne fragmentos transcritos y concede 3.5 segundos adicionales antes de enviar una respuesta sustantiva. El alumno puede pulsar **Terminar respuesta** para cerrar antes o para enviar una respuesta breve. Una pausa inicial no avanza la entrevista.
 
 La valoración posterior usa sólo la entrega y las respuestas, conserva citas por criterio y calcula el total con los pesos del JSON. Si faltan criterios, citas verificables o hubo una falla de seguimiento, deja la nota pendiente de revisión humana. La rúbrica del reporte original se conserva como referencia docente y **no** se confunde con la rúbrica oral propuesta.
 

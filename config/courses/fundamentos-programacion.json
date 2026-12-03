@@ -1,0 +1,10 @@
+{
+  "schema_version": "agora-course-v1",
+  "course_id": "fundamentos-de-programacion",
+  "title": "Fundamentos de programación",
+  "instructors": [
+    { "id": "fundamentos-programacion-docente", "name": "Docente de Fundamentos de programación" }
+  ],
+  "course_competency": "Analiza problemas, diseña algoritmos y justifica el uso de estructuras básicas de programación, archivos y servicios externos para construir soluciones verificables.",
+  "source": "Configuración piloto propuesta a partir de Agora_Formato_Proyecto_Python.docx; pendiente de revisión y calibración docente."
+}

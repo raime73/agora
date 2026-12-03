@@ -1,0 +1,177 @@
+{
+  "schema_version": "agora-assignment-v2",
+  "assignment_id": "fundamentos-programacion-propuesta-python-v1",
+  "version": "1.0.0",
+  "course_id": "fundamentos-de-programacion",
+  "title": "Propuesta individual de proyecto en Python",
+  "case_study": "Proyecto elegido por cada estudiante; la propuesta escrita es la fuente de la entrevista",
+  "modality": "Propuesta individual y defensa oral individual; no se exige código funcional",
+  "principle": "Explicar por qué se eligió una solución y cómo se comprobaría, sin memorizar sintaxis.",
+  "source": "Agora_Formato_Proyecto_Python.docx, formato de propuesta individual. Rúbrica oral piloto propuesta por Ágora; pendiente de validación docente.",
+  "review_status": "Rúbrica oral propuesta para prueba; no es calificación oficial hasta revisión docente.",
+  "axes": ["Proyecto individual libre"],
+  "learning_goals": [
+    "Explicar el problema, los usuarios, los datos de entrada y los resultados esperados.",
+    "Ordenar el proceso como algoritmo y justificar decisiones, excepciones y condiciones de término.",
+    "Relacionar archivos, listas, diccionarios, condicionales y ciclos con necesidades concretas del proyecto.",
+    "Explicar cuándo corresponde una API, cómo se verifica su respuesta y qué ocurre si falla.",
+    "Proponer pruebas y revisar una decisión propia ante datos distintos o una alternativa defendible."
+  ],
+  "observable_process": ["delimitar", "descomponer", "organizar datos", "decidir", "simular", "verificar", "revisar"],
+  "ai_use_policy": {
+    "green": ["explorar alternativas de diseño", "revisar claridad de la propuesta", "pedir ejemplos para comprender un concepto"],
+    "yellow_verify": ["código sugerido", "salidas de modelos de visión", "datos de servicios externos"],
+    "red_avoid": ["presentar un sistema inexistente como implementado", "atribuir al estudiante decisiones de una IA", "usar una respuesta de IA sin probarla"]
+  },
+  "artifact_expectations": {
+    "report": { "scope": "individual", "required": true, "look_for": ["problema y requerimientos", "entradas, fuentes y salidas", "algoritmo", "archivos", "listas", "diccionarios", "if/else", "for", "while", "match-case", "APIs", "integración", "dos pruebas", "decisión de diseño", "uso y verificación de IA"] },
+    "individual_log": { "scope": "individual", "required": false, "look_for": ["borradores", "pruebas", "decisiones revisadas", "consultas a IA y verificación"] }
+  },
+  "knowledge_topics": [
+    {
+      "criterion_id": "requirements", "title": "Problema y requerimientos", "weight": 10,
+      "core_understanding": "Una propuesta distingue el problema de la solución, identifica a quién sirve y relaciona entradas y salidas con funciones verificables.",
+      "why_relevant": "Permite saber para qué se programa y cómo se comprobaría que el resultado sirve.",
+      "question_focus": "La razón de una función o dato elegido y su relación con el problema",
+      "artifact_sources": ["report"], "artifact_cues": ["problema", "requerimientos", "resultado", "usuario"],
+      "evidence_to_find": ["usuario y problema", "datos de entrada y resultados", "al menos una función verificable"],
+      "decisions_to_probe": ["delimitar el problema", "elegir una entrada o salida", "dejar fuera una función"],
+      "reflection_lenses": ["fundamento", "conexión", "límite"],
+      "acceptable_variations": ["distintas delimitaciones del mismo problema si las funciones son comprobables"],
+      "avoid_assuming": ["que la solución ya fue implementada", "que el alcance declarado cubre todos los casos"]
+    },
+    {
+      "criterion_id": "algorithm", "title": "Pensamiento algorítmico", "weight": 10,
+      "core_understanding": "Un algoritmo organiza pasos, decisiones y condiciones de término de forma que una entrada produzca una salida explicable.",
+      "why_relevant": "La secuencia permite localizar dependencias y prever qué pasa ante entradas inesperadas.",
+      "question_focus": "Por qué se ordenaron así los pasos y dónde se toma una decisión",
+      "artifact_sources": ["report"], "artifact_cues": ["paso", "algoritmo", "proceso", "flujo"],
+      "evidence_to_find": ["secuencia desde entrada hasta salida", "puntos de decisión", "condición de término"],
+      "decisions_to_probe": ["ordenar dos pasos", "definir una condición", "detener el proceso"],
+      "reflection_lenses": ["conexión", "fundamento", "alternativa"],
+      "acceptable_variations": ["secuencias diferentes que mantengan las dependencias y una salida explicable"],
+      "avoid_assuming": ["que un diagrama equivale a una implementación comprobada"]
+    },
+    {
+      "criterion_id": "files", "title": "Lectura de archivos", "weight": 10,
+      "core_understanding": "Leer un archivo implica identificar estructura, origen y calidad de los datos antes de utilizarlos en una decisión del programa.",
+      "why_relevant": "Un archivo ausente o mal formado puede cambiar el resultado o detener el proceso.",
+      "question_focus": "Qué dato se tomaría del archivo y qué haría si faltara o fuera inválido",
+      "artifact_sources": ["report"], "artifact_cues": ["archivo", "Excel", "CSV", "lectura"],
+      "evidence_to_find": ["archivo propuesto", "campos relevantes", "tratamiento de datos ausentes o inválidos"],
+      "decisions_to_probe": ["seleccionar campos", "validar un registro", "decidir qué hacer ante archivo ausente"],
+      "reflection_lenses": ["fundamento", "verificación", "límite"],
+      "acceptable_variations": ["formatos de archivo distintos si se justifica su lectura y validación"],
+      "avoid_assuming": ["que el archivo descrito ya existe", "que todos sus registros son válidos"]
+    },
+    {
+      "criterion_id": "lists", "title": "Listas", "weight": 10,
+      "core_understanding": "Una lista reúne elementos de un mismo conjunto para conservar su orden y procesarlos de forma repetida o agregada.",
+      "why_relevant": "La elección de una colección afecta cómo se recorren y comparan los datos.",
+      "question_focus": "Qué elementos agruparía y por qué conservarlos juntos",
+      "artifact_sources": ["report"], "artifact_cues": ["lista", "lote", "registros", "eventos"],
+      "evidence_to_find": ["conjunto de elementos", "operación sobre el conjunto"],
+      "decisions_to_probe": ["definir qué entra a la lista", "agrupar o filtrar registros"],
+      "reflection_lenses": ["fundamento", "alternativa", "conexión"],
+      "acceptable_variations": ["listas de eventos, mediciones o resultados con una operación justificada"],
+      "avoid_assuming": ["que toda colección debe ser una lista"]
+    },
+    {
+      "criterion_id": "dictionaries", "title": "Diccionarios", "weight": 10,
+      "core_understanding": "Un diccionario asocia claves significativas con valores para recuperar y actualizar datos de una entidad sin depender de su posición.",
+      "why_relevant": "Permite explicar la identidad de cada dato y compararla con otras formas de organización.",
+      "question_focus": "Por qué eligió una clave concreta y qué valor localizaría con ella",
+      "artifact_sources": ["report"], "artifact_cues": ["diccionario", "clave", "valor", "sentido"],
+      "evidence_to_find": ["claves y valores propuestos", "uso de una consulta por clave"],
+      "decisions_to_probe": ["elegir una clave", "distinguir diccionario de lista"],
+      "reflection_lenses": ["fundamento", "alternativa", "conexión"],
+      "acceptable_variations": ["claves por identificador, tipo o dirección si su significado es estable"],
+      "avoid_assuming": ["que existe una única estructura correcta"]
+    },
+    {
+      "criterion_id": "conditionals", "title": "Condicionales if/else", "weight": 10,
+      "core_understanding": "Una condición expresa una regla comprobable y sus ramas deben describir qué ocurre cuando se cumple y cuando no se cumple.",
+      "why_relevant": "Las decisiones del programa deben poder explicarse con datos y resultados observables.",
+      "question_focus": "Qué condición gobierna una decisión importante y qué pasa en ambas ramas",
+      "artifact_sources": ["report"], "artifact_cues": ["if", "else", "condición", "si"],
+      "evidence_to_find": ["condición concreta", "consecuencia de verdadero y falso"],
+      "decisions_to_probe": ["escoger un umbral o regla", "definir una salida alternativa"],
+      "reflection_lenses": ["fundamento", "consecuencia", "límite"],
+      "acceptable_variations": ["reglas distintas justificadas por los datos y la finalidad del proyecto"],
+      "avoid_assuming": ["que un umbral propuesto ya fue calibrado"]
+    },
+    {
+      "criterion_id": "for_loop", "title": "Ciclo for", "weight": 10,
+      "core_understanding": "Un ciclo for recorre un conjunto finito de elementos y aplica una operación definida a cada uno.",
+      "why_relevant": "Hace visible cómo se procesa una colección completa sin perder registros.",
+      "question_focus": "Qué conjunto recorrería y qué produciría cada iteración",
+      "artifact_sources": ["report"], "artifact_cues": ["for", "recorrer", "cada registro", "iterar"],
+      "evidence_to_find": ["colección finita", "operación por elemento", "resultado acumulado o individual"],
+      "decisions_to_probe": ["elegir la unidad de iteración", "decidir cómo acumular resultados"],
+      "reflection_lenses": ["conexión", "fundamento", "límite"],
+      "acceptable_variations": ["recorrer filas, registros o entidades si la operación está definida"],
+      "avoid_assuming": ["que un ciclo for es adecuado para esperar datos sin fin"]
+    },
+    {
+      "criterion_id": "while_loop", "title": "Ciclo while", "weight": 10,
+      "core_understanding": "Un ciclo while repite una acción mientras una condición sea verdadera y requiere una salida o límite explícito.",
+      "why_relevant": "Una simulación o proceso recurrente puede quedarse activo sin control si no tiene terminación.",
+      "question_focus": "Qué condición mantendría el proceso y cómo terminaría",
+      "artifact_sources": ["report"], "artifact_cues": ["while", "mientras", "terminar", "simulación"],
+      "evidence_to_find": ["condición de continuidad", "condición de salida", "límite de iteraciones o tiempo"],
+      "decisions_to_probe": ["fijar condición de salida", "detener una simulación"],
+      "reflection_lenses": ["fundamento", "consecuencia", "límite"],
+      "acceptable_variations": ["límite por cantidad de eventos, tiempo o señal de cierre"],
+      "avoid_assuming": ["que el ciclo termina por sí solo"]
+    },
+    {
+      "criterion_id": "match_case", "title": "Estructura match-case", "weight": 10,
+      "core_understanding": "Una selección por casos separa estados discretos y asigna a cada uno una acción, incluido el caso no reconocido.",
+      "why_relevant": "Aclara qué hará el programa ante modos diferentes o inesperados.",
+      "question_focus": "Qué estados distinguiría y qué ocurriría con un estado desconocido",
+      "artifact_sources": ["report"], "artifact_cues": ["match", "case", "modo", "estado"],
+      "evidence_to_find": ["casos definidos", "acción por caso", "caso no previsto"],
+      "decisions_to_probe": ["separar modos", "elegir comportamiento por defecto"],
+      "reflection_lenses": ["fundamento", "consecuencia", "límite"],
+      "acceptable_variations": ["distintas clasificaciones de estados si son coherentes y completas para el alcance"],
+      "avoid_assuming": ["que un estado desconocido se puede ejecutar sin validación"]
+    },
+    {
+      "criterion_id": "apis", "title": "APIs y verificación de IA", "weight": 10,
+      "core_understanding": "Una API aporta información externa mediante una solicitud y respuesta que pueden fallar; los resultados de IA también requieren comprobación antes de usarse.",
+      "why_relevant": "El estudiante debe decidir para qué sirve la integración, qué datos comparte y cómo maneja respuestas dudosas.",
+      "question_focus": "Por qué usaría el servicio, cómo verificaría su respuesta y qué haría si falla",
+      "artifact_sources": ["report", "individual_log"], "artifact_cues": ["API", "IA", "servicio", "respuesta"],
+      "evidence_to_find": ["servicio y datos solicitados", "uso de la respuesta", "validación o contingencia"],
+      "decisions_to_probe": ["elegir servicio externo", "validar una respuesta de IA", "definir contingencia"],
+      "reflection_lenses": ["fundamento", "verificación", "alternativa", "límite"],
+      "acceptable_variations": ["proyectos sin API externa si el estudiante explica por qué no aporta valor y cómo cumpliría el objetivo"],
+      "avoid_assuming": ["que la API está contratada o implementada", "que una salida de IA es verdadera"]
+    }
+  ],
+  "oral_rubric": [
+    { "id": "requirements", "label": "Explica problema y requerimientos", "weight": 10, "anchor": "Relaciona usuario, entradas, salidas y función verificable." },
+    { "id": "algorithm", "label": "Explica el algoritmo", "weight": 10, "anchor": "Justifica orden, decisiones y término del proceso." },
+    { "id": "files", "label": "Comprende la lectura de archivos", "weight": 10, "anchor": "Identifica estructura, uso y tratamiento de datos faltantes." },
+    { "id": "lists", "label": "Justifica listas", "weight": 10, "anchor": "Define colección y operación pertinente." },
+    { "id": "dictionaries", "label": "Justifica diccionarios", "weight": 10, "anchor": "Explica claves, valores y recuperación por clave." },
+    { "id": "conditionals", "label": "Explica condicionales", "weight": 10, "anchor": "Define regla y ambas consecuencias." },
+    { "id": "for_loop", "label": "Explica el ciclo for", "weight": 10, "anchor": "Define colección finita y operación por elemento." },
+    { "id": "while_loop", "label": "Explica el ciclo while", "weight": 10, "anchor": "Define continuidad y salida explícita." },
+    { "id": "match_case", "label": "Explica selección por casos", "weight": 10, "anchor": "Define estados, acción y caso desconocido." },
+    { "id": "apis", "label": "Explica APIs y verificación de IA", "weight": 10, "anchor": "Justifica integración, verificación y contingencia." }
+  ],
+  "interview_policy": {
+    "target_questions": 10,
+    "max_questions": 13,
+    "max_followups_per_topic": 1,
+    "style": "Cálido, breve y neutral; una pregunta por vez, sobre una decisión de la propuesta o una respuesta previa.",
+    "prohibitions": ["No corregir ni calificar durante la entrevista", "No enseñar ni revelar la respuesta esperada", "No alabar respuestas aparentes", "No atribuir trabajo no declarado", "No interpretar emociones como aprendizaje"]
+  },
+  "question_generation": {
+    "selection_rule": "Anclar cada pregunta en una decisión o dato explícito de la propuesta. Si el tema no aparece, preguntar por cómo lo consideraría sin afirmar que lo usó. La propuesta no demuestra implementación.",
+    "one_question_at_a_time": true,
+    "no_expected_answer_in_question": true,
+    "no_correction_during_interview": true
+  }
+}

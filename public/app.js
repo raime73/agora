@@ -129,7 +129,7 @@ function updateAssignment() {
   const individualRequired = Boolean(assignment?.artifact_expectations?.individual_log?.required);
   $("team").required = Boolean(group);
   $("individualFile").required = individualRequired;
-  $("assignmentNote").textContent = assignment ? `Contexto: ${assignment.case_study}. La defensa será individual.${individualRequired ? " Adjunta el archivo individual requerido." : ""}` : "";
+  $("assignmentNote").textContent = assignment ? `Contexto: ${assignment.case_study}. Entrega ${group ? "en equipo" : "individual"}; defensa individual.${individualRequired ? " Adjunta el archivo individual requerido." : ""}` : "";
 }
 function identity() { return { course_id: $("course").value, teacher_id: $("teacher").value, assignment_id: $("assignment").value,
   student_id: $("studentId").value.trim(), student_name: $("studentName").value.trim(), team: $("team").value.trim(), axis: $("axis").value }; }
