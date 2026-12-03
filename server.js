@@ -5,6 +5,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { DATA, ROOT, catalog, hash, id, isId, loadEnv, readJson, safeText, sessionPath, submissionPath, validateAssignment, writeJson } from "./lib/core.js";
 import { considerFollowup, createRealtimeCall, evaluateInterview, planInterview } from "./lib/ai.js";
+import { CONSENT_VERSION, recordConsent } from "./lib/consent.js";
 
 const exec = promisify(execFile);
 await loadEnv();
@@ -65,7 +66,7 @@ async function extractText(filePath, ext) {
   throw Object.assign(new Error("Formato admitido: PDF, TXT o Markdown."), { status: 400 });
 }
 function publicCatalog() {
-  return { courses: CATALOG.courses.map(({ course_id, title, code, instructors }) => ({ course_id, title, code, instructors })),
+  return { consent_version: CONSENT_VERSION, courses: CATALOG.courses.map(({ course_id, title, code, instructors }) => ({ course_id, title, code, instructors })),
     assignments: CATALOG.assignments.map(({ assignment_id, course_id, title, case_study, axes, version, modality, artifact_expectations }) =>
       ({ assignment_id, course_id, title, case_study, axes, version, modality, artifact_expectations })) };
 }
@@ -133,6 +134,7 @@ async function lookupSubmission(req, res) {
 }
 async function startSession(req, res) {
   const input = await inputJson(req);
+  const consent = recordConsent(input.consent);
   if (!isId(input.submission_id)) return error(res, 400, "Entrega inválida.");
   const submission = await readJson(submissionPath(input.submission_id));
   if (safeText(input.student_id, 70) !== submission.student_id) return error(res, 403, "La matrícula no corresponde a la entrega.");
@@ -140,7 +142,7 @@ async function startSession(req, res) {
   const plan = await planInterview(assignment, submission);
   const sessionId = id();
   const first = plan[0];
-  const session = { session_id: sessionId, submission_id: submission.submission_id,
+  const session = { session_id: sessionId, submission_id: submission.submission_id, consent,
     created_at: new Date().toISOString(), status: "active", assignment_version: assignment.version,
     assignment_hash: hash(JSON.stringify(assignment)), assignment_snapshot: structuredClone(assignment), models: {
       realtime: process.env.OPENAI_REALTIME_MODEL || "gpt-realtime-2",
@@ -212,6 +214,7 @@ async function abortSession(req, res, sessionId) {
 async function uploadMedia(req, res, sessionId, kind) {
   if (!isId(sessionId)) return error(res, 400, "Sesión inválida.");
   const session = await readJson(sessionPath(sessionId));
+  if (session.consent?.recording !== true) return error(res, 403, "La sesión no registra aceptación de la grabación.");
   const media = await body(req, kind === "video" ? 200 * 1024 * 1024 : 60 * 1024 * 1024);
   if (!media.length) return error(res, 400, "Grabación vacía.");
   const dir = path.join(DATA, "media", sessionId);
@@ -224,6 +227,7 @@ async function uploadMedia(req, res, sessionId, kind) {
 }
 async function runAnalysis(req, res, sessionId) {
   const session = await readJson(sessionPath(sessionId));
+  if (session.consent?.optional_analysis !== true) return error(res, 403, "Esta sesión no autorizó el análisis facial y vocal opcional.");
   if (!session.media.video) return error(res, 409, "Primero se necesita el video.");
   const dir = path.join(DATA, "media", sessionId);
   const webm = path.join(dir, "interview.webm");
@@ -290,7 +294,8 @@ http.createServer(async (req, res) => {
       if (parts[3] === "analyze") return await runAnalysis(req, res, sessionId);
       if (parts[3] === "realtime-connect") {
         if (!isId(sessionId)) return error(res, 400, "Sesión inválida.");
-        await readJson(sessionPath(sessionId));
+        const session = await readJson(sessionPath(sessionId));
+        if (session.consent?.recording !== true || session.status !== "active") return error(res, 403, "La sesión no está autorizada para comenzar la entrevista.");
         const sdp = (await body(req, 1024 * 1024)).toString("utf8");
         if (!sdp.includes("v=0")) return error(res, 400, "Oferta WebRTC inválida.");
         const answer = await createRealtimeCall(sdp);

@@ -50,7 +50,7 @@ flowchart LR
 | Servidor Node.js | Vincula persona y entrega, extrae texto, guarda sesiones, limita repreguntas, valida citas y calcula la puntuación desde los niveles de la rúbrica. |
 | GPT-6 Sol | Propone preguntas desde el trabajo, decide si una repregunta aporta evidencia y valora las respuestas al final. |
 | GPT-Realtime-2 y gpt-live-transcribe | El primero pronuncia la pregunta indicada; el segundo transcribe el audio de entrada en la misma sesión. La conexión WebRTC se establece desde el navegador tras el intercambio SDP con el servidor. |
-| Navegador | Presenta las dos vistas, obtiene permiso de cámara y micrófono, graba la sesión y sube el video y el audio. |
+| Navegador | Presenta pantallas sucesivas de entrega, consentimiento, prueba de dispositivos, instrucciones y entrevista. Obtiene permisos técnicos sin grabar en la vista previa; al inicio formal graba y sube video y audio. |
 | Scripts de paciente simulado | Procesan rostro y voz después de la sesión, sólo si el docente lo solicita y están instaladas sus dependencias. |
 
-La IA no publica un resultado al alumno. El docente pide y revisa la valoración. El análisis de rostro y voz queda fuera del cálculo del aprendizaje. En este piloto todo el servidor y los archivos están en la máquina local; no hay base de datos, LMS ni acceso remoto institucional.
+La IA no publica un resultado al alumno. El docente pide y revisa la valoración. El análisis de rostro y voz sólo puede solicitarse si la sesión registra la aceptación opcional y queda fuera del cálculo del aprendizaje. En este piloto todo el servidor y los archivos están en la máquina local; no hay base de datos, LMS ni acceso remoto institucional.

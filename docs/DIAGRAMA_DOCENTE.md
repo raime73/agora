@@ -21,7 +21,7 @@ flowchart TD
     I -- No --> K[Sin puntaje automático<br/>señal de revisión humana]
     J --> L[El docente revisa la valoración<br/>y toma la decisión académica]
     K --> L
-    F -. Análisis opcional .-> M[Señales de rostro y voz]
+    F -. Si el alumno lo autorizó .-> M[Señales de rostro y voz]
     M -. No forman parte de la nota .-> L
 ```
 
@@ -34,6 +34,6 @@ flowchart TD
 
 ## Qué recibe al revisar
 
-El panel muestra la entrega extraída, la bitácora, los turnos de la entrevista y el video. Al pulsar **Generar valoración**, Ágora devuelve observaciones por criterio con citas de las respuestas y un puntaje propuesto sólo cuando la evidencia es suficiente. El docente puede solicitar aparte el análisis facial y vocal, que es exploratorio y no cambia la nota.
+El panel muestra la entrega extraída, la bitácora, los turnos de la entrevista y el video. Al pulsar **Generar valoración**, Ágora devuelve observaciones por criterio con citas de las respuestas y un puntaje propuesto sólo cuando la evidencia es suficiente. El docente puede solicitar aparte el análisis facial y vocal sólo si el estudiante marcó la autorización opcional; es exploratorio y no cambia la nota.
 
 **Alcance actual:** la ficha Word se convierte con una skill; todavía no hay un editor dentro de la web. Es un piloto local sin autenticación docente ni institucional y sin publicación automática de resultados al alumno. La rúbrica oral propuesta necesita calibración docente antes de emplearse como calificación oficial.

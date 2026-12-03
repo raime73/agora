@@ -12,10 +12,13 @@ flowchart TD
     C --> D{¿Tu entrega ya está<br/>registrada en Ágora?}
     D -- No --> E[Adjunta el reporte del equipo<br/>y, si va aparte, tu bitácora individual]
     D -- Sí --> F[Busca tu entrega con<br/>nombre y matrícula]
-    E --> H[Permite cámara y micrófono<br/>e inicia la defensa]
+    E --> H[Lee y acepta la información<br/>de grabación y datos]
     F --> G[Elige una entrega de la lista]
     G --> H
-    H --> I[Ágora lee la entrega y prepara<br/>preguntas sobre decisiones concretas]
+    H --> H2[Prueba cámara y micrófono<br/>en vista previa sin grabación]
+    H2 --> H3[Lee las instrucciones<br/>en una pantalla aparte]
+    H3 --> H4[Pulsa Siguiente: iniciar<br/>entrevista y grabación]
+    H4 --> I[Ágora lee la entrega y prepara<br/>preguntas sobre decisiones concretas]
     I --> J[Escucha una pregunta]
     J --> K[Explica tu razonamiento<br/>en voz alta]
     K --> L[La respuesta se transcribe<br/>y queda registrada]
@@ -29,6 +32,8 @@ flowchart TD
 ```
 
 Ágora pregunta por evidencia, fundamentos, alternativas, límites, uso de IA y contribución personal. No te dice durante la entrevista si una respuesta es correcta, no te da pistas y no muestra una calificación al terminar. Si falla la transcripción, puedes escribir la respuesta en el campo de respaldo. Si interrumpes la sesión, queda sin valoración.
+
+La grabación empieza sólo después de pulsar el botón final de inicio. La casilla de análisis facial y vocal posterior es opcional y no influye en la valoración académica.
 
 Puedes pensar antes de hablar y hacer pausas durante la respuesta. Ágora espera unos segundos tras un fragmento transcrito y reúne lo que digas si continúas. Cuando termines, también puedes pulsar **Terminar respuesta**. Una respuesta muy breve espera ese botón para evitar que un titubeo avance la entrevista.
 

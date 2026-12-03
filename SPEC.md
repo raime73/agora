@@ -47,6 +47,7 @@ La nueva prueba descrita en las Partes 1 y 2 usa propuestas de proyecto de un cu
 - No se introduce un token de docente ni un sustituto de contraseña en el flujo o en `.env`.
 - La clave de OpenAI permanece sólo en el servidor.
 - La documentación no presenta el piloto sin autenticación como un servicio público con acceso privado.
+- La información de grabación se presenta en su propia pantalla; la prueba de dispositivos no graba; la pantalla final de instrucciones identifica con claridad el clic que inicia entrevista y grabación.
 
 ## Decisión pendiente para otra fase
 
@@ -55,3 +56,4 @@ Las secciones de la Parte 2 que proponen acceso individual (9), despliegue web p
 ## Registro de decisiones
 
 - 2026-12-03: el propietario aclaró explícitamente que, por el momento, Ágora no tendrá autenticación. Esta decisión acota los requisitos de acceso de la Parte 2 sin cambiar la finalidad pedagógica de la Parte 1.
+- 2026-12-03: el propietario pidió consentimiento, prueba de dispositivos e instrucciones en pantallas sucesivas, con inicio formal y grabación únicamente tras el último botón.

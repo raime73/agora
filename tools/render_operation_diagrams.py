@@ -137,13 +137,13 @@ def teacher():
         arrow(d, (xs[i] + cw + 3, 1180), (xs[i + 1] - 6, 1180), GOLD)
     d.rounded_rectangle((100, 1335, w - 100, 1450), radius=22, fill="#EAF6F3")
     text(d, (132, 1360), "Análisis de rostro y voz: opcional y posterior", 31, TEAL, True)
-    lines(d, (132, 1404), "Sus señales son exploratorias y no forman parte de la nota.", 25, MUTED, w - 264)
+    lines(d, (132, 1404), "Sólo si el estudiante lo autoriza; no forma parte de la nota.", 25, MUTED, w - 264)
     footer(d, w, 1485, "Piloto local: la ficha Word se convierte con una skill. La valoración oral requiere calibración docente antes de una calificación oficial.")
     return im
 
 
 def student():
-    w, h = 2080, 1580
+    w, h = 2080, 1960
     im, d = canvas(w, h, "Tu defensa se basa en lo que entregaste y en lo que explicas", "Recorrido para el alumno", "Guía del estudiante")
     left, right = 100, 1980
     card(d, (left, 275, right, 425), "1", "Selecciona tu actividad", "Elige materia, docente y trabajo. Identifícate con nombre y matrícula.", BLUE, title_size=33, body_size=27)
@@ -154,12 +154,16 @@ def student():
     card(d, (mid + 17, 548, right, 728), None, "Si ya está registrada", "Búscala por nombre y matrícula; después elige la entrega correcta.", TEAL, "#F1FAF8", 32, 27)
     arrow(d, (540, 735), (900, 790), TEAL)
     arrow(d, (1540, 735), (1180, 790), TEAL)
-    card(d, (left, 800, right, 955), "3", "Inicia la defensa", "Permite cámara y micrófono. Ágora lee tu trabajo y prepara preguntas sobre decisiones concretas.", BLUE, title_size=33, body_size=27)
-    arrow(d, (1040, 962), (1040, 1015))
-    card(d, (left, 1025, right, 1215), "4", "Explica tu razonamiento", "Escucha una pregunta a la vez. Puedes recibir una repregunta breve para aclarar lo que dijiste. Tu respuesta se transcribe.", BLUE, title_size=33, body_size=27)
-    arrow(d, (1040, 1222), (1040, 1275))
-    card(d, (left, 1285, right, 1435), "5", "Termina la sesión", "Se guardan entrevista, audio y video. El docente revisa la evidencia después.", GOLD, "#FFF8EE", 33, 27)
-    footer(d, w, 1470, "Durante la entrevista, Ágora no te dice si acertaste, no te da pistas y no muestra una calificación al terminar.")
+    card(d, (left, 800, right, 945), "3", "Lee y acepta", "La pantalla explica grabación y uso de datos. El análisis facial y vocal es opcional.", BLUE, title_size=33, body_size=27)
+    arrow(d, (1040, 952), (1040, 1005))
+    card(d, (left, 1015, right, 1160), "4", "Prueba tus dispositivos", "Permite cámara y micrófono y comprueba la vista previa. Aún no se graba.", BLUE, title_size=33, body_size=27)
+    arrow(d, (1040, 1167), (1040, 1220))
+    card(d, (left, 1230, right, 1375), "5", "Lee las instrucciones", "Una pantalla aparte explica las preguntas y anuncia el botón que inicia la grabación.", BLUE, title_size=33, body_size=27)
+    arrow(d, (1040, 1382), (1040, 1435))
+    card(d, (left, 1445, right, 1590), "6", "Inicia y responde", "Al pulsar el botón final empiezan la entrevista y la grabación. Puedes pensar y hacer pausas.", TEAL, "#F1FAF8", 33, 27)
+    arrow(d, (1040, 1597), (1040, 1650), TEAL)
+    card(d, (left, 1660, right, 1805), "7", "Termina la sesión", "Se guardan preguntas, respuestas, audio y video. El docente revisa después.", GOLD, "#FFF8EE", 33, 27)
+    footer(d, w, 1840, "Ágora no te da pistas ni una calificación durante la entrevista. La grabación empieza sólo después del último clic.")
     return im
 
 
@@ -178,7 +182,7 @@ def architecture():
     d.polygon([(1150, 735), (1136, 713), (1164, 713)], fill=TEAL)
 
     section(d, (100, 660), ("2", "Defensa y registro"), TEAL)
-    card(d, (x1, 735, x1 + cw, 970), None, "Navegador del alumno", "Selecciona actividad, vincula entrega, captura cámara y micrófono.", TEAL, "#F1FAF8")
+    card(d, (x1, 735, x1 + cw, 970), None, "Navegador del alumno", "Vincula entrega, acepta grabación, prueba dispositivos e inicia la entrevista.", TEAL, "#F1FAF8")
     card(d, (x2, 735, x2 + cw, 970), None, "Servidor Node.js", "Vincula entrega y sesión, extrae texto, guarda turnos y valida citas.", TEAL, "#F1FAF8")
     card(d, (x3, 735, x3 + cw, 970), None, "Modelos de OpenAI", "GPT-6 Sol planea y valora; Realtime-2 pronuncia; gpt-live-transcribe pasa voz a texto.", TEAL, "#F1FAF8")
     arrow(d, (x1 + cw + 8, 850), (x2 - 9, 850), TEAL)

@@ -1,8 +1,9 @@
 import { createAnswerBuffer } from "./answer-buffer.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { catalog: null, submissionId: null, sessionId: null, question: null,
+const state = { catalog: null, submissionId: null, sessionId: null, question: null, stage: "studentPanel", deviceReady: false,
   stream: null, pc: null, channel: null, remoteStream: null, audioContext: null,
+  meterContext: null, meterFrame: null,
   mixedDestination: null, videoRecorder: null, audioRecorder: null, videoChunks: [], audioChunks: [],
   busy: false, asking: false, heardItems: new Set(), stopped: false, answerBuffer: null };
 
@@ -23,6 +24,86 @@ async function api(url, options = {}) {
   return response.headers.get("content-type")?.includes("application/json") ? response.json() : response.text();
 }
 const post = (url, value, headers = {}) => api(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(value) });
+const studentStages = ["studentPanel", "consentPanel", "devicePanel", "instructionsPanel", "interviewPanel"];
+function showStage(panelId) {
+  state.stage = panelId;
+  for (const id of studentStages) $(id).classList.toggle("hidden", id !== panelId);
+  $("teacherPanel").classList.add("hidden");
+  $("hero").classList.toggle("hidden", panelId !== "studentPanel");
+  $("studentTab").classList.add("active"); $("teacherTab").classList.remove("active");
+  $(panelId).scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function stopMicMeter() {
+  if (state.meterFrame) cancelAnimationFrame(state.meterFrame);
+  state.meterFrame = null;
+  state.meterContext?.close().catch(() => {});
+  state.meterContext = null;
+  $("micLevel").style.width = "0%";
+}
+function startMicMeter(stream) {
+  try {
+    const context = new AudioContext(), analyser = context.createAnalyser();
+    analyser.fftSize = 1024;
+    context.createMediaStreamSource(stream).connect(analyser);
+    const samples = new Uint8Array(analyser.fftSize);
+    state.meterContext = context;
+    const update = () => {
+      analyser.getByteTimeDomainData(samples);
+      let sum = 0;
+      for (const value of samples) sum += ((value - 128) / 128) ** 2;
+      const rms = Math.sqrt(sum / samples.length);
+      $("micLevel").style.width = `${Math.min(100, Math.round(rms * 450))}%`;
+      state.meterFrame = requestAnimationFrame(update);
+    };
+    update();
+  } catch { status("deviceStatus", "Dispositivos conectados, pero no se pudo mostrar el nivel del micrófono.", true); }
+}
+function releasePreview() {
+  stopMicMeter();
+  state.stream?.getTracks().forEach((track) => track.stop());
+  state.stream = null; state.deviceReady = false;
+  $("devicePreview").srcObject = null; $("preview").srcObject = null;
+  $("cameraCheck").textContent = "Pendiente"; $("microphoneCheck").textContent = "Pendiente";
+  $("deviceNextBtn").disabled = true;
+}
+function deviceError(error) {
+  if (["NotAllowedError", "PermissionDeniedError"].includes(error?.name)) return "El navegador bloqueó el acceso. Permite cámara y micrófono para este sitio y pulsa el botón de nuevo.";
+  if (["NotFoundError", "DevicesNotFoundError"].includes(error?.name)) return "No se encontró cámara o micrófono. Conéctalos y vuelve a intentarlo.";
+  if (["NotReadableError", "TrackStartError"].includes(error?.name)) return "Otro programa podría estar usando la cámara o el micrófono. Ciérralo y vuelve a intentarlo.";
+  return error?.message || "No se pudieron comprobar los dispositivos.";
+}
+async function checkDevices() {
+  if (!$("consentRecording").checked) return status("deviceStatus", "Primero acepta la información de grabación.", true);
+  releasePreview();
+  $("checkDevicesBtn").disabled = true;
+  status("deviceStatus", "Solicitando permisos al navegador...");
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("Este navegador no permite comprobar cámara y micrófono. Usa Chrome o Edge actualizado.");
+    if (!window.MediaRecorder) throw new Error("Este navegador no admite la grabación necesaria para la entrevista.");
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: { echoCancellation: true, noiseSuppression: true } });
+    if (state.stage !== "devicePanel" || !$("consentRecording").checked) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+    const camera = stream.getVideoTracks()[0], microphone = stream.getAudioTracks()[0];
+    if (camera?.readyState !== "live" || microphone?.readyState !== "live") {
+      stream.getTracks().forEach((track) => track.stop());
+      throw new Error("La cámara y el micrófono deben estar disponibles al mismo tiempo.");
+    }
+    state.stream = stream; state.deviceReady = true;
+    $("devicePreview").srcObject = stream; $("preview").srcObject = stream;
+    startMicMeter(stream);
+    $("cameraCheck").textContent = "Lista"; $("microphoneCheck").textContent = "Conectado";
+    $("deviceNextBtn").disabled = false;
+    status("deviceStatus", "Dispositivos disponibles. Habla un momento para confirmar que el micrófono seleccionado es el correcto. Aún no se está grabando.");
+  } catch (error) {
+    status("deviceStatus", deviceError(error), true);
+  } finally { $("checkDevicesBtn").disabled = false; }
+}
+function devicesLive() {
+  return state.deviceReady && state.stream?.getVideoTracks()[0]?.readyState === "live" &&
+    state.stream?.getAudioTracks()[0]?.readyState === "live";
+}
 function updateAnswerControls() {
   const button = $("finishAnswerBtn");
   button.classList.toggle("hidden", state.stopped || state.asking || !state.question);
@@ -53,11 +134,15 @@ function updateAssignment() {
 function identity() { return { course_id: $("course").value, teacher_id: $("teacher").value, assignment_id: $("assignment").value,
   student_id: $("studentId").value.trim(), student_name: $("studentName").value.trim(), team: $("team").value.trim(), axis: $("axis").value }; }
 function chooseSubmission(item) {
+  releasePreview();
   state.submissionId = item.submission_id;
-  $("interviewPanel").classList.remove("hidden");
-  $("startBtn").disabled = false;
-  $("questionText").textContent = `Entrega seleccionada: ${item.original_filename || item.submission_id}. Inicia cuando tengas cámara y micrófono disponibles.`;
-  status("submissionStatus", "Entrega seleccionada. Ya puedes iniciar la defensa oral.");
+  state.sessionId = null; state.question = null; state.stopped = false;
+  $("transcript").replaceChildren();
+  $("recordingBadge").textContent = "CÁMARA EN ESPERA"; $("recordingBadge").classList.remove("live");
+  $("startBtn").disabled = false; status("startStatus", "");
+  $("consentRecording").checked = false; $("consentAnalysis").checked = false;
+  $("consentNextBtn").disabled = true;
+  showStage("consentPanel");
 }
 function showSubmissions(items) {
   $("submissionList").replaceChildren();
@@ -141,6 +226,8 @@ async function finishInterview(aborted = false) {
     catch { failed = true; }
   }
   state.pc?.close(); state.stream?.getTracks().forEach((track) => track.stop()); state.audioContext?.close();
+  state.deviceReady = false;
+  $("studentTab").disabled = false; $("teacherTab").disabled = false;
   $("recordingBadge").textContent = "SESIÓN FINALIZADA"; $("recordingBadge").classList.remove("live");
   status("interviewStatus", failed ? "La entrevista terminó, pero alguna grabación no pudo guardarse. Avisa a tu docente." : aborted ? "La sesión se interrumpió y quedó sin evaluación." : "Defensa concluida y grabación guardada. El docente revisará la valoración.", failed);
   $("questionText").textContent = aborted ? "Sesión interrumpida" : "Gracias por explicar tu trabajo.";
@@ -221,21 +308,27 @@ async function connectVoice() {
   await state.pc.setRemoteDescription({ type: "answer", sdp: answer }); await opened;
 }
 async function startInterview() {
-  if (!state.submissionId) return status("interviewStatus", "Selecciona una entrega.", true);
-  $("startBtn").disabled = true; status("interviewStatus", "Solicitando cámara y micrófono...");
+  if (!state.submissionId || !$("consentRecording").checked) return status("startStatus", "Vuelve al consentimiento y selecciona una entrega.", true);
+  if (!devicesLive()) return status("startStatus", "La cámara o el micrófono ya no están disponibles. Vuelve a revisarlos.", true);
+  $("startBtn").disabled = true; $("studentTab").disabled = true; $("teacherTab").disabled = true;
+  status("startStatus", "Iniciando la entrevista y la grabación...");
   try {
-    state.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: { echoCancellation: true, noiseSuppression: true } });
-    $("preview").srcObject = state.stream;
-    status("interviewStatus", "Preparando preguntas a partir de tu trabajo...");
-    const created = await post("/api/sessions", { submission_id: state.submissionId, student_id: $("studentId").value.trim() });
+    const created = await post("/api/sessions", { submission_id: state.submissionId, student_id: $("studentId").value.trim(),
+      consent: { version: state.catalog.consent_version, recording: true, optional_analysis: $("consentAnalysis").checked } });
     state.sessionId = created.session_id; state.stopped = false; state.heardItems.clear();
-    status("interviewStatus", "Conectando voz avanzada...");
-    await connectVoice(); startRecording();
-    $("stopBtn").classList.remove("hidden"); $("startBtn").classList.add("hidden");
+    status("startStatus", "Conectando la voz...");
+    await connectVoice(); stopMicMeter(); startRecording();
+    showStage("interviewPanel");
+    $("studentTab").disabled = true; $("teacherTab").disabled = true;
+    $("stopBtn").classList.remove("hidden");
     speakQuestion(created.question);
-  } catch (error) { status("interviewStatus", error.message, true); $("startBtn").disabled = false;
+  } catch (error) { status("startStatus", error.message, true); $("startBtn").disabled = false;
+    $("studentTab").disabled = false; $("teacherTab").disabled = false;
     if (state.sessionId) post(`/api/sessions/${state.sessionId}/abort`, {}).catch(() => {});
-    state.pc?.close(); state.stream?.getTracks().forEach((track) => track.stop()); }
+    state.sessionId = null; state.pc?.close();
+    await Promise.all([stopRecorder(state.videoRecorder), stopRecorder(state.audioRecorder)]);
+    state.audioContext?.close(); state.audioContext = null;
+    if (!devicesLive()) releasePreview(); }
 }
 
 function teacherCard(session, submissions) {
@@ -274,7 +367,8 @@ async function loadDetail(sessionId) {
       catch (error) { status("teacherStatus", error.message, true); analyze.disabled = false; }
     };
     if (session.status === "completed") actions.append(evaluate);
-    if (session.media.video) actions.append(analyze);
+    if (session.media.video && session.consent?.optional_analysis === true) actions.append(analyze);
+    if (session.media.video && session.consent?.optional_analysis !== true) box.append(element("p", "No se autorizó el análisis facial y vocal opcional."));
     box.append(actions);
     if (session.evaluation) { box.append(element("h3", "Valoración de aprendizaje"), element("pre", JSON.stringify(session.evaluation, null, 2))); }
     if (session.multimodal) { box.append(element("h3", "Señales multimodales exploratorias"), element("pre", JSON.stringify(session.multimodal, null, 2))); }
@@ -288,10 +382,27 @@ async function loadDetail(sessionId) {
   } catch (error) { status("teacherStatus", error.message, true); }
 }
 
-$("studentTab").onclick = () => { $("studentTab").classList.add("active"); $("teacherTab").classList.remove("active"); $("studentPanel").classList.remove("hidden"); $("teacherPanel").classList.add("hidden"); $("interviewPanel").classList.toggle("hidden", !state.submissionId); };
-$("teacherTab").onclick = () => { $("teacherTab").classList.add("active"); $("studentTab").classList.remove("active"); $("teacherPanel").classList.remove("hidden"); $("studentPanel").classList.add("hidden"); $("interviewPanel").classList.add("hidden"); };
+$("studentTab").onclick = () => showStage(state.submissionId ? "consentPanel" : "studentPanel");
+$("teacherTab").onclick = () => {
+  if (!state.stopped && state.sessionId) return;
+  releasePreview();
+  state.stage = "teacherPanel";
+  for (const id of studentStages) $(id).classList.add("hidden");
+  $("hero").classList.add("hidden");
+  $("teacherPanel").classList.remove("hidden");
+  $("teacherTab").classList.add("active"); $("studentTab").classList.remove("active");
+  $("teacherPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+};
 $("course").onchange = updateCourse; $("assignment").onchange = updateAssignment;
-$("uploadBtn").onclick = uploadSubmission; $("lookupBtn").onclick = lookup; $("startBtn").onclick = startInterview;
+$("uploadBtn").onclick = uploadSubmission; $("lookupBtn").onclick = lookup;
+$("consentRecording").onchange = () => { $("consentNextBtn").disabled = !$("consentRecording").checked; };
+$("backToSubmissionBtn").onclick = () => showStage("studentPanel");
+$("consentNextBtn").onclick = () => { if ($("consentRecording").checked) showStage("devicePanel"); };
+$("checkDevicesBtn").onclick = checkDevices;
+$("backToConsentBtn").onclick = () => { releasePreview(); showStage("consentPanel"); };
+$("deviceNextBtn").onclick = () => { if (devicesLive()) showStage("instructionsPanel"); else status("deviceStatus", "Vuelve a comprobar cámara y micrófono.", true); };
+$("backToDevicesBtn").onclick = () => { showStage("devicePanel"); if (devicesLive() && !state.meterContext) startMicMeter(state.stream); };
+$("startBtn").onclick = startInterview;
 $("stopBtn").onclick = async () => { if (state.sessionId) await post(`/api/sessions/${state.sessionId}/abort`, {}); await finishInterview(true); };
 $("finishAnswerBtn").onclick = () => { const answer = state.answerBuffer.finish(); if (answer) submitAnswer(answer); };
 $("manualBtn").onclick = () => { const text = $("manualAnswer").value.trim(); if (text) { $("manualAnswer").value = ""; state.answerBuffer.clear(); submitAnswer(text); } };

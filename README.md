@@ -12,9 +12,10 @@ La [especificación vigente del piloto](SPEC.md) fija el alcance actual: no hay 
 
 1. Copiar `.env.example` a `.env` y sustituir el marcador por una clave propia de OpenAI. En este equipo el `.env` local ya está configurado; nunca debe subirse a GitHub.
 2. En esta carpeta, ejecutar `npm start` con Node.js 20 o posterior. No hay dependencias npm.
-3. Abrir `http://127.0.0.1:3100` en Chrome o Edge recientes y permitir cámara y micrófono.
+3. Abrir `http://127.0.0.1:3100` en Chrome o Edge recientes.
 4. El estudiante elige materia, docente y actividad, escribe matrícula, nombre y equipo, selecciona su eje y adjunta el reporte del equipo en PDF con texto seleccionable, TXT o Markdown. Si la bitácora individual «Yo + IA» está separada, la adjunta en el segundo campo.
-5. La pestaña **Revisión docente** está disponible sin inicio de sesión en este piloto local. La clave de OpenAI no se presenta en la interfaz.
+5. Después avanza por pantallas separadas: información y consentimiento, prueba de cámara y micrófono sin grabación, e instrucciones. El botón **Siguiente: iniciar entrevista y grabación** es el inicio formal. Antes de ese clic no se graba nada.
+6. La pestaña **Revisión docente** está disponible sin inicio de sesión en este piloto local. La clave de OpenAI no se presenta en la interfaz.
 
 La clave `OPENAI_API_KEY` del paciente simulado se copió a `Agora/.env` sólo para este entorno local, tal como solicitó el propietario. `.env` tiene permisos `0600` y está excluido del control de versiones. Cambiar la clave en el proyecto de paciente **no** actualiza automáticamente esta copia.
 
@@ -53,6 +54,8 @@ La valoración posterior usa sólo la entrega y las respuestas, conserva citas p
 ## Video y señales multimodales
 
 Se graba el video del estudiante y la conversación completa. El micrófono del estudiante se guarda también en una pista separada. Desde el panel docente se puede ejecutar la cadena facial y vocal existente del proyecto de paciente simulado (`scripts/analyze_emotions.py` y `scripts/analyze_voice.py`). Requiere `ffmpeg`, Python y los paquetes y pesos usados allí. Para habilitarlo, crear un entorno en esta carpeta con `python3 -m venv .venv` e instalar `../paciente-simulado/scripts/requirements.txt` en ese entorno; el servidor lo detecta al iniciar. El modelo vocal descarga pesos grandes en su primera ejecución. Si faltan dependencias, se muestra `unavailable`. Los resultados son exploratorios; no se interpretan como sentimientos internos ni afectan la nota de aprendizaje.
+
+El alumno acepta explícitamente la grabación antes de probar los dispositivos. El servidor guarda la versión y fecha de esa aceptación con la sesión y rechaza iniciar sin ella. El análisis facial y vocal tiene una casilla **opcional** separada; si no se acepta, el servidor no lo ejecuta. Los archivos quedan en el equipo local y esta versión no aplica todavía un borrado automático.
 
 ## Estado y límites del piloto
 
