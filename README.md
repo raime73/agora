@@ -6,6 +6,8 @@ Diagramas en imagen: [docente](docs/imagenes/agora-docente.png), [estudiante](do
 
 El [contrato de contenido](docs/CONTRATO_JSON_DOCENTE.md) explica cómo cada tema del JSON guía la interpretación del trabajo y la formulación de preguntas sin revelar respuestas.
 
+La [especificación vigente del piloto](SPEC.md) fija el alcance actual: no hay autenticación de estudiantes ni de docentes. Nombre y matrícula sólo vinculan una entrega; no verifican identidad.
+
 ## Arranque local
 
 1. Copiar `.env.example` a `.env` y sustituir el marcador por una clave propia de OpenAI. En este equipo el `.env` local ya está configurado; nunca debe subirse a GitHub.

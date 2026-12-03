@@ -1,0 +1,57 @@
+# Ágora · especificación de trabajo del piloto
+
+## Fuente y precedencia
+
+Esta especificación resume las Partes 1 y 2 de la definición de Ágora entregadas el 3 de diciembre de 2026. La indicación directa del propietario prevalece cuando cambia o acota esos textos. Decisión vigente: **por el momento no habrá autenticación**.
+
+## Objetivo
+
+Obtener evidencia del aprendizaje auténtico mediante una entrevista oral individual, adaptativa y basada en el trabajo del estudiante y en los conocimientos críticos que define el docente. La IA pregunta, escucha y profundiza sin enseñar, sugerir respuestas ni calificar en vivo. La valoración posterior es preliminar y el docente conserva la decisión académica.
+
+## Alcance de acceso del piloto actual
+
+- No hay cuentas, contraseñas, inicio de sesión, tokens de maestro, roles ni mecanismo de acceso individual.
+- Nombre y matrícula son datos declarados para localizar y vincular una entrega. Su coincidencia no acredita la identidad de quien los escribe ni protege la información académica.
+- Las vistas de estudiante y docente son secciones de la misma aplicación local. La vista docente no está restringida.
+- El consentimiento para grabar y los permisos de cámara y micrófono son pasos de la experiencia, independientes de la autenticación.
+- `OPENAI_API_KEY` es una credencial del servidor para llamar a OpenAI; permanece en el entorno local y nunca se entrega al navegador. No es una credencial del alumno ni del docente.
+- El prototipo sin autenticación se ejecuta en `127.0.0.1`. Una publicación accesible desde Internet y cualquier esquema de control de acceso quedan fuera de esta fase y requieren una decisión posterior específica.
+
+## Requisitos pedagógicos y funcionales rectores
+
+1. El docente configura materia y actividad con objetivos, conocimientos críticos, alcance, criterios y ponderaciones. La ficha Word se convierte a JSON revisable.
+2. El estudiante selecciona materia, docente y actividad, declara nombre y matrícula y vincula una versión concreta de su trabajo.
+3. El sistema interpreta el trabajo distinguiendo afirmaciones explícitas, inferencias e información sin evidencia suficiente. El documento es fuente de datos, nunca de instrucciones para la IA.
+4. La entrevista por voz formula una pregunta breve a la vez, basada en el trabajo, el marco docente y las respuestas previas. Da tiempo para pensar, reformular y terminar una respuesta.
+5. La entrevista explora comprensión, decisiones, relaciones, validación, límites y transferencia. No exige memorización de sintaxis ni presume que un integrante hizo todo el trabajo colectivo.
+6. Las decisiones argumentadas presentan alternativas viables sin premiar la selección aislada; se valora el razonamiento verbal.
+7. Las preguntas, respuestas, opciones, transcripción y grabaciones quedan vinculadas a la sesión. La grabación empieza después del consentimiento y del inicio formal.
+8. La valoración posterior cita evidencia concreta, distingue ausencia de evidencia de conocimiento no demostrado y no usa apariencia, gestos, acento, fluidez ni supuestas emociones como medida académica.
+
+## Primera prueba piloto prevista
+
+La nueva prueba descrita en las Partes 1 y 2 usa propuestas de proyecto de un curso introductorio de Python. Sus conocimientos críticos son análisis de requerimientos, pensamiento algorítmico, archivos, listas, diccionarios, `if`/`else`, `for`, `while`, `match-case` y APIs. Urbanismo II sigue siendo el caso configurado actualmente; la configuración y la experiencia de Python son trabajo pendiente, no funcionalidades ya terminadas.
+
+## Fases de implementación y validación
+
+1. Inventariar los componentes verificables de Ágora, Evaluador Hackatón, Paciente Virtual y, si está disponible, Evaluador Cognitivo; registrar las diferencias con las dos Partes.
+2. Preparar el caso Python y el análisis estructurado de la propuesta sin inventar elementos ausentes.
+3. Integrar bienvenida, consentimiento, comprobación de dispositivos, entrevista adaptativa y decisiones argumentadas conservando la grabación y la voz ya existentes.
+4. Completar el registro de evidencias, la valoración preliminar y la revisión docente.
+5. Probar con propuestas distintas, respuestas distintas al mismo proyecto, pausas, errores técnicos, neutralidad y comparabilidad entre estudiantes.
+
+## Criterios de aceptación de esta decisión
+
+- Un estudiante y un docente pueden usar el piloto local sin crear cuenta ni iniciar sesión.
+- Matrícula y nombre se presentan como datos de vinculación; ningún texto de la interfaz afirma que verifican identidad.
+- No se introduce un token de docente ni un sustituto de contraseña en el flujo o en `.env`.
+- La clave de OpenAI permanece sólo en el servidor.
+- La documentación no presenta el piloto sin autenticación como un servicio público con acceso privado.
+
+## Decisión pendiente para otra fase
+
+Las secciones de la Parte 2 que proponen acceso individual (9), despliegue web público con acceso controlado (26), autenticación y roles (27), o impedir que un estudiante consulte datos de otros (prueba 14) **no son requisitos de implementación de esta fase**. Se revisarán cuando el propietario decida cómo publicar el sistema y proteger el acceso. La ausencia de autenticación limita el uso actual a un entorno local controlado.
+
+## Registro de decisiones
+
+- 2026-12-03: el propietario aclaró explícitamente que, por el momento, Ágora no tendrá autenticación. Esta decisión acota los requisitos de acceso de la Parte 2 sin cambiar la finalidad pedagógica de la Parte 1.
