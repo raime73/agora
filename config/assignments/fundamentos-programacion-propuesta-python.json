@@ -1,14 +1,14 @@
 {
   "schema_version": "agora-assignment-v2",
   "assignment_id": "fundamentos-programacion-propuesta-python-v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "course_id": "fundamentos-de-programacion",
   "title": "Propuesta individual de proyecto en Python",
   "case_study": "Proyecto elegido por cada estudiante; la propuesta escrita es la fuente de la entrevista",
   "modality": "Propuesta individual y defensa oral individual; no se exige código funcional",
-  "principle": "Explicar bajo qué circunstancias se tomaría una decisión de diseño, por qué y cómo se comprobaría; sin examen de sintaxis.",
+  "principle": "Partir de una decisión reconocible de esta entrega para explicar por qué se tomó, cuándo serviría y cómo se comprobaría; sin examen de sintaxis.",
   "source": "Agora_Formato_Proyecto_Python.docx, formato de propuesta individual. Rúbrica oral piloto propuesta por Ágora; pendiente de validación docente.",
-  "review_status": "Seis criterios conceptuales y ponderaciones propuestas para prueba; pendientes de revisión docente.",
+  "review_status": "Seis criterios de comprensión anclados en decisiones de cada entrega; ponderaciones piloto pendientes de revisión docente.",
   "axes": [
     "Proyecto individual libre"
   ],
@@ -85,7 +85,7 @@
       "weight": 20,
       "core_understanding": "Comprender un problema exige distinguir a quién afecta, qué resultado sería útil y qué límites tiene la propuesta.",
       "why_relevant": "Revela si el estudiante entiende para qué sirve su proyecto y puede justificar su alcance.",
-      "question_focus": "¿Cómo decides qué problema vale la pena atender con tu proyecto y qué dejarías fuera?",
+      "question_focus": "Identificar el problema y una exclusión o límite que el estudiante escribió; preguntar por qué definió ese alcance en su proyecto.",
       "artifact_sources": [
         "report"
       ],
@@ -123,7 +123,7 @@
       "weight": 20,
       "core_understanding": "Un proceso programable conecta entradas, pasos y decisiones hasta un resultado; el orden puede cambiar si cambian los requisitos.",
       "why_relevant": "Permite observar pensamiento algorítmico sin pedir memorización de instrucciones.",
-      "question_focus": "¿En qué circunstancias cambiarías el orden de los pasos que propones para resolver el problema?",
+      "question_focus": "Tomar la primera aproximación o la secuencia de pasos que aparece en la entrega; preguntar por qué empezó así o cuándo cambiaría ese orden.",
       "artifact_sources": [
         "report"
       ],
@@ -161,7 +161,7 @@
       "weight": 15,
       "core_understanding": "Los datos se seleccionan por su utilidad y calidad; archivos, listas y diccionarios son opciones para conservarlos y relacionarlos.",
       "why_relevant": "Muestra si el estudiante puede elegir una representación según la necesidad, no sólo nombrar estructuras.",
-      "question_focus": "¿Cómo decidirías qué información conservar y de qué manera organizarla en tu proyecto?",
+      "question_focus": "Nombrar una fuente de datos y una forma de guardarlos o agruparlos descritas en el trabajo; preguntar por qué las eligió para el resultado que busca.",
       "artifact_sources": [
         "report"
       ],
@@ -200,7 +200,7 @@
       "weight": 15,
       "core_understanding": "Las condiciones y los ciclos sirven cuando el problema exige elegir entre escenarios o repetir una acción con una regla de término.",
       "why_relevant": "Integra if/else, match-case, for y while en una decisión de diseño comprensible.",
-      "question_focus": "¿Cuándo convendría que tu programa tomara una decisión o repitiera una tarea automáticamente?",
+      "question_focus": "Señalar una regla, condición o repetición concreta de la propuesta; preguntar en qué circunstancia la aplicaría y por qué ese recurso de Python le sirve.",
       "artifact_sources": [
         "report"
       ],
@@ -238,7 +238,7 @@
       "weight": 15,
       "core_understanding": "Una API o herramienta de IA puede aportar información útil, pero su procedencia, pertinencia y confiabilidad deben considerarse antes de usarla.",
       "why_relevant": "Evalúa criterio para integrar servicios externos sin tratar sus respuestas como hechos garantizados.",
-      "question_focus": "¿Bajo qué condiciones usarías información de una API o de una IA para apoyar tu proyecto?",
+      "question_focus": "Relacionar la API, el dato externo o la IA que el estudiante propone con una decisión de su proyecto; preguntar para qué lo usaría y cuándo no confiaría en ese resultado.",
       "artifact_sources": [
         "report"
       ],
@@ -276,7 +276,7 @@
       "weight": 15,
       "core_understanding": "Una propuesta se pone a prueba con resultados esperados, datos inesperados y cambios de contexto; los hallazgos pueden exigir revisar el diseño.",
       "why_relevant": "Permite observar comprensión transferible, más allá del ejemplo escrito.",
-      "question_focus": "¿Qué situación te haría revisar tu propuesta y cómo comprobarías que el cambio ayuda?",
+      "question_focus": "Tomar una prueba, excepción, alternativa o cambio previsto en la entrega; preguntar qué resultado le indicaría que su decisión funciona o necesita revisión.",
       "artifact_sources": [
         "report"
       ],
@@ -352,19 +352,21 @@
     "target_questions": 6,
     "max_questions": 6,
     "max_followups_per_topic": 0,
-    "style": "Cálido, breve y neutral. Seis preguntas conceptuales en total, una por criterio. Preguntar por circunstancias, razones, alternativas o comprobación; sin subpreguntas ni repreguntas.",
+    "style": "Cálido, breve y neutral. Seis preguntas en total, una por criterio y sin repreguntas. Cada pregunta nombra una decisión o elemento distintivo del proyecto entregado y explora su razón, circunstancia o comprobación. Se puede mencionar un recurso de Python, sin pedir sintaxis ni definiciones.",
     "prohibitions": [
       "No corregir ni calificar durante la entrevista",
       "No enseñar ni revelar la respuesta esperada",
       "No exigir definiciones ni sintaxis de Python",
-      "No preguntar por cifras, columnas, umbrales o registros concretos de la entrega",
+      "No exigir recordar cifras, nombres exactos de columnas, umbrales ni registros; se pueden mencionar para situar una decisión real de la entrega",
+      "No formular una pregunta que funcionaría igual para cualquier proyecto sin leer la entrega",
       "No presentar una propuesta como sistema implementado",
       "No interpretar emociones como aprendizaje"
     ]
   },
   "question_generation": {
-    "selection_rule": "Usar la propuesta como contexto general, no como lista de detalles que deban justificarse uno por uno. Una pregunta abierta y conceptual por cada criterio; favorecer cuándo, bajo qué circunstancias, por qué o cómo comprobaría. Los diez conceptos del formato son contexto, no diez preguntas.",
-    "abstraction_level": "conceptual",
+    "selection_rule": "Leer la propuesta completa y elegir seis decisiones distintas que el estudiante realmente planteó, una por criterio. En cada pregunta nombrar brevemente la decisión o recurso del proyecto y preguntar por su razón, circunstancia o comprobación. La cita literal debe proceder de una respuesta o descripción del estudiante, no de las instrucciones, títulos o preguntas impresas en la plantilla. No copiar las preguntas genéricas del formato ni examinar los diez conceptos por separado. Si un tema no aparece explícito, enlazarlo con un elemento real de la entrega sin atribuir al estudiante una decisión que no escribió.",
+    "abstraction_level": "specific",
+    "requires_artifact_anchor": true,
     "one_question_at_a_time": true,
     "no_expected_answer_in_question": true,
     "no_correction_during_interview": true

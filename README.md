@@ -40,7 +40,9 @@ Para controlar consumo, las llamadas de texto usan razonamiento bajo, límites d
 
 - `config/courses/urbanismo-ii.json`: datos duraderos de Urbanismo II y competencia de la unidad.
 - `config/assignments/urbanismo-ii-u2-proyecto1.json`: encargo versionado con mapa de conocimientos, evidencias a buscar, decisiones a explorar, rúbrica del documento y defensa oral.
-- `config/courses/fundamentos-programacion.json` y `config/assignments/fundamentos-programacion-propuesta-python.json`: piloto de propuestas individuales de Python. Los diez conceptos del formato Word se agrupan en seis criterios amplios de comprensión; la entrevista hace exactamente seis preguntas conceptuales, sin repreguntas. El docente debe revisar las ponderaciones propuestas antes de usarlas como calificación oficial.
+- `config/courses/fundamentos-programacion.json` y `config/assignments/fundamentos-programacion-propuesta-python.json`: piloto de propuestas individuales de Python. Los diez conceptos del formato Word se agrupan en seis criterios amplios de comprensión; la entrevista hace exactamente seis preguntas, sin repreguntas. Cada pregunta se ancla en una decisión comprobable de la entrega y explora por qué se tomó, cuándo sirve o cómo se verificaría. Puede nombrar recursos de Python usados en la propuesta sin pedir sintaxis. El docente debe revisar las ponderaciones propuestas antes de usarlas como calificación oficial.
+
+La [calibración de preguntas de Python](docs/CALIBRACION_PREGUNTAS_PYTHON.md) registra ejemplos generados con la entrega sintética del semáforo y con un proyecto distinto para comprobar que las preguntas cambian con el trabajo.
 - `demo/fundamentos-programacion-semaforo-sintetico.docx` y su PDF: ejemplo ficticio de propuesta individual para probar la entrevista. El Excel de eventos se describe en el documento, pero no se creó ni se adjunta. Para cargarlo en Ágora se usa el PDF.
 - `config/schemas/assignment-v2.schema.json`: contrato de estructura para actividades nuevas.
 - `data/submissions/*.json`: entregas vinculadas a materia, actividad, docente, matrícula y equipo. El reporte del equipo y la bitácora individual opcional quedan en `data/files/`.

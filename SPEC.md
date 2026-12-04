@@ -31,7 +31,7 @@ Obtener evidencia del aprendizaje auténtico mediante una entrevista oral indivi
 
 ## Primera prueba piloto prevista
 
-La nueva prueba descrita en las Partes 1 y 2 usa propuestas de proyecto de un curso introductorio de Python. Su formato escrito recorre análisis de requerimientos, pensamiento algorítmico, archivos, listas, diccionarios, `if`/`else`, `for`, `while`, `match-case` y APIs. Para la defensa de Fundamentos de programación esos conocimientos se agrupan en seis criterios de comprensión: propósito, proceso, datos, lógica, información externa y validación. La entrevista hace seis preguntas conceptuales en total, sin repreguntas, para explorar circunstancias, razones y comprobación sin examinar cada elemento del formato por separado. La ponderación oral es una propuesta piloto pendiente de calibración docente. La entrega sintética del semáforo describe un Excel hipotético de eventos; no incluye ese archivo ni un sistema implementado.
+La nueva prueba descrita en las Partes 1 y 2 usa propuestas de proyecto de un curso introductorio de Python. Su formato escrito recorre análisis de requerimientos, pensamiento algorítmico, archivos, listas, diccionarios, `if`/`else`, `for`, `while`, `match-case` y APIs. Para la defensa de Fundamentos de programación esos conocimientos se agrupan en seis criterios de comprensión: propósito, proceso, datos, lógica, información externa y validación. La entrevista hace seis preguntas en total, sin repreguntas; cada una debe nombrar una decisión verificable del trabajo y explorar su razón, circunstancia o comprobación sin examinar la sintaxis por separado. La ponderación oral es una propuesta piloto pendiente de calibración docente. La entrega sintética del semáforo describe un Excel hipotético de eventos; no incluye ese archivo ni un sistema implementado.
 
 ## Fases de implementación y validación
 
@@ -61,3 +61,4 @@ Las secciones de la Parte 2 que proponen acceso individual (9), despliegue web p
 - 2026-12-03: se incorporó Fundamentos de programación como propuesta individual; el libro Excel de eventos se describe en la entrega sintética y no se genera, conforme a la última precisión del propietario.
 - 2026-12-03: el propietario pidió reducir la defensa de Python a seis preguntas conceptuales sin detalles excesivos; se agruparon los diez conceptos del formato y se eliminaron las repreguntas de esta actividad.
 - 2026-12-03: se separó el panel docente en `/admin`, sin acceso desde la página principal, y se añadió una encuesta final de experiencia fuera de la nota.
+- 2026-12-03: se corrigió la calibración de Fundamentos de programación: se mantienen seis preguntas, pero cada una debe partir de una decisión verificable de la entrega y explorar su fundamento o aplicación sin examen de sintaxis.

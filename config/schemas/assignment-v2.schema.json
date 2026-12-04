@@ -41,6 +41,7 @@
       "properties": {
         "selection_rule": { "type": "string" },
         "abstraction_level": { "enum": ["conceptual", "specific"] },
+        "requires_artifact_anchor": { "type": "boolean" },
         "one_question_at_a_time": { "const": true },
         "no_expected_answer_in_question": { "const": true },
         "no_correction_during_interview": { "const": true }

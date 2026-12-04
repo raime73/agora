@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { catalog, quoteIn, scoreOral, validateAssignment } from "../lib/core.js";
-import { planningExcerpt, validatePlannedQuestion, validateQuestion, workEvidence } from "../lib/ai.js";
+import { isAnchoredQuestion, planningExcerpt, validatePlannedQuestion, validateQuestion, workEvidence } from "../lib/ai.js";
 
 test("la materia y actividad son válidas y ambas rúbricas suman 100", async () => {
   const { courses, assignments } = await catalog();
@@ -18,8 +18,8 @@ test("la materia y actividad son válidas y ambas rúbricas suman 100", async ()
   assert.equal(python.interview_policy.target_questions, 6);
   assert.equal(python.interview_policy.max_questions, 6);
   assert.equal(python.interview_policy.max_followups_per_topic, 0);
-  assert.equal(python.question_generation.abstraction_level, "conceptual");
-  assert.equal(python.knowledge_topics.every((item) => validatePlannedQuestion(python, item.question_focus)), true);
+  assert.equal(python.question_generation.abstraction_level, "specific");
+  assert.equal(python.question_generation.requires_artifact_anchor, true);
   assert.equal(python.oral_rubric.reduce((sum, item) => sum + item.weight, 0), 100);
 });
 
@@ -58,15 +58,23 @@ test("el control básico rechaza preguntas con validación o dos preguntas", () 
   assert.equal(validateQuestion("¿Qué hicieron? ¿Por qué?"), false);
 });
 
-test("las preguntas conceptuales evitan cifras, campos y sintaxis del caso", async () => {
+test("Fundamentos permite mencionar decisiones y recursos de Python sin pedir sintaxis", async () => {
   const { assignments } = await catalog();
   const python = assignments.find((item) => item.course_id === "fundamentos-de-programacion");
   const urbanismo = assignments.find((item) => item.course_id === "urbanismo-ii-arc-1039");
-  assert.equal(validatePlannedQuestion(python, "¿Por qué elegiste 0.60 como umbral para Norte?"), false);
-  assert.equal(validatePlannedQuestion(python, "¿Qué harías con vehiculos_sensor_60s?"), false);
-  assert.equal(validatePlannedQuestion(python, "¿Cuándo usarías un while en tu proyecto?"), false);
-  assert.equal(validatePlannedQuestion(python, "¿En qué circunstancias cambiarías tu manera de organizar los datos?"), true);
+  assert.equal(validatePlannedQuestion(python, "En tu simulador propones usar un while para recorrer eventos, ¿por qué elegirías ese recurso?"), true);
+  assert.equal(validatePlannedQuestion(python, "Excelente, tu elección de while es correcta. ¿Por qué?"), false);
   assert.equal(validatePlannedQuestion(urbanismo, "¿Por qué priorizaron la calle Norte 12?"), true);
+});
+
+test("el anclaje rechaza preguntas genéricas y citas inventadas", async () => {
+  const { assignments } = await catalog();
+  const python = assignments.find((item) => item.course_id === "fundamentos-de-programacion");
+  const source = "Elegí reglas explicables para decidir la prioridad simulada. No se conectaría a semáforos reales.";
+  assert.equal(isAnchoredQuestion(python, { artifact_quote: "Elegí reglas explicables", question: "En tu simulador elegiste reglas explicables para decidir la prioridad, ¿por qué?" }, source), true);
+  assert.equal(isAnchoredQuestion(python, { artifact_quote: "Elegí reglas explicables", question: "¿Por qué tomaste esa decisión en tu proyecto?" }, source), false);
+  assert.equal(isAnchoredQuestion(python, { artifact_quote: "Usé una red neuronal", question: "En tu red neuronal, ¿por qué usaste esa técnica?" }, source), false);
+  assert.equal(isAnchoredQuestion(python, { artifact_quote: "", question: "¿Por qué elegiste reglas explicables?" }, source), false);
 });
 
 test("el plan conserva un fragmento sobre IA aunque esté al final de una entrega larga", async () => {
