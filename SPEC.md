@@ -12,7 +12,7 @@ Obtener evidencia del aprendizaje auténtico mediante una entrevista oral indivi
 
 - No hay cuentas, contraseñas, inicio de sesión, tokens de maestro, roles ni mecanismo de acceso individual.
 - Nombre y matrícula son datos declarados para localizar y vincular una entrega. Su coincidencia no acredita la identidad de quien los escribe ni protege la información académica.
-- Las vistas de estudiante y docente son secciones de la misma aplicación local. La vista docente no está restringida.
+- La página del estudiante está en `/` y el panel docente en `/admin`, sin enlace desde la página principal. La ruta docente no está restringida en este piloto local.
 - El consentimiento para grabar y los permisos de cámara y micrófono son pasos de la experiencia, independientes de la autenticación.
 - `OPENAI_API_KEY` es una credencial del servidor para llamar a OpenAI; permanece en el entorno local y nunca se entrega al navegador. No es una credencial del alumno ni del docente.
 - El prototipo sin autenticación se ejecuta en `127.0.0.1`. Una publicación accesible desde Internet y cualquier esquema de control de acceso quedan fuera de esta fase y requieren una decisión posterior específica.
@@ -27,6 +27,7 @@ Obtener evidencia del aprendizaje auténtico mediante una entrevista oral indivi
 6. Las decisiones argumentadas presentan alternativas viables sin premiar la selección aislada; se valora el razonamiento verbal.
 7. Las preguntas, respuestas, opciones, transcripción y grabaciones quedan vinculadas a la sesión. La grabación empieza después del consentimiento y del inicio formal.
 8. La valoración posterior cita evidencia concreta, distingue ausencia de evidencia de conocimiento no demostrado y no usa apariencia, gestos, acento, fluidez ni supuestas emociones como medida académica.
+9. Al concluir la entrevista se detiene la grabación y el estudiante responde una encuesta de experiencia. La encuesta se guarda aparte y no afecta la nota. El docente revisa en `/admin` la evidencia, la valoración por criterio, el video y las encuestas, y puede registrar su revisión local.
 
 ## Primera prueba piloto prevista
 
@@ -59,3 +60,4 @@ Las secciones de la Parte 2 que proponen acceso individual (9), despliegue web p
 - 2026-12-03: el propietario pidió consentimiento, prueba de dispositivos e instrucciones en pantallas sucesivas, con inicio formal y grabación únicamente tras el último botón.
 - 2026-12-03: se incorporó Fundamentos de programación como propuesta individual; el libro Excel de eventos se describe en la entrega sintética y no se genera, conforme a la última precisión del propietario.
 - 2026-12-03: el propietario pidió reducir la defensa de Python a seis preguntas conceptuales sin detalles excesivos; se agruparon los diez conceptos del formato y se eliminaron las repreguntas de esta actividad.
+- 2026-12-03: se separó el panel docente en `/admin`, sin acceso desde la página principal, y se añadió una encuesta final de experiencia fuera de la nota.

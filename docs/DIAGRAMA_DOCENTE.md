@@ -11,7 +11,7 @@ flowchart TD
     A3 -- No --> A
     A3 -- Sí --> B[Revisar los JSON e iniciar Ágora<br/>para cargar el catálogo]
     B --> C[Los estudiantes registran su entrega<br/>y realizan la defensa oral]
-    C --> D[Entrar a Revisión docente]
+    C --> D[Abre /admin en el navegador]
     D --> E[Elegir una sesión terminada]
     E --> F[Revisar reporte, bitácora individual,<br/>preguntas, respuestas y video]
     F --> G[Solicitar valoración oral]
@@ -19,8 +19,10 @@ flowchart TD
     H --> I{¿Hay evidencia suficiente<br/>y se superan los controles?}
     I -- Sí --> J[Puntaje propuesto<br/>con citas y razones]
     I -- No --> K[Sin puntaje automático<br/>señal de revisión humana]
-    J --> L[El docente revisa la valoración<br/>y toma la decisión académica]
+    J --> L[El docente registra su revisión<br/>y toma la decisión académica]
     K --> L
+    C -. El estudiante responde después .-> N[Encuesta final de experiencia<br/>separada de la nota]
+    N -. Resumen en /admin .-> L
     F -. Si el alumno lo autorizó .-> M[Señales de rostro y voz]
     M -. No forman parte de la nota .-> L
 ```
@@ -34,6 +36,6 @@ flowchart TD
 
 ## Qué recibe al revisar
 
-El panel muestra la entrega extraída, la bitácora, los turnos de la entrevista y el video. Al pulsar **Generar valoración**, Ágora devuelve observaciones por criterio con citas de las respuestas y un puntaje propuesto sólo cuando la evidencia es suficiente. El docente puede solicitar aparte el análisis facial y vocal sólo si el estudiante marcó la autorización opcional; es exploratorio y no cambia la nota.
+El panel `http://127.0.0.1:3100/admin` muestra la entrega extraída, la bitácora, los turnos de la entrevista, el video y la encuesta final. Al pulsar **Generar valoración**, Ágora devuelve observaciones por criterio con citas de las respuestas y un puntaje propuesto sólo cuando la evidencia es suficiente. El docente puede registrar una revisión local y solicitar aparte el análisis facial y vocal sólo si el estudiante marcó la autorización opcional; ambos quedan fuera de la nota.
 
 **Alcance actual:** la ficha Word se convierte con una skill; todavía no hay un editor dentro de la web. Es un piloto local sin autenticación docente ni institucional y sin publicación automática de resultados al alumno. La rúbrica oral propuesta necesita calibración docente antes de emplearse como calificación oficial.

@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { DATA, ROOT, catalog, hash, id, isId, loadEnv, readJson, safeText, sessionPath, submissionPath, validateAssignment, writeJson } from "./lib/core.js";
 import { considerFollowup, createRealtimeCall, evaluateInterview, planInterview } from "./lib/ai.js";
 import { CONSENT_VERSION, recordConsent } from "./lib/consent.js";
+import { SURVEY_ITEMS, SURVEY_VERSION, summarizeSurveys, validateSurvey } from "./lib/survey.js";
 
 const exec = promisify(execFile);
 await loadEnv();
@@ -151,7 +152,7 @@ async function startSession(req, res) {
       transcription: "gpt-live-transcribe"
     }, plan_version: "agora-interview-plan-v1", plan, base_index: 0, followups_total: 0, followups_by_criterion: {},
     current_question: first, turns: [{ speaker: "agora", question_id: first.id, criterion_id: first.criterion_id, text: first.question, at: new Date().toISOString() }],
-    spoken: [], media: {}, evaluation: null, multimodal: null };
+    spoken: [], media: {}, evaluation: null, multimodal: null, survey: null, teacher_review: null };
   await writeJson(sessionPath(sessionId), session);
   json(res, 201, { session_id: sessionId, question: first, planned_topics: plan.length,
     realtime_model: process.env.OPENAI_REALTIME_MODEL || "gpt-realtime-2" });
@@ -211,6 +212,29 @@ async function abortSession(req, res, sessionId) {
   }
   json(res, 200, { status: session.status });
 }
+async function saveSurvey(req, res, sessionId) {
+  if (!isId(sessionId)) return error(res, 400, "Sesión inválida.");
+  const session = await readJson(sessionPath(sessionId));
+  if (session.status !== "completed") return error(res, 409, "La encuesta se responde al terminar la entrevista.");
+  if (session.survey) return error(res, 409, "Esta encuesta ya fue enviada.");
+  const survey = validateSurvey(await inputJson(req));
+  session.survey = { ...survey, submitted_at: new Date().toISOString() };
+  await writeJson(sessionPath(sessionId), session);
+  json(res, 201, { ok: true, submitted_at: session.survey.submitted_at });
+}
+async function saveTeacherReview(req, res, sessionId) {
+  if (!isId(sessionId)) return error(res, 400, "Sesión inválida.");
+  const session = await readJson(sessionPath(sessionId));
+  if (session.status !== "completed" || !session.evaluation) return error(res, 409, "Primero genera la valoración de una entrevista completa.");
+  const input = await inputJson(req);
+  if (!["reviewed", "needs_followup"].includes(input?.status)) return error(res, 400, "Estado de revisión inválido.");
+  const notes = safeText(input?.notes, 2000);
+  if (input.status === "needs_followup" && !notes) return error(res, 400, "Explica qué necesita revisarse.");
+  session.teacher_review = { status: input.status, notes, reviewed_at: new Date().toISOString(),
+    evaluation_created_at: session.evaluation.created_at };
+  await writeJson(sessionPath(sessionId), session);
+  json(res, 200, session.teacher_review);
+}
 async function uploadMedia(req, res, sessionId, kind) {
   if (!isId(sessionId)) return error(res, 400, "Sesión inválida.");
   const session = await readJson(sessionPath(sessionId));
@@ -264,12 +288,14 @@ async function evaluate(req, res, sessionId) {
     if (!similarity) { evaluation.human_review_required = true; evaluation.human_review_reasons.push(`La voz pudo apartarse del guion en ${spoken.question_id}.`); evaluation.score = null; }
   }
   session.evaluation = evaluation;
+  session.teacher_review = null;
   await writeJson(sessionPath(sessionId), session);
   json(res, 200, evaluation);
 }
 async function staticFile(req, res, pathname) {
   const allowed = { "/": "index.html", "/index.html": "index.html", "/app.js": "app.js",
-    "/answer-buffer.js": "answer-buffer.js", "/style.css": "style.css" };
+    "/answer-buffer.js": "answer-buffer.js", "/style.css": "style.css",
+    "/admin": "admin.html", "/admin.html": "admin.html", "/admin.js": "admin.js", "/admin.css": "admin.css" };
   const filename = allowed[pathname];
   if (!filename) return error(res, 404, "No encontrado.");
   const mime = filename.endsWith(".js") ? "text/javascript" : filename.endsWith(".css") ? "text/css" : "text/html";
@@ -281,6 +307,7 @@ http.createServer(async (req, res) => {
   try {
     const parts = routeParts(req), pathname = `/${parts.join("/")}`;
     if (req.method === "GET" && pathname === "/api/catalog") return json(res, 200, publicCatalog());
+    if (req.method === "GET" && pathname === "/api/survey") return json(res, 200, { version: SURVEY_VERSION, items: SURVEY_ITEMS });
     if (req.method === "POST" && pathname === "/api/submissions") return await createSubmission(req, res);
     if (req.method === "POST" && pathname === "/api/submissions/lookup") return await lookupSubmission(req, res);
     if (req.method === "POST" && pathname === "/api/sessions") return await startSession(req, res);
@@ -292,6 +319,7 @@ http.createServer(async (req, res) => {
       if (parts[3] === "video" || parts[3] === "audio") return await uploadMedia(req, res, sessionId, parts[3]);
       if (parts[3] === "evaluate") return await evaluate(req, res, sessionId);
       if (parts[3] === "analyze") return await runAnalysis(req, res, sessionId);
+      if (parts[3] === "survey") return await saveSurvey(req, res, sessionId);
       if (parts[3] === "realtime-connect") {
         if (!isId(sessionId)) return error(res, 400, "Sesión inválida.");
         const session = await readJson(sessionPath(sessionId));
@@ -307,6 +335,13 @@ http.createServer(async (req, res) => {
       const sessions = await listStored(path.join(DATA, "sessions"));
       return json(res, 200, { submissions: submissions.map(({ extracted_text, individual_log_text, ...rest }) => rest),
         sessions: sessions.map(({ plan, turns, spoken, assignment_snapshot, ...rest }) => rest) });
+    }
+    if (req.method === "GET" && pathname === "/api/teacher/surveys") {
+      const sessions = await listStored(path.join(DATA, "sessions"));
+      return json(res, 200, summarizeSurveys(sessions));
+    }
+    if (req.method === "POST" && parts[0] === "api" && parts[1] === "teacher" && parts[2] === "sessions" && parts[4] === "review" && parts.length === 5) {
+      return await saveTeacherReview(req, res, parts[3]);
     }
     if (req.method === "GET" && parts[0] === "api" && parts[1] === "teacher" && parts[2] === "sessions" && parts.length === 4) {
       if (!isId(parts[3])) return error(res, 400, "Sesión inválida.");

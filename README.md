@@ -15,7 +15,8 @@ La [especificación vigente del piloto](SPEC.md) fija el alcance actual: no hay 
 3. Abrir `http://127.0.0.1:3100` en Chrome o Edge recientes.
 4. El estudiante elige materia, docente y actividad, escribe matrícula y nombre, selecciona su eje y adjunta su trabajo en PDF con texto seleccionable, TXT o Markdown. Indica equipo sólo cuando la actividad es colectiva. Si hay un archivo individual o bitácora separado, lo adjunta en el segundo campo.
 5. Después avanza por pantallas separadas: información y consentimiento, prueba de cámara y micrófono sin grabación, e instrucciones. El botón **Siguiente: iniciar entrevista y grabación** es el inicio formal. Antes de ese clic no se graba nada.
-6. La pestaña **Revisión docente** está disponible sin inicio de sesión en este piloto local. La clave de OpenAI no se presenta en la interfaz.
+6. Al terminar la entrevista, se detiene y guarda la grabación. El estudiante responde una encuesta final de siete afirmaciones (escala 1–5) y un comentario opcional. La encuesta no afecta la valoración de aprendizaje.
+7. El docente abre `http://127.0.0.1:3100/admin` directamente. Esta ruta no aparece en la página del estudiante y no tiene autenticación en el piloto local. Allí puede consultar expedientes, video, valoración por criterio y encuesta, generar la valoración y registrar su revisión. La clave de OpenAI permanece en el servidor.
 
 La clave `OPENAI_API_KEY` del paciente simulado se copió a `Agora/.env` sólo para este entorno local, tal como solicitó el propietario. `.env` tiene permisos `0600` y está excluido del control de versiones. Cambiar la clave en el proyecto de paciente **no** actualiza automáticamente esta copia.
 
@@ -43,7 +44,7 @@ Para controlar consumo, las llamadas de texto usan razonamiento bajo, límites d
 - `demo/fundamentos-programacion-semaforo-sintetico.docx` y su PDF: ejemplo ficticio de propuesta individual para probar la entrevista. El Excel de eventos se describe en el documento, pero no se creó ni se adjunta. Para cargarlo en Ágora se usa el PDF.
 - `config/schemas/assignment-v2.schema.json`: contrato de estructura para actividades nuevas.
 - `data/submissions/*.json`: entregas vinculadas a materia, actividad, docente, matrícula y equipo. El reporte del equipo y la bitácora individual opcional quedan en `data/files/`.
-- `data/sessions/*.json`: plan, turnos, copia de la versión del encargo, hash, grabaciones y evaluaciones. La copia impide que un cambio posterior al JSON altere la valoración de una entrevista ya hecha. El video y audio separado quedan en `data/media/`.
+- `data/sessions/*.json`: plan, turnos, copia de la versión del encargo, hash, grabaciones, valoraciones, revisión docente y encuesta final. La copia impide que un cambio posterior al JSON altere la valoración de una entrevista ya hecha. El video y audio separado quedan en `data/media/`.
 
 Fundamentos de programación muestra a Raime Bustos como docente. Urbanismo II conserva un nombre genérico porque sus fuentes no identifican inequívocamente al docente; editar `instructors` en su JSON antes de usarlo con un grupo real.
 
@@ -52,6 +53,8 @@ Fundamentos de programación muestra a Raime Bustos como docente. Urbanismo II c
 Ágora genera una pregunta inicial por cada criterio de defensa. La actividad de Python tiene seis criterios y no permite repreguntas; Urbanismo II conserva hasta tres adicionales. La entrevista pregunta por fundamento, evidencia, alternativas, límites y contribución individual. El planificador distingue las entregas colectivas de las individuales y no presume que una propuesta ya se implementó. En Python, pregunta por circunstancias y razones generales del diseño, sin exigir cifras, campos o sintaxis de la entrega. No corrige, felicita, revela respuestas ni sugiere pasos durante la conversación. El modelo de voz pronuncia preguntas elaboradas por el planificador; el servidor conserva el texto esperado y la transcripción de lo pronunciado cuando está disponible. La detección semántica de voz espera más cuando una frase queda en suspenso; la interfaz reúne fragmentos transcritos y concede 3.5 segundos adicionales antes de enviar una respuesta sustantiva. El alumno puede pulsar **Terminar respuesta** para cerrar antes o para enviar una respuesta breve. Una pausa inicial no avanza la entrevista.
 
 La valoración posterior usa sólo la entrega y las respuestas, conserva citas por criterio y calcula el total con los pesos del JSON. Si faltan criterios, citas verificables o hubo una falla de seguimiento, deja la nota pendiente de revisión humana. La rúbrica del reporte original se conserva como referencia docente y **no** se confunde con la rúbrica oral propuesta.
+
+El panel `/admin` muestra cada criterio, sus citas y razones en formato legible. El docente puede dejar una revisión local como «revisión concluida» o «necesita seguimiento»; esto no publica una calificación. La encuesta posterior tiene un resumen separado de siete afirmaciones y nunca entra al cálculo de la nota.
 
 ## Video y señales multimodales
 

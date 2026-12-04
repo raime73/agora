@@ -124,15 +124,15 @@ def teacher():
     section(d, (100, 635), ("2", "Recibir y entrevistar"), TEAL)
     y0, y1 = 705, 920
     card(d, (xs[0], y0, xs[0] + cw, y1), "4", "Entrega", "El alumno vincula reporte, bitácora individual y sus datos.", TEAL)
-    card(d, (xs[1], y0, xs[1] + cw, y1), "5", "Defensa oral", "La IA pregunta por decisiones concretas, sin dar respuestas ni corregir.", TEAL)
-    card(d, (xs[2], y0, xs[2] + cw, y1), "6", "Registro", "Se guardan preguntas, respuestas, audio y video de la sesión.", TEAL)
+    card(d, (xs[1], y0, xs[1] + cw, y1), "5", "Defensa oral", "La IA pregunta por comprensión y decisiones, sin dar respuestas ni corregir.", TEAL)
+    card(d, (xs[2], y0, xs[2] + cw, y1), "6", "Registro", "Se guardan diálogo, audio y video; al final, la encuesta de experiencia.", TEAL)
     for i in range(2):
         arrow(d, (xs[i] + cw + 3, 812), (xs[i + 1] - 6, 812), TEAL)
     section(d, (100, 1000), ("3", "Revisar el aprendizaje"), GOLD)
     y0, y1 = 1070, 1290
-    card(d, (xs[0], y0, xs[0] + cw, y1), "7", "Examinar evidencia", "El docente revisa entrega, bitácora, diálogo y video.", GOLD)
+    card(d, (xs[0], y0, xs[0] + cw, y1), "7", "Abrir /admin", "El docente revisa entrega, diálogo, video y encuesta.", GOLD)
     card(d, (xs[1], y0, xs[1] + cw, y1), "8", "Valoración propuesta", "La IA cita respuestas y aplica criterios; si falta evidencia, pide revisión humana.", GOLD)
-    card(d, (xs[2], y0, xs[2] + cw, y1), "9", "Decisión docente", "El maestro revisa la propuesta y decide la valoración académica.", GOLD)
+    card(d, (xs[2], y0, xs[2] + cw, y1), "9", "Revisión docente", "El maestro registra su revisión y decide la valoración académica.", GOLD)
     for i in range(2):
         arrow(d, (xs[i] + cw + 3, 1180), (xs[i + 1] - 6, 1180), GOLD)
     d.rounded_rectangle((100, 1335, w - 100, 1450), radius=22, fill="#EAF6F3")
@@ -162,7 +162,7 @@ def student():
     arrow(d, (1040, 1382), (1040, 1435))
     card(d, (left, 1445, right, 1590), "6", "Inicia y responde", "Al pulsar el botón final empiezan la entrevista y la grabación. Puedes pensar y hacer pausas.", TEAL, "#F1FAF8", 33, 27)
     arrow(d, (1040, 1597), (1040, 1650), TEAL)
-    card(d, (left, 1660, right, 1805), "7", "Termina la sesión", "Se guardan preguntas, respuestas, audio y video. El docente revisa después.", GOLD, "#FFF8EE", 33, 27)
+    card(d, (left, 1660, right, 1805), "7", "Encuesta y cierre", "Se detiene la grabación. Respondes siete afirmaciones; no afectan la nota.", GOLD, "#FFF8EE", 33, 27)
     footer(d, w, 1840, "Ágora no te da pistas ni una calificación durante la entrevista. La grabación empieza sólo después del último clic.")
     return im
 
@@ -190,8 +190,8 @@ def architecture():
     arrow(d, (1150, 980), (1150, 1048), GOLD)
 
     section(d, (100, 1065), ("3", "Revisión posterior"), GOLD)
-    card(d, (x1, 1140, x1 + cw, 1360), None, "Archivos locales", "Entregas, turnos, audio, video y valoración propuesta.", GOLD, "#FFF8EE")
-    card(d, (x2, 1140, x2 + cw, 1360), None, "Vista docente", "Revisa la evidencia y decide la valoración académica.", GOLD, "#FFF8EE")
+    card(d, (x1, 1140, x1 + cw, 1360), None, "Archivos locales", "Entregas, turnos, audio, video, encuesta y valoración.", GOLD, "#FFF8EE")
+    card(d, (x2, 1140, x2 + cw, 1360), None, "Panel /admin", "Revisa evidencia y encuesta; registra la revisión docente.", GOLD, "#FFF8EE")
     card(d, (x3, 1140, x3 + cw, 1360), None, "Análisis opcional", "Scripts de paciente simulado: señales de rostro y voz, fuera de la nota.", GOLD, "#FFF8EE")
     arrow(d, (x1 + cw + 8, 1250), (x2 - 9, 1250), GOLD)
     footer(d, w, 1415, "Los archivos y el servidor están en la máquina local. No hay conexión institucional, base de datos ni publicación automática de notas.")

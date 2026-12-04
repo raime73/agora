@@ -11,7 +11,6 @@
   <header class="topbar"><div class="brand"><span class="brand-mark">Á</span><span>ÁGORA <small>APRENDIZAJE AUTÉNTICO</small></span></div><span class="pilot">PILOTO LOCAL</span></header>
   <main>
     <section id="hero" class="hero"><div class="eyebrow">DEFENSA ORAL BASADA EN TU TRABAJO</div><h1>Explica tus decisiones.<br><em>Demuestra lo que comprendes.</em></h1><p>Ágora lee tu entrega y conversa contigo sobre el proceso, la evidencia y las decisiones que tomaste. La valoración llega después de la entrevista.</p></section>
-    <nav class="tabs" aria-label="Secciones"><button id="studentTab" class="active" type="button">Soy estudiante</button><button id="teacherTab" type="button">Soy docente</button></nav>
     <section id="studentPanel" class="panel">
       <div class="section-title"><span class="step">01</span><div><h2>Identifica tu trabajo</h2><p>Selecciona materia, docente y actividad; busca una entrega previa o adjunta tu trabajo.</p></div></div>
       <div class="grid two"><label>Materia<select id="course"></select></label><label>Docente<select id="teacher"></select></label></div>
@@ -52,10 +51,17 @@
       <div class="interview-layout"><div><div class="camera"><video id="preview" muted autoplay playsinline></video><span id="recordingBadge">CÁMARA EN ESPERA</span></div><div class="note">Se graban video, conversación y una pista separada de tu micrófono.</div></div><div><div class="question-label">PREGUNTA ACTUAL</div><div id="questionText" class="question">Preparando entrevista.</div><div id="interviewStatus" class="status" role="status"></div><div id="progress" class="progress"></div><button id="finishAnswerBtn" class="secondary hidden" type="button" disabled>Terminar respuesta</button><button id="stopBtn" class="secondary hidden" type="button">Interrumpir sesión</button><details><summary>Si falla la transcripción, escribe tu respuesta</summary><textarea id="manualAnswer" rows="4" placeholder="Tu respuesta"></textarea><button id="manualBtn" class="secondary" type="button">Enviar respuesta escrita</button></details></div></div>
       <audio id="remoteAudio" autoplay></audio><div id="transcript" class="transcript" aria-live="polite"></div>
     </section>
-    <section id="teacherPanel" class="panel hidden">
-      <div class="section-title"><span class="step">D</span><div><h2>Revisión docente</h2><p>Consulta entrega, preguntas, respuestas, video y valoración posterior con evidencia.</p></div></div>
-      <div class="actions"><button id="loadTeacherBtn" class="primary" type="button">Cargar sesiones</button></div><div id="teacherStatus" class="status" role="status"></div>
-      <div id="teacherList" class="cards"></div><div id="teacherDetail" class="detail"></div>
+    <section id="surveyPanel" class="panel hidden" aria-labelledby="surveyTitle">
+      <div class="section-title"><span class="step">06</span><div><h2 id="surveyTitle">Encuesta final</h2><p>La entrevista terminó y se detuvo la grabación. Cuéntanos cómo fue tu experiencia. Tus respuestas no afectan la valoración de aprendizaje.</p></div></div>
+      <p class="note">Marca qué tanto estás de acuerdo: 1 = muy en desacuerdo; 5 = muy de acuerdo. La encuesta se responde después de la entrevista.</p>
+      <div id="surveyItems" class="survey-items"></div>
+      <label>Comentario adicional (opcional)<textarea id="surveyComment" maxlength="2000" rows="3" placeholder="¿Qué mejorarías de la entrevista?"></textarea></label>
+      <div id="surveyStatus" class="status" role="status"></div>
+      <button id="submitSurveyBtn" class="primary" type="button">Enviar encuesta y terminar</button>
+    </section>
+    <section id="completionPanel" class="panel hidden" aria-labelledby="completionTitle">
+      <div class="section-title"><span class="step">✓</span><div><h2 id="completionTitle">Proceso terminado</h2><p id="completionMessage">Tu entrevista y encuesta quedaron registradas. El docente revisará la evidencia.</p></div></div>
+      <div class="actions"><button id="newInterviewBtn" class="secondary" type="button">Volver al inicio</button></div>
     </section>
   </main>
   <footer>Ágora · Piloto de defensa oral · La IA pregunta durante la sesión; el docente revisa la valoración después.</footer>

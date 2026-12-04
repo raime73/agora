@@ -28,12 +28,15 @@ flowchart TD
     M -- No --> O{¿Falta otro tema<br/>de la defensa?}
     O -- Sí --> J
     O -- No --> S[Se guardan la entrevista,<br/>el video y el audio]
-    S --> Q[Termina la defensa<br/>el docente revisa después]
+    S --> Q[Responde la encuesta final<br/>sin efecto en la nota]
+    Q --> R[Termina el proceso<br/>el docente revisa después]
 ```
 
 Ágora pregunta por evidencia, fundamentos, alternativas, límites, uso de IA y contribución personal. No te dice durante la entrevista si una respuesta es correcta, no te da pistas y no muestra una calificación al terminar. Si falla la transcripción, puedes escribir la respuesta en el campo de respaldo. Si interrumpes la sesión, queda sin valoración.
 
 La grabación empieza sólo después de pulsar el botón final de inicio. La casilla de análisis facial y vocal posterior es opcional y no influye en la valoración académica.
+
+La grabación se detiene al terminar la defensa. Entonces aparece una encuesta de siete afirmaciones sobre la experiencia y un comentario opcional. Sus respuestas no afectan la nota.
 
 Puedes pensar antes de hablar y hacer pausas durante la respuesta. Ágora espera unos segundos tras un fragmento transcrito y reúne lo que digas si continúas. Cuando termines, también puedes pulsar **Terminar respuesta**. Una respuesta muy breve espera ese botón para evitar que un titubeo avance la entrevista.
 

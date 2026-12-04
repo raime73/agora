@@ -5,7 +5,7 @@ const state = { catalog: null, submissionId: null, sessionId: null, question: nu
   stream: null, pc: null, channel: null, remoteStream: null, audioContext: null,
   meterContext: null, meterFrame: null,
   mixedDestination: null, videoRecorder: null, audioRecorder: null, videoChunks: [], audioChunks: [],
-  busy: false, asking: false, heardItems: new Set(), stopped: false, answerBuffer: null };
+  busy: false, asking: false, heardItems: new Set(), stopped: false, answerBuffer: null, surveyItems: [] };
 
 function status(id, message, isError = false) { const el = $(id); el.textContent = message; el.classList.toggle("error", isError); }
 function element(tag, text, className) { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (className) el.className = className; return el; }
@@ -24,13 +24,11 @@ async function api(url, options = {}) {
   return response.headers.get("content-type")?.includes("application/json") ? response.json() : response.text();
 }
 const post = (url, value, headers = {}) => api(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(value) });
-const studentStages = ["studentPanel", "consentPanel", "devicePanel", "instructionsPanel", "interviewPanel"];
+const studentStages = ["studentPanel", "consentPanel", "devicePanel", "instructionsPanel", "interviewPanel", "surveyPanel", "completionPanel"];
 function showStage(panelId) {
   state.stage = panelId;
   for (const id of studentStages) $(id).classList.toggle("hidden", id !== panelId);
-  $("teacherPanel").classList.add("hidden");
   $("hero").classList.toggle("hidden", panelId !== "studentPanel");
-  $("studentTab").classList.add("active"); $("teacherTab").classList.remove("active");
   $(panelId).scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function stopMicMeter() {
@@ -227,10 +225,63 @@ async function finishInterview(aborted = false) {
   }
   state.pc?.close(); state.stream?.getTracks().forEach((track) => track.stop()); state.audioContext?.close();
   state.deviceReady = false;
-  $("studentTab").disabled = false; $("teacherTab").disabled = false;
   $("recordingBadge").textContent = "SESIÓN FINALIZADA"; $("recordingBadge").classList.remove("live");
-  status("interviewStatus", failed ? "La entrevista terminó, pero alguna grabación no pudo guardarse. Avisa a tu docente." : aborted ? "La sesión se interrumpió y quedó sin evaluación." : "Defensa concluida y grabación guardada. El docente revisará la valoración.", failed);
+  status("interviewStatus", failed ? "La entrevista terminó, pero alguna grabación no pudo guardarse. Avisa a tu docente." : aborted ? "La sesión se interrumpió y quedó sin evaluación." : "Defensa concluida y grabación guardada. Sigue la encuesta final.", failed);
   $("questionText").textContent = aborted ? "Sesión interrumpida" : "Gracias por explicar tu trabajo.";
+  if (aborted) {
+    $("completionTitle").textContent = "Sesión interrumpida";
+    $("completionMessage").textContent = "La sesión se interrumpió y quedó sin valoración. No hay encuesta para una entrevista interrumpida.";
+    showStage("completionPanel");
+  } else {
+    if (failed) status("surveyStatus", "Alguna grabación no pudo guardarse; avisa a tu docente. Puedes responder la encuesta.", true);
+    await openSurvey();
+  }
+}
+
+async function openSurvey() {
+  showStage("surveyPanel");
+  try {
+    const definition = await api("/api/survey");
+    state.surveyItems = definition.items;
+    $("surveyItems").replaceChildren(...definition.items.map(({ id, label }) => {
+      const group = element("fieldset", undefined, "survey-item");
+      group.append(element("legend", label));
+      const scale = element("div", undefined, "survey-scale");
+      for (let value = 1; value <= 5; value++) {
+        const choice = element("label", undefined, "survey-choice");
+        const input = document.createElement("input");
+        input.type = "radio"; input.name = `survey-${id}`; input.value = String(value);
+        choice.append(input, element("span", String(value)));
+        scale.append(choice);
+      }
+      group.append(scale);
+      return group;
+    }));
+    $("submitSurveyBtn").disabled = false;
+  } catch (error) {
+    status("surveyStatus", `${error.message} Pulsa «Enviar encuesta y terminar» para reintentar.`, true);
+  }
+}
+
+async function submitSurvey() {
+  if (!state.surveyItems.length) return openSurvey();
+  const answers = {};
+  for (const { id } of state.surveyItems) {
+    const choice = document.querySelector(`input[name="survey-${id}"]:checked`);
+    if (!choice) return status("surveyStatus", "Responde las siete afirmaciones antes de enviar.", true);
+    answers[id] = Number(choice.value);
+  }
+  $("submitSurveyBtn").disabled = true;
+  status("surveyStatus", "Guardando encuesta...");
+  try {
+    await post(`/api/sessions/${state.sessionId}/survey`, { answers, comment: $("surveyComment").value });
+    $("completionTitle").textContent = "Proceso terminado";
+    $("completionMessage").textContent = "Tu entrevista y encuesta quedaron registradas. Las respuestas de la encuesta no afectan tu valoración de aprendizaje.";
+    showStage("completionPanel");
+  } catch (error) {
+    status("surveyStatus", error.message, true);
+    $("submitSurveyBtn").disabled = false;
+  }
 }
 function sendEvent(value) { if (state.channel?.readyState !== "open") throw new Error("El canal de voz no está disponible."); state.channel.send(JSON.stringify(value)); }
 function speakQuestion(question) {
@@ -310,7 +361,7 @@ async function connectVoice() {
 async function startInterview() {
   if (!state.submissionId || !$("consentRecording").checked) return status("startStatus", "Vuelve al consentimiento y selecciona una entrega.", true);
   if (!devicesLive()) return status("startStatus", "La cámara o el micrófono ya no están disponibles. Vuelve a revisarlos.", true);
-  $("startBtn").disabled = true; $("studentTab").disabled = true; $("teacherTab").disabled = true;
+  $("startBtn").disabled = true;
   status("startStatus", "Iniciando la entrevista y la grabación...");
   try {
     const created = await post("/api/sessions", { submission_id: state.submissionId, student_id: $("studentId").value.trim(),
@@ -319,11 +370,9 @@ async function startInterview() {
     status("startStatus", "Conectando la voz...");
     await connectVoice(); stopMicMeter(); startRecording();
     showStage("interviewPanel");
-    $("studentTab").disabled = true; $("teacherTab").disabled = true;
     $("stopBtn").classList.remove("hidden");
     speakQuestion(created.question);
   } catch (error) { status("startStatus", error.message, true); $("startBtn").disabled = false;
-    $("studentTab").disabled = false; $("teacherTab").disabled = false;
     if (state.sessionId) post(`/api/sessions/${state.sessionId}/abort`, {}).catch(() => {});
     state.sessionId = null; state.pc?.close();
     await Promise.all([stopRecorder(state.videoRecorder), stopRecorder(state.audioRecorder)]);
@@ -331,68 +380,6 @@ async function startInterview() {
     if (!devicesLive()) releasePreview(); }
 }
 
-function teacherCard(session, submissions) {
-  const submission = submissions.find((item) => item.submission_id === session.submission_id);
-  const card = element("div", undefined, "card"); const info = element("div");
-  info.append(element("strong", submission?.student_name || session.session_id), element("small", `${submission?.team || ""} · ${session.status} · ${new Date(session.created_at).toLocaleString("es-MX")}`));
-  const button = element("button", "Abrir revisión", "secondary"); button.onclick = () => loadDetail(session.session_id);
-  card.append(info, button); return card;
-}
-async function loadTeacher() {
-  status("teacherStatus", "Cargando sesiones...");
-  try { const data = await api("/api/teacher/submissions");
-    $("teacherList").replaceChildren(...data.sessions.sort((a, b) => b.created_at.localeCompare(a.created_at)).map((session) => teacherCard(session, data.submissions)));
-    status("teacherStatus", `${data.sessions.length} sesión(es); ${data.submissions.length} entrega(s).`); }
-  catch (error) { status("teacherStatus", error.message, true); }
-}
-async function loadDetail(sessionId) {
-  status("teacherStatus", "Cargando evidencia...");
-  try {
-    const { session, submission } = await api(`/api/teacher/sessions/${sessionId}`);
-    const box = $("teacherDetail"); box.replaceChildren();
-    box.append(element("h3", `${submission.student_name} · ${submission.team}`), element("p", `${submission.axis} · ${submission.original_filename}`));
-    box.append(element("h3", "Entrega extraída"), element("pre", submission.extracted_text));
-    if (submission.individual_log_text) box.append(element("h3", "Bitácora individual «Yo + IA»"), element("pre", submission.individual_log_text));
-    box.append(element("h3", "Defensa oral"));
-    for (const turn of session.turns) box.append(element("div", `${turn.speaker === "agora" ? "Ágora" : "Estudiante"}: ${turn.text}`, `turn ${turn.speaker === "agora" ? "agora" : ""}`));
-    const actions = element("div", undefined, "actions");
-    const evaluate = element("button", "Generar valoración", "primary"); evaluate.onclick = async () => {
-      evaluate.disabled = true; status("teacherStatus", "Analizando comprensión demostrada...");
-      try { await post(`/api/sessions/${sessionId}/evaluate`, {}); await loadDetail(sessionId); }
-      catch (error) { status("teacherStatus", error.message, true); evaluate.disabled = false; }
-    };
-    const analyze = element("button", "Analizar señales de video y voz", "secondary"); analyze.onclick = async () => {
-      analyze.disabled = true; status("teacherStatus", "Procesando video y voz; puede tardar varios minutos...");
-      try { await post(`/api/sessions/${sessionId}/analyze`, {}); await loadDetail(sessionId); }
-      catch (error) { status("teacherStatus", error.message, true); analyze.disabled = false; }
-    };
-    if (session.status === "completed") actions.append(evaluate);
-    if (session.media.video && session.consent?.optional_analysis === true) actions.append(analyze);
-    if (session.media.video && session.consent?.optional_analysis !== true) box.append(element("p", "No se autorizó el análisis facial y vocal opcional."));
-    box.append(actions);
-    if (session.evaluation) { box.append(element("h3", "Valoración de aprendizaje"), element("pre", JSON.stringify(session.evaluation, null, 2))); }
-    if (session.multimodal) { box.append(element("h3", "Señales multimodales exploratorias"), element("pre", JSON.stringify(session.multimodal, null, 2))); }
-    if (session.media.video) {
-      const button = element("button", "Cargar video", "secondary"); box.append(element("h3", "Grabación"), button);
-      button.onclick = async () => { button.disabled = true; const response = await fetch(`/api/teacher/video/${sessionId}`);
-        if (!response.ok) return status("teacherStatus", "No se pudo cargar el video.", true);
-        const video = document.createElement("video"); video.controls = true; video.src = URL.createObjectURL(await response.blob()); box.append(video); button.remove(); };
-    }
-    status("teacherStatus", "Evidencia cargada.");
-  } catch (error) { status("teacherStatus", error.message, true); }
-}
-
-$("studentTab").onclick = () => showStage(state.submissionId ? "consentPanel" : "studentPanel");
-$("teacherTab").onclick = () => {
-  if (!state.stopped && state.sessionId) return;
-  releasePreview();
-  state.stage = "teacherPanel";
-  for (const id of studentStages) $(id).classList.add("hidden");
-  $("hero").classList.add("hidden");
-  $("teacherPanel").classList.remove("hidden");
-  $("teacherTab").classList.add("active"); $("studentTab").classList.remove("active");
-  $("teacherPanel").scrollIntoView({ behavior: "smooth", block: "start" });
-};
 $("course").onchange = updateCourse; $("assignment").onchange = updateAssignment;
 $("uploadBtn").onclick = uploadSubmission; $("lookupBtn").onclick = lookup;
 $("consentRecording").onchange = () => { $("consentNextBtn").disabled = !$("consentRecording").checked; };
@@ -406,6 +393,7 @@ $("startBtn").onclick = startInterview;
 $("stopBtn").onclick = async () => { if (state.sessionId) await post(`/api/sessions/${state.sessionId}/abort`, {}); await finishInterview(true); };
 $("finishAnswerBtn").onclick = () => { const answer = state.answerBuffer.finish(); if (answer) submitAnswer(answer); };
 $("manualBtn").onclick = () => { const text = $("manualAnswer").value.trim(); if (text) { $("manualAnswer").value = ""; state.answerBuffer.clear(); submitAnswer(text); } };
-$("loadTeacherBtn").onclick = loadTeacher;
+$("submitSurveyBtn").onclick = submitSurvey;
+$("newInterviewBtn").onclick = () => window.location.assign("/");
 try { state.catalog = await api("/api/catalog"); selectOptions($("course"), state.catalog.courses, "course_id", "title"); updateCourse(); }
 catch (error) { status("submissionStatus", error.message, true); }
