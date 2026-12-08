@@ -1,0 +1,37 @@
+# Publicación de Ágora en Vercel
+
+## Diseño de esta versión
+
+Vercel ejecuta el servidor de Node y sirve las pantallas. Google Drive guarda las entregas, los registros JSON, el video y el audio en una carpeta privada `Agora`. El navegador envía archivos y grabaciones directamente a Drive mediante una URL temporal de carga; la clave de Google y la clave de OpenAI permanecen en el servidor. `/admin` y todas las API docentes requieren una contraseña. El piloto local conserva su comportamiento sin contraseña.
+
+## Preparación
+
+1. Instalar dependencias con `npm install` y ejecutar `npm test`.
+2. Generar contraseña docente, su hash y secreto de cookie con `node tools/generate_admin_credentials.mjs`. Se guardan sólo en `secrets/admin.generated.env`, que está excluido de Git. La contraseña en texto se entrega al docente por un canal privado.
+3. Reutilizar el cliente OAuth de Google Drive del proyecto anterior con redirección `http://127.0.0.1:53682/oauth2callback` y el alcance limitado `drive.file`. El archivo local con `GDRIVE_OAUTH_CLIENT_ID` y `GDRIVE_OAUTH_CLIENT_SECRET` se pasa a `node tools/setup_drive_oauth.mjs RUTA_DEL_ENV`. Autorizar Google con `alexraime02@gmail.com`. El script crea una carpeta privada `Datos de Agora`, accesible por la aplicación. Después se puede colocar esa carpeta dentro de `Agora` mediante la interfaz de Drive. El script guarda las variables en `secrets/drive-oauth.generated.env`. Ninguno de estos archivos se sube a GitHub.
+4. En Vercel, importar `raime73/agora` con el directorio raíz del repositorio y el comando de instalación normal de npm. La configuración `vercel.json` incluye los JSON de `config/` y los archivos de `public/` en la función `server.js`.
+5. Configurar las variables de entorno de producción antes de habilitar el servicio:
+
+   - `OPENAI_API_KEY`: la clave de la cuenta de paciente virtual.
+   - `AGORA_STORAGE=drive`.
+   - `GDRIVE_ROOT_ID`, `GDRIVE_OAUTH_CLIENT_ID`, `GDRIVE_OAUTH_CLIENT_SECRET`, `GDRIVE_OAUTH_REFRESH_TOKEN`: valores del archivo local generado para Drive.
+   - `AGORA_ADMIN_PASSWORD_HASH` y `AGORA_ADMIN_SESSION_SECRET`: valores del archivo local de credenciales docentes. **No** subir `AGORA_ADMIN_PASSWORD` a Vercel.
+   - `NODEJS_HELPERS=0`: permite al servidor recibir la oferta WebRTC como SDP sin transformación automática del cuerpo.
+   - `OPENAI_REALTIME_MODEL`, `OPENAI_PLANNING_MODEL` y `OPENAI_EVALUATION_MODEL` son opcionales y tienen valores predeterminados en el código.
+
+## Verificación antes de invitar alumnos
+
+1. Abrir `/api/storage-mode` y comprobar `{"mode":"drive"}`.
+2. Abrir `/admin`: debe pedir contraseña. Sin sesión, `/api/teacher/submissions` debe responder 401.
+3. Entrar como docente y comprobar que la lista de expedientes carga.
+4. Subir una entrega ficticia en PDF, confirmar extracción de texto y hacer una entrevista de prueba con cámara y micrófono.
+5. Confirmar que video y audio aparecen en la carpeta de Drive y que el docente puede reproducir el video desde `/admin`.
+6. Confirmar que la encuesta queda separada de la valoración.
+
+## Límites conocidos
+
+- El alumno no tiene cuenta institucional. Su navegador conserva una clave por entrega; si pierde ese almacenamiento, debe cargar el trabajo otra vez. Nombre y matrícula no verifican identidad.
+- No hay borrado automático ni recuperación de entrevistas interrumpidas después de cerrar el navegador. La carpeta Drive y sus permisos deben administrarse por el responsable del proyecto.
+- La publicación permite que quien conozca el sitio inicie entregas y entrevistas, con consumo de la API de OpenAI. Antes de una convocatoria amplia conviene agregar admisión por curso o integración institucional y límites de uso.
+- Vercel guarda video y audio en Drive, pero no ejecuta la cadena local de análisis facial y vocal basada en Python y `ffmpeg`. La casilla de consentimiento para ese análisis se oculta en el despliegue público. Dicho análisis no influye en la valoración del aprendizaje.
+- Las pruebas de contenido con trabajos reales y la calibración docente siguen pendientes antes de usar la valoración como calificación oficial.

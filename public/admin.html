@@ -9,9 +9,16 @@
   <script type="module" src="/admin.js"></script>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><span class="brand-mark">Á</span><span>ÁGORA <small>PANEL DOCENTE</small></span></div><a class="top-link" href="/">Volver a estudiante</a></header>
+  <header class="topbar"><div class="brand"><span class="brand-mark">Á</span><span>ÁGORA <small>PANEL DOCENTE</small></span></div><div class="actions"><button id="logoutBtn" class="secondary hidden" type="button">Cerrar sesión</button><a class="top-link" href="/">Volver a estudiante</a></div></header>
   <main>
-    <section class="admin-intro"><div class="eyebrow">REVISIÓN DE APRENDIZAJE</div><h1>Evalúa con evidencia.</h1><p>Consulta la entrega y la conversación, genera una valoración preliminar y registra tu revisión. La encuesta de experiencia se muestra aparte de la nota.</p><div class="note">Piloto local sin autenticación: cualquier persona con acceso a esta aplicación local puede abrir este panel.</div></section>
+    <section class="admin-intro"><div class="eyebrow">REVISIÓN DE APRENDIZAJE</div><h1>Evalúa con evidencia.</h1><p>Consulta la entrega y la conversación, genera una valoración preliminar y registra tu revisión. La encuesta de experiencia se muestra aparte de la nota.</p></section>
+    <section id="adminLogin" class="panel hidden" aria-labelledby="adminLoginTitle">
+      <h2 id="adminLoginTitle">Acceso docente</h2>
+      <p>El expediente de estudiantes requiere la contraseña docente.</p>
+      <form id="adminLoginForm"><label>Contraseña<input id="adminPassword" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Entrar</button></form>
+      <div id="loginStatus" class="status" role="status"></div>
+    </section>
+    <div id="adminDashboard" class="hidden">
     <section class="summary-grid" aria-label="Resumen de sesiones" id="summaryCards"></section>
     <div id="adminStatus" class="status" role="status"></div>
     <section class="admin-workspace">
@@ -30,6 +37,7 @@
       <div class="section-title"><span class="step">E</span><div><h2>Encuesta de experiencia</h2><p>Respuestas de estudiantes tras la entrevista. No se usan para calcular aprendizaje.</p></div></div>
       <div id="surveySummary"></div>
     </section>
+    </div>
   </main>
 </body>
 </html>

@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const state = { sessions: [], submissions: [], survey: null, catalog: null, selected: null };
+const state = { sessions: [], submissions: [], survey: null, catalog: null, storageMode: "local", selected: null };
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -14,7 +14,7 @@ function status(message, error = false) {
 async function api(url, options = {}) {
   const response = await fetch(url, options);
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || `Error ${response.status}`);
+  if (!response.ok) throw Object.assign(new Error(data.error || `Error ${response.status}`), { status: response.status });
   return data;
 }
 const post = (url, value) => api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) });
@@ -101,8 +101,8 @@ function renderSurveySummary() {
 async function loadOverview() {
   status("Cargando entrevistas y encuestas...");
   try {
-    const [data, survey, catalog] = await Promise.all([api("/api/teacher/submissions"), api("/api/teacher/surveys"), api("/api/catalog")]);
-    state.sessions = data.sessions; state.submissions = data.submissions; state.survey = survey; state.catalog = catalog;
+    const [data, survey, catalog, storage] = await Promise.all([api("/api/teacher/submissions"), api("/api/teacher/surveys"), api("/api/catalog"), api("/api/storage-mode")]);
+    state.sessions = data.sessions; state.submissions = data.submissions; state.survey = survey; state.catalog = catalog; state.storageMode = storage.mode;
     renderSummary(); renderList(); renderSurveySummary();
     status(`${data.sessions.length} entrevista(s) y ${data.submissions.length} entrega(s) registradas.`);
   } catch (error) { status(error.message, true); }
@@ -188,7 +188,7 @@ async function loadDetail(sessionId) {
         try { await post(`/api/sessions/${sessionId}/evaluate`, {}); await loadOverview(); await loadDetail(sessionId); }
         catch (error) { status(error.message, true); evaluate.disabled = false; } };
       actions.append(evaluate);
-      if (session.media?.video && session.consent?.optional_analysis) {
+      if (state.storageMode === "local" && session.media?.video && session.consent?.optional_analysis) {
         const analyze = el("button", "Analizar señales opcionales", "secondary"); analyze.type = "button";
         analyze.onclick = async () => { analyze.disabled = true; status("Procesando señales de video y voz...");
           try { await post(`/api/sessions/${sessionId}/analyze`, {}); await loadDetail(sessionId); }
@@ -214,6 +214,7 @@ async function loadDetail(sessionId) {
     else media.append(el("p", "No hay video guardado para esta sesión.", "muted"));
     if (session.multimodal) { const details = el("details"); details.append(el("summary", "Ver análisis exploratorio de señales"), el("pre", JSON.stringify(session.multimodal, null, 2))); media.append(details); }
     if (!session.consent?.optional_analysis) media.append(el("p", "El estudiante no autorizó el análisis facial y vocal opcional.", "muted"));
+    else if (state.storageMode === "drive") media.append(el("p", "El análisis facial y vocal opcional no está disponible en este despliegue.", "muted"));
     box.append(media);
     appendSurvey(box, session);
     status("Expediente cargado.");
@@ -223,4 +224,28 @@ async function loadDetail(sessionId) {
 $("refreshBtn").onclick = loadOverview;
 $("searchInput").oninput = renderList;
 $("statusFilter").onchange = renderList;
-await loadOverview();
+$("adminLoginForm").onsubmit = async (event) => {
+  event.preventDefault();
+  $("loginStatus").textContent = "Comprobando acceso...";
+  try {
+    await post("/api/teacher/login", { password: $("adminPassword").value });
+    $("adminPassword").value = "";
+    $("adminLogin").classList.add("hidden"); $("adminDashboard").classList.remove("hidden");
+    $("logoutBtn").classList.remove("hidden");
+    await loadOverview();
+  } catch (error) { $("loginStatus").textContent = error.message; }
+};
+$("logoutBtn").onclick = async () => {
+  await post("/api/teacher/logout", {});
+  state.sessions = []; state.submissions = []; state.selected = null;
+  $("adminDashboard").classList.add("hidden"); $("adminLogin").classList.remove("hidden");
+  $("logoutBtn").classList.add("hidden");
+};
+try {
+  await api("/api/teacher/me");
+  $("adminDashboard").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
+  await loadOverview();
+} catch (error) {
+  $("adminLogin").classList.remove("hidden");
+  if (error.status !== 401) $("loginStatus").textContent = error.message;
+}

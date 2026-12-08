@@ -28,10 +28,10 @@
       <div class="flow-copy">
         <p>Ágora hará preguntas sobre tu trabajo para observar qué comprendes y cómo razonas. Puedes pensar, hacer pausas, reformular una respuesta o decir que no sabes algo. La IA no te dará respuestas ni una calificación durante la conversación.</p>
         <p><strong>Cuando inicies formalmente la entrevista</strong>, se grabarán el video de tu cámara y el audio de la conversación. El audio de tu micrófono también se guardará por separado. Se conservarán tu entrega, las preguntas, las respuestas transcritas y las grabaciones para que el docente las revise y solicite una valoración preliminar.</p>
-        <p>Los archivos quedan en este equipo local. Este piloto no tiene cuentas ni acceso restringido a la vista docente, y todavía no borra las grabaciones automáticamente. No se graba tu pantalla. Puedes interrumpir la entrevista; quedará registrada como interrumpida y sin valoración.</p>
+        <p id="storageDisclosure">Los archivos quedan en este equipo local. Este piloto no tiene cuentas ni acceso restringido a la vista docente, y todavía no borra las grabaciones automáticamente. No se graba tu pantalla. Puedes interrumpir la entrevista; quedará registrada como interrumpida y sin valoración.</p>
       </div>
       <label class="check-row"><input id="consentRecording" type="checkbox"><span>Acepto que se graben mi cámara y micrófono durante la entrevista y que mi entrega, mis respuestas, el video y el audio se guarden para la revisión académica descrita arriba.</span></label>
-      <label class="check-row"><input id="consentAnalysis" type="checkbox"><span>Opcional: acepto que el docente pueda ejecutar después un análisis exploratorio de señales faciales y vocales. No se usa para calcular mi aprendizaje o calificación.</span></label>
+      <label id="analysisConsentRow" class="check-row"><input id="consentAnalysis" type="checkbox"><span>Opcional: acepto que el docente pueda ejecutar después un análisis exploratorio de señales faciales y vocales. No se usa para calcular mi aprendizaje o calificación.</span></label>
       <div class="actions"><button id="backToSubmissionBtn" class="secondary" type="button">Volver a mi entrega</button><button id="consentNextBtn" class="primary" type="button" disabled>Siguiente: revisar cámara y micrófono</button></div>
     </section>
     <section id="devicePanel" class="panel hidden" aria-labelledby="deviceTitle">

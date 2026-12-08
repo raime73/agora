@@ -1,0 +1,11 @@
+{
+  "schema_version": "agora-course-v1",
+  "course_id": "calculo-diferencial-integral-ma1054",
+  "title": "Cálculo diferencial e integral",
+  "code": "MA1054",
+  "instructors": [
+    { "id": "calculo-raime-bustos", "name": "Raime Bustos" }
+  ],
+  "course_competency": "Interpreta datos en contexto, construye y compara modelos matemáticos, utiliza derivadas e integrales para sustentar decisiones y reconoce los límites de sus estimaciones.",
+  "source": "Situacion_problema_Phoenix (1).docx; Situacion_problema_Chihuahua (1).docx; MA10154 - AD26 Situación Problema 2da Parte - Propuesta de Emprendimiento.pdf. El encabezado del PDF indica MA1054; confirmar código oficial con el docente."
+}

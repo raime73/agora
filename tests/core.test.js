@@ -5,8 +5,8 @@ import { isAnchoredQuestion, planningExcerpt, validatePlannedQuestion, validateQ
 
 test("la materia y actividad son válidas y ambas rúbricas suman 100", async () => {
   const { courses, assignments } = await catalog();
-  assert.equal(courses.length, 2);
-  assert.equal(assignments.length, 2);
+  assert.equal(courses.length, 3);
+  assert.equal(assignments.length, 3);
   for (const assignment of assignments) {
     assert.equal(validateAssignment(assignment, courses.find((course) => course.course_id === assignment.course_id)), true);
   }
@@ -21,6 +21,15 @@ test("la materia y actividad son válidas y ambas rúbricas suman 100", async ()
   assert.equal(python.question_generation.abstraction_level, "specific");
   assert.equal(python.question_generation.requires_artifact_anchor, true);
   assert.equal(python.oral_rubric.reduce((sum, item) => sum + item.weight, 0), 100);
+  const calculo = assignments.find((item) => item.course_id === "calculo-diferencial-integral-ma1054");
+  assert.deepEqual(calculo.axes, ["Phoenix, Arizona", "Chihuahua, Chihuahua"]);
+  assert.equal(calculo.interview_policy.target_questions, 6);
+  assert.equal(calculo.interview_policy.max_questions, 6);
+  assert.equal(calculo.interview_policy.max_followups_per_topic, 0);
+  assert.equal(calculo.question_generation.requires_artifact_anchor, true);
+  assert.match(calculo.scenario_options["Phoenix, Arizona"].source_measure, /millones de galones/);
+  assert.match(calculo.scenario_options["Chihuahua, Chihuahua"].source_measure, /m³/);
+  assert.match(calculo.deliverable_requirements.platform_upload, /Excel/);
 });
 
 test("el mapa de conocimientos cubre cada criterio con el mismo peso", async () => {

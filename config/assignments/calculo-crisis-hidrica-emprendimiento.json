@@ -1,0 +1,168 @@
+{
+  "schema_version": "agora-assignment-v2",
+  "assignment_id": "calculo-crisis-hidrica-emprendimiento-ad26",
+  "version": "1.0.0",
+  "course_id": "calculo-diferencial-integral-ma1054",
+  "title": "Crisis hídrica: modelación y propuesta de emprendimiento",
+  "case_study": "Crisis hídrica hipotética en 2032; análisis de datos históricos 2020–2025 de Phoenix o Chihuahua y propuesta para reducir el consumo doméstico de agua",
+  "modality": "Trabajo en equipo; defensa oral individual de la modelación y de la propuesta",
+  "principle": "Preguntar por decisiones visibles en la entrega para valorar cómo el estudiante interpreta los datos, el cálculo y sus límites al justificar una intervención.",
+  "source": "Situacion_problema_Phoenix (1).docx; Situacion_problema_Chihuahua (1).docx; MA10154 - AD26 Situación Problema 2da Parte - Propuesta de Emprendimiento.pdf",
+  "review_status": "Calibración inicial de Ágora; el docente debe aprobar pesos y alcance antes de usar la valoración como calificación oficial.",
+  "axes": ["Phoenix, Arizona", "Chihuahua, Chihuahua"],
+  "scenario_options": {
+    "Phoenix, Arizona": {
+      "data_source": "Phoenix Open Data, Water – Total Produced (million gallons)",
+      "source_url": "https://phoenixopendata.com/dataset/water-total-produced-million-gallons",
+      "source_measure": "Volumen de agua potable producido y distribuido por la ciudad, en millones de galones por mes; la consigna lo usa como aproximación de consumo urbano.",
+      "conversion": "La consigna usa 1 millón de galones = 3785.41 m³; comprobar que la conversión y las unidades se aplicaron de forma coherente.",
+      "do_not_assume": ["que producción distribuida equivale exactamente a consumo medido en hogares", "que el escenario de 2032 ya ocurrió"]
+    },
+    "Chihuahua, Chihuahua": {
+      "data_source": "Junta Municipal de Agua y Saneamiento de Chihuahua, información financiera: cuartos informes trimestrales de 2021, 2023 y 2025",
+      "source_url": "https://www.jmaschih.gob.mx/Home/InformacionFinanciera",
+      "source_measure": "Consumo mensual de agua en m³ para 2020–2025, según la ruta indicada en la consigna.",
+      "conversion": "Conservar m³; explicar la selección de los informes que contienen el año reportado y el anterior.",
+      "do_not_assume": ["que la cifra municipal corresponde solamente a hogares", "que la captura de navegación incluida en la consigna es un dato del periodo 2020–2025", "que el escenario de 2032 ya ocurrió"]
+    }
+  },
+  "learning_goals": [
+    "Justificar procedencia, selección y unidades de datos mensuales de 2020–2025 para la ciudad elegida.",
+    "Comparar ajustes polinomiales de grado 2 y 3 y explicar qué permite y qué limita el modelo elegido.",
+    "Interpretar extremos y derivadas en relación con la variación temporal del volumen mensual.",
+    "Interpretar una integral del modelo, sus límites y su contraste con la suma de los 12 valores mensuales.",
+    "Conectar resultados de 2025 con una propuesta concreta de ahorro doméstico y estimar su posible impacto con supuestos explícitos.",
+    "Distinguir resultados observados, supuestos y predicciones, incluida la inferencia del total municipal al consumo doméstico y la proyección a 2026."
+  ],
+  "observable_process": ["seleccionar datos", "convertir unidades", "comparar modelos", "interpretar derivada y extremos", "integrar y contrastar", "decidir dónde intervenir", "estimar y verificar impacto"],
+  "artifact_expectations": {
+    "report": {
+      "scope": "team",
+      "required": true,
+      "look_for": ["ciudad y fuentes de datos", "tabla mensual y gráfica por año", "polinomios de grados 2 y 3 y criterio de ajuste", "extremos y derivada interpretados", "integral, límites, unidades y comparación con suma mensual", "ficha puente de 2025", "problema y proceso actual", "solución y diagrama de funcionamiento", "justificación matemática", "supuesto de reducción, impacto estimado y forma de comprobarlo", "referencias"]
+    },
+    "individual_log": {
+      "scope": "individual",
+      "required": false,
+      "look_for": ["aportación personal al análisis", "decisiones propias sobre modelación o propuesta", "dudas, verificaciones o revisiones"]
+    }
+  },
+  "deliverable_requirements": {
+    "teacher_expected": ["Reporte final del equipo con análisis matemático, ficha puente, propuesta de emprendimiento, conclusiones y referencias", "Libro de Excel con datos y cálculos como archivo complementario", "Sección 3 de propuesta técnica de 2 a 4 páginas, como extensión sugerida por la consigna"],
+    "platform_upload": "Ágora recibe el reporte en PDF, TXT o Markdown. El libro de Excel se entrega al docente por su canal habitual; para la entrevista, el PDF debe incluir tablas, ecuaciones, resultados y decisiones relevantes porque Ágora aún no lee archivos .xlsx.",
+    "data_period": "2020–2025, con ficha puente basada en 2025",
+    "modeling": "Gráficas mensuales por año, polinomios de grados 2 y 3, elección razonada, máximos y mínimos, derivada, integral del modelo elegido y comparación con la suma de 12 meses.",
+    "entrepreneurship_report_sections": ["3.1 Problemática y proceso actual", "3.2 Solución, usuario, sistema y diagrama", "3.3 Justificación con resultados matemáticos y unidades", "3.4 Impacto esperado, supuesto de reducción y comprobación práctica"],
+    "interpretation_cautions": ["2032 es un escenario hipotético; 2020–2025 es el periodo de datos históricos", "el comportamiento del total urbano se extrapola al sector doméstico por supuesto, no por medición directa", "una integral de un ajuste continuo de volúmenes mensuales exige explicar escala, unidades y límites; no se debe presentar automáticamente como el total observado", "una proyección a 2026 depende de supuestos que deben declararse"]
+  },
+  "knowledge_topics": [
+    {
+      "criterion_id": "data", "title": "Origen, preparación y alcance de los datos", "weight": 15,
+      "core_understanding": "La procedencia, el periodo, la conversión y el alcance de los datos determinan qué se puede afirmar sobre el consumo de agua y qué queda como supuesto.",
+      "why_relevant": "La modelación y la propuesta sólo son defendibles si la base de datos y sus unidades tienen sentido para la ciudad elegida.",
+      "question_focus": "Por qué usaron esa serie de agua y cómo interpretaron su alcance o conversión",
+      "artifact_sources": ["report", "individual_log"],
+      "artifact_cues": ["Phoenix", "JMAS", "galones", "m³", "2020", "fuente", "consumo mensual"],
+      "evidence_to_find": ["fuente citada", "periodo 2020–2025", "tabla mensual", "unidades y conversión cuando aplica"],
+      "decisions_to_probe": ["elegir la fuente o años", "transformar o conservar unidades", "usar la serie urbana para hablar de hogares"],
+      "reflection_lenses": ["fundamento", "verificación", "límite"],
+      "acceptable_variations": ["distintas formas justificadas de organizar o revisar la serie"],
+      "avoid_assuming": ["que el total municipal mida sólo hogares", "que la serie de Phoenix sea de consumo doméstico directo", "que las cifras del reporte sean correctas sin contrastarlas"]
+    },
+    {
+      "criterion_id": "model", "title": "Elección y lectura del modelo", "weight": 20,
+      "core_understanding": "Un polinomio de grado 2 o 3 aproxima datos mensuales, y su elección debe considerar ajuste, interpretación y límites fuera del intervalo observado.",
+      "why_relevant": "La ecuación elegida sostiene los cálculos posteriores y puede crear una impresión engañosa si se extrapola sin cuidado.",
+      "question_focus": "Por qué eligieron un ajuste concreto frente al otro para un año o periodo visible en el reporte",
+      "artifact_sources": ["report", "individual_log"],
+      "artifact_cues": ["grado 2", "grado 3", "polinomial", "tendencia", "ajuste", "R²", "ecuación"],
+      "evidence_to_find": ["gráficas por año", "ecuaciones de los dos grados", "criterio de selección y año asociado"],
+      "decisions_to_probe": ["elegir un polinomio específico", "interpretar una diferencia entre ajustes", "usar o limitar la proyección a 2026"],
+      "reflection_lenses": ["fundamento", "alternativa", "límite"],
+      "acceptable_variations": ["criterios de comparación pertinentes y explicados, no sólo un número de ajuste"],
+      "avoid_assuming": ["que el polinomio con mejor ajuste predice necesariamente mejor 2026", "que todos los años requieren el mismo grado"]
+    },
+    {
+      "criterion_id": "derivative", "title": "Extremos y rapidez de cambio", "weight": 20,
+      "core_understanding": "Los extremos del modelo y su derivada responden preguntas distintas: nivel máximo o mínimo frente a ritmo de cambio; ambos deben situarse en el intervalo y en unidades comprensibles.",
+      "why_relevant": "La ficha puente y el momento de intervención dependen de interpretar correctamente el pico y el crecimiento del consumo.",
+      "question_focus": "Qué les indicó un pico o tramo de aumento en 2025 y cómo cambió una decisión de intervención",
+      "artifact_sources": ["report", "individual_log"],
+      "artifact_cues": ["derivada", "máximo", "mínimo", "pico", "crece más rápido", "2025"],
+      "evidence_to_find": ["máximos y mínimos calculados", "derivada o periodo de mayor aumento", "interpretación en la ficha puente"],
+      "decisions_to_probe": ["elegir el mes o periodo para intervenir", "distinguir nivel alto de crecimiento rápido", "descartar un extremo fuera del periodo estudiado"],
+      "reflection_lenses": ["conexión", "fundamento", "límite"],
+      "acceptable_variations": ["distintas prioridades de intervención si se relacionan con un resultado concreto"],
+      "avoid_assuming": ["que derivada máxima significa consumo máximo", "que un extremo algebraico fuera de enero a diciembre describe un mes real"]
+    },
+    {
+      "criterion_id": "integral", "title": "Acumulación y contraste del modelo", "weight": 20,
+      "core_understanding": "Integrar el ajuste exige decidir límites y escala temporal, interpretar unidades y comparar la estimación con la suma directa de los doce datos mensuales para reconocer el error.",
+      "why_relevant": "El volumen anual usado para justificar la propuesta es una estimación que debe ser comprensible y contrastable.",
+      "question_focus": "Por qué eligieron esos límites y qué les dijo la diferencia entre integral y suma mensual",
+      "artifact_sources": ["report", "individual_log"],
+      "artifact_cues": ["integral", "acumulado", "límites", "suma", "error", "porcentaje"],
+      "evidence_to_find": ["integral del modelo elegido", "límites declarados", "suma de doce meses", "error en m³ y porcentaje"],
+      "decisions_to_probe": ["escoger límites y unidades", "interpretar una discrepancia entre modelo y datos", "decidir si la estimación es útil para la propuesta"],
+      "reflection_lenses": ["fundamento", "verificación", "límite"],
+      "acceptable_variations": ["distintas convenciones de intervalo si explican su efecto al comparar con la suma mensual"],
+      "avoid_assuming": ["que la integral coincide por definición con el total observado", "que integrar valores mensuales produce automáticamente m³ sin explicar la escala del mes"]
+    },
+    {
+      "criterion_id": "solution", "title": "Vínculo entre matemáticas y solución", "weight": 15,
+      "core_understanding": "Una solución de ahorro tiene que actuar sobre un proceso concreto y explicar por qué sus resultados matemáticos respaldan el lugar, el momento y la población elegidos.",
+      "why_relevant": "Permite distinguir una propuesta situada en el análisis de una idea de emprendimiento genérica.",
+      "question_focus": "Cómo un dato específico de la ficha puente llevó a escoger el punto de intervención descrito",
+      "artifact_sources": ["report", "individual_log"],
+      "artifact_cues": ["ficha puente", "intervenir", "proceso", "solución", "usuario", "sistema", "diagrama"],
+      "evidence_to_find": ["problema y proceso actual", "diagrama o secuencia de la solución", "justificación con resultados de 2025 y unidades"],
+      "decisions_to_probe": ["escoger el momento o lugar de acción", "definir qué hace usuario y sistema", "conectar un resultado matemático con un componente de la solución"],
+      "reflection_lenses": ["conexión", "fundamento", "consecuencia"],
+      "acceptable_variations": ["soluciones distintas si se explica su vínculo con el análisis y el uso doméstico"],
+      "avoid_assuming": ["que la propuesta fue construida o probada", "que un dato municipal demuestra por sí solo un patrón de hogares"]
+    },
+    {
+      "criterion_id": "impact", "title": "Impacto, supuestos y verificación", "weight": 10,
+      "core_understanding": "Una reducción esperada es una hipótesis cuantificada: depende de qué parte del consumo se interviene, de un supuesto explícito y de una forma de comprobarla en la práctica.",
+      "why_relevant": "Ayuda a valorar si el estudiante sabe usar el modelo para tomar decisiones sin confundir expectativa con resultado medido.",
+      "question_focus": "Por qué eligieron una reducción o indicador concreto y cómo sabrían si ocurrió",
+      "artifact_sources": ["report", "individual_log"],
+      "artifact_cues": ["impacto", "reducir", "supuesto", "medir", "validar", "porcentaje"],
+      "evidence_to_find": ["fracción de consumo afectada", "supuesto de reducción con fuente o cálculo", "estimación con unidades", "plan para medir en la práctica"],
+      "decisions_to_probe": ["escoger un supuesto de reducción", "estimar el volumen que cambiaría", "definir una comparación antes y después"],
+      "reflection_lenses": ["fundamento", "verificación", "revisión"],
+      "acceptable_variations": ["diferentes indicadores o métodos de comprobación razonables para la solución"],
+      "avoid_assuming": ["que el impacto ya ocurrió", "que una estimación del equipo es una medición", "que la reducción del total municipal se traslada íntegra a los hogares"]
+    }
+  ],
+  "oral_rubric": [
+    { "id": "data", "label": "Fundamenta datos y unidades", "weight": 15, "anchor": "Explica procedencia, preparación y alcance de la serie elegida, y distingue dato observado de supuesto doméstico." },
+    { "id": "model", "label": "Justifica el modelo", "weight": 20, "anchor": "Explica la elección entre grados 2 y 3, su utilidad y al menos un límite de interpretación o predicción." },
+    { "id": "derivative", "label": "Interpreta extremos y derivada", "weight": 20, "anchor": "Distingue mes de mayor volumen y periodo de mayor aumento y conecta el resultado con una decisión." },
+    { "id": "integral", "label": "Interpreta acumulación y error", "weight": 20, "anchor": "Justifica límites, escala y unidades y explica el contraste entre integral y suma mensual." },
+    { "id": "solution", "label": "Conecta análisis y propuesta", "weight": 15, "anchor": "Vincula un resultado de 2025 con el proceso, el momento y el punto de intervención propuestos." },
+    { "id": "impact", "label": "Razona sobre impacto y comprobación", "weight": 10, "anchor": "Explica el supuesto de reducción, su alcance y cómo verificaría si el efecto esperado se observa." }
+  ],
+  "report_rubric": [
+    { "id": "problem_solution", "label": "Claridad del problema y la solución", "weight": 20, "teacher_anchor": "Describe situación, proceso actual, desperdicio, usuario, componentes y funcionamiento de la solución." },
+    { "id": "modeling", "label": "Análisis matemático", "weight": 25, "teacher_anchor": "Incluye series, gráficas, ajustes de ambos grados, extremos, derivadas e integrales con selección explicada." },
+    { "id": "math_link", "label": "Justificación matemática de la propuesta", "weight": 25, "teacher_anchor": "Conecta resultados pertinentes con cuándo y dónde intervenir y el volumen en juego." },
+    { "id": "impact", "label": "Estimación del impacto", "weight": 20, "teacher_anchor": "Delimita parte del consumo, supuesto de reducción, cálculo y forma práctica de verificarlo." },
+    { "id": "communication", "label": "Unidades, redacción y figuras", "weight": 10, "teacher_anchor": "Expresa cifras con unidades y contexto, y presenta texto, diagramas, tablas y referencias legibles." }
+  ],
+  "interview_policy": {
+    "target_questions": 6,
+    "max_questions": 6,
+    "max_followups_per_topic": 0,
+    "style": "Cálido, breve y neutral. Exactamente seis preguntas, una por criterio, sin repreguntas. Cada una menciona una decisión, dato, resultado o elemento distintivo del reporte del equipo y pregunta al estudiante por su razón, interpretación, límite o forma de comprobarlo. Dejar tiempo para pensar; no pedir cálculos de memoria.",
+    "prohibitions": ["No corregir, enseñar ni calificar durante la entrevista", "No revelar la respuesta esperada ni sugerir un error", "No pedir recitar fórmulas, coeficientes o cifras de memoria", "No hacer preguntas genéricas que podrían servir para cualquier entrega", "No atribuir a la persona todas las decisiones del equipo", "No tratar el escenario hipotético de 2032 o el impacto esperado como hechos observados", "No interpretar emociones como aprendizaje"]
+  },
+  "question_generation": {
+    "selection_rule": "Primero identificar si la entrega corresponde a Phoenix o Chihuahua y usar sólo el contexto de la opción seleccionada. Leer las secciones escritas por el equipo, especialmente tabla, selección del polinomio, interpretación de derivada, límites de integral, ficha puente y propuesta 3.1–3.4. Elegir una decisión distinta y comprobable por criterio. Formular seis preguntas únicas que nombren la elección real del equipo y pidan su razón, sentido o verificación. La cita literal debe salir del contenido escrito por los estudiantes, no de las instrucciones de la consigna. Si falta un elemento, preguntar desde algo que sí aparece sin inventar cálculos ni decisiones.",
+    "abstraction_level": "specific",
+    "requires_artifact_anchor": true,
+    "one_question_at_a_time": true,
+    "no_expected_answer_in_question": true,
+    "no_correction_during_interview": true
+  }
+}

@@ -6,17 +6,19 @@ Diagramas en imagen: [docente](docs/imagenes/agora-docente.png), [estudiante](do
 
 El [contrato de contenido](docs/CONTRATO_JSON_DOCENTE.md) explica cómo cada tema del JSON guía la interpretación del trabajo y la formulación de preguntas sin revelar respuestas.
 
-La [especificación vigente del piloto](SPEC.md) fija el alcance actual: no hay autenticación de estudiantes ni de docentes. Nombre y matrícula sólo vinculan una entrega; no verifican identidad.
+La [especificación vigente](SPEC.md) distingue el piloto local del despliegue público. En el público, `/admin` exige contraseña docente. El estudiante usa una clave aleatoria guardada en su navegador para volver a su entrega; nombre y matrícula no verifican identidad.
 
 ## Arranque local
 
 1. Copiar `.env.example` a `.env` y sustituir el marcador por una clave propia de OpenAI. En este equipo el `.env` local ya está configurado; nunca debe subirse a GitHub.
-2. En esta carpeta, ejecutar `npm start` con Node.js 20 o posterior. No hay dependencias npm.
+2. En esta carpeta, ejecutar `npm install` y `npm start` con Node.js 20 o posterior.
 3. Abrir `http://127.0.0.1:3100` en Chrome o Edge recientes.
 4. El estudiante elige materia, docente y actividad, escribe matrícula y nombre, selecciona su eje y adjunta su trabajo en PDF con texto seleccionable, TXT o Markdown. Indica equipo sólo cuando la actividad es colectiva. Si hay un archivo individual o bitácora separado, lo adjunta en el segundo campo.
 5. Después avanza por pantallas separadas: información y consentimiento, prueba de cámara y micrófono sin grabación, e instrucciones. El botón **Siguiente: iniciar entrevista y grabación** es el inicio formal. Antes de ese clic no se graba nada.
 6. Al terminar la entrevista, se detiene y guarda la grabación. El estudiante responde una encuesta final de siete afirmaciones (escala 1–5) y un comentario opcional. La encuesta no afecta la valoración de aprendizaje.
-7. El docente abre `http://127.0.0.1:3100/admin` directamente. Esta ruta no aparece en la página del estudiante y no tiene autenticación en el piloto local. Allí puede consultar expedientes, video, valoración por criterio y encuesta, generar la valoración y registrar su revisión. La clave de OpenAI permanece en el servidor.
+7. El docente abre `http://127.0.0.1:3100/admin` directamente. En el piloto local no se pide contraseña; en el despliegue público sí. Allí puede consultar expedientes, video, valoración por criterio y encuesta, generar la valoración y registrar su revisión. La clave de OpenAI permanece en el servidor.
+
+La [guía de despliegue](docs/DESPLIEGUE_VERCEL.md) describe las credenciales, el almacenamiento privado en Google Drive y los límites operativos de la versión pública.
 
 La clave `OPENAI_API_KEY` del paciente simulado se copió a `Agora/.env` sólo para este entorno local, tal como solicitó el propietario. `.env` tiene permisos `0600` y está excluido del control de versiones. Cambiar la clave en el proyecto de paciente **no** actualiza automáticamente esta copia.
 
@@ -41,12 +43,13 @@ Para controlar consumo, las llamadas de texto usan razonamiento bajo, límites d
 - `config/courses/urbanismo-ii.json`: datos duraderos de Urbanismo II y competencia de la unidad.
 - `config/assignments/urbanismo-ii-u2-proyecto1.json`: encargo versionado con mapa de conocimientos, evidencias a buscar, decisiones a explorar, rúbrica del documento y defensa oral.
 - `config/courses/fundamentos-programacion.json` y `config/assignments/fundamentos-programacion-propuesta-python.json`: piloto de propuestas individuales de Python. Los diez conceptos del formato Word se agrupan en seis criterios amplios de comprensión; la entrevista hace exactamente seis preguntas, sin repreguntas. Cada pregunta se ancla en una decisión comprobable de la entrega y explora por qué se tomó, cuándo sirve o cómo se verificaría. Puede nombrar recursos de Python usados en la propuesta sin pedir sintaxis. El docente debe revisar las ponderaciones propuestas antes de usarlas como calificación oficial.
+- `config/courses/calculo-diferencial-integral.json` y `config/assignments/calculo-crisis-hidrica-emprendimiento.json`: actividad de Raime Bustos con dos situaciones alternativas, Phoenix o Chihuahua. La defensa individual del trabajo colectivo plantea seis preguntas sobre datos, modelo, derivada, integral, solución e impacto. Cada pregunta debe citar una decisión real del reporte. El libro de Excel se entrega al docente por el canal habitual; el PDF que se carga en Ágora debe incluir los resultados necesarios para interpretarlo. El encabezado del PDF de la consigna dice `MA1054`, aunque su nombre de archivo dice `MA10154`; confirmar el código de materia antes de usarlo administrativamente.
 
 La [calibración de preguntas de Python](docs/CALIBRACION_PREGUNTAS_PYTHON.md) registra ejemplos generados con la entrega sintética del semáforo y con un proyecto distinto para comprobar que las preguntas cambian con el trabajo.
 - `demo/fundamentos-programacion-semaforo-sintetico.docx` y su PDF: ejemplo ficticio de propuesta individual para probar la entrevista. El Excel de eventos se describe en el documento, pero no se creó ni se adjunta. Para cargarlo en Ágora se usa el PDF.
 - `config/schemas/assignment-v2.schema.json`: contrato de estructura para actividades nuevas.
-- `data/submissions/*.json`: entregas vinculadas a materia, actividad, docente, matrícula y equipo. El reporte del equipo y la bitácora individual opcional quedan en `data/files/`.
-- `data/sessions/*.json`: plan, turnos, copia de la versión del encargo, hash, grabaciones, valoraciones, revisión docente y encuesta final. La copia impide que un cambio posterior al JSON altere la valoración de una entrevista ya hecha. El video y audio separado quedan en `data/media/`.
+- `data/submissions/*.json`: entregas vinculadas a materia, actividad, docente, matrícula y equipo en modo local. El reporte del equipo y la bitácora individual opcional quedan en `data/files/`.
+- `data/sessions/*.json`: plan, turnos, copia de la versión del encargo, hash, grabaciones, valoraciones, revisión docente y encuesta final en modo local. La copia impide que un cambio posterior al JSON altere la valoración de una entrevista ya hecha. El video y audio separado quedan en `data/media/`. En modo público, Google Drive privado guarda estos registros y archivos.
 
 Fundamentos de programación muestra a Raime Bustos como docente. Urbanismo II conserva un nombre genérico porque sus fuentes no identifican inequívocamente al docente; editar `instructors` en su JSON antes de usarlo con un grupo real.
 
@@ -66,6 +69,8 @@ El alumno acepta explícitamente la grabación antes de probar los dispositivos.
 
 ## Estado y límites del piloto
 
-Esta versión se vincula a una entrega cargada en Ágora. La búsqueda usa matrícula y nombre, sin comprobar identidad institucional. La revisión docente tampoco tiene autenticación. El servidor sólo escucha en `127.0.0.1`; **no debe publicarse en Internet** con este mecanismo de identidad. Para un despliegue escolar faltan inicio de sesión institucional, roles, cifrado, retención/borrado, accesibilidad, recuperación de sesiones, manejo de PDF escaneado y pruebas con alumnos reales. El ejemplo recibido es una consigna, no una entrega estudiantil; aún no se ha comprobado la personalización de preguntas con un trabajo auténtico.
+Esta versión se vincula a una entrega cargada en Ágora. La búsqueda usa matrícula y nombre, sin comprobar identidad institucional. El modo público protege el panel docente con contraseña y requiere la clave aleatoria de la entrega para retomarla desde el navegador donde se cargó. Si se borran los datos del navegador, el estudiante necesita volver a subir el trabajo. Todavía faltan inicio de sesión institucional, recuperación de sesiones, política de retención y borrado, pruebas de accesibilidad y pruebas con alumnos reales. El ejemplo recibido es una consigna, no una entrega estudiantil; aún no se ha comprobado la personalización de preguntas con un trabajo auténtico.
+
+En Vercel se graban video y voz y se guardan en Drive; el análisis facial y vocal que depende de Python y `ffmpeg` permanece disponible sólo en local. No participa en la valoración del aprendizaje.
 
 El análisis facial y vocal es opcional y posterior. Su ausencia no invalida una entrevista correctamente registrada. Las notas orales requieren calibración con docentes antes de usarse como calificación oficial.

@@ -1,7 +1,7 @@
 import { createAnswerBuffer } from "./answer-buffer.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { catalog: null, submissionId: null, sessionId: null, question: null, stage: "studentPanel", deviceReady: false,
+const state = { catalog: null, submissionId: null, submissionKey: null, sessionId: null, sessionKey: null, storageMode: "local", question: null, stage: "studentPanel", deviceReady: false,
   stream: null, pc: null, channel: null, remoteStream: null, audioContext: null,
   meterContext: null, meterFrame: null,
   mixedDestination: null, videoRecorder: null, audioRecorder: null, videoChunks: [], audioChunks: [],
@@ -15,7 +15,9 @@ function appendTurn(speaker, text) {
   card.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 async function api(url, options = {}) {
-  const response = await fetch(url, options);
+  const headers = new Headers(options.headers || {});
+  if (state.sessionId && state.sessionKey && url.startsWith(`/api/sessions/${state.sessionId}/`)) headers.set("X-Agora-Session-Key", state.sessionKey);
+  const response = await fetch(url, { ...options, headers });
   if (!response.ok) {
     let message = `Error ${response.status}`;
     try { message = (await response.json()).error || message; } catch {}
@@ -127,14 +129,24 @@ function updateAssignment() {
   const individualRequired = Boolean(assignment?.artifact_expectations?.individual_log?.required);
   $("team").required = Boolean(group);
   $("individualFile").required = individualRequired;
-  $("assignmentNote").textContent = assignment ? `Contexto: ${assignment.case_study}. Entrega ${group ? "en equipo" : "individual"}; defensa individual.${individualRequired ? " Adjunta el archivo individual requerido." : ""}` : "";
+  $("assignmentNote").textContent = assignment ? `Contexto: ${assignment.case_study}. Entrega ${group ? "en equipo" : "individual"}; defensa individual.${individualRequired ? " Adjunta el archivo individual requerido." : ""}${assignment.upload_note ? ` ${assignment.upload_note}` : ""}` : "";
 }
 function identity() { return { course_id: $("course").value, teacher_id: $("teacher").value, assignment_id: $("assignment").value,
   student_id: $("studentId").value.trim(), student_name: $("studentName").value.trim(), team: $("team").value.trim(), axis: $("axis").value }; }
+function savedSubmissionKeys() {
+  const keys = {};
+  try { for (let i = 0; i < localStorage.length; i++) {
+    const name = localStorage.key(i);
+    if (name?.startsWith("agora-submission:")) keys[name.slice("agora-submission:".length)] = localStorage.getItem(name);
+  } } catch {}
+  return keys;
+}
 function chooseSubmission(item) {
+  const submissionKey = item.submission_key || savedSubmissionKeys()[item.submission_id] || null;
+  if (state.storageMode === "drive" && !submissionKey) return status("submissionStatus", "La clave de esta entrega no está en este navegador; vuelve a adjuntar el trabajo.", true);
   releasePreview();
-  state.submissionId = item.submission_id;
-  state.sessionId = null; state.question = null; state.stopped = false;
+  state.submissionId = item.submission_id; state.submissionKey = submissionKey;
+  state.sessionId = null; state.sessionKey = null; state.question = null; state.stopped = false;
   $("transcript").replaceChildren();
   $("recordingBadge").textContent = "CÁMARA EN ESPERA"; $("recordingBadge").classList.remove("live");
   $("startBtn").disabled = false; status("startStatus", "");
@@ -155,6 +167,16 @@ async function fileBase64(file) {
   return new Promise((resolve, reject) => { const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).split(",", 2)[1]); reader.onerror = () => reject(reader.error); reader.readAsDataURL(file); });
 }
+async function uploadToDrive(file) {
+  const upload = await post("/api/uploads/init", { name: file.name, size: file.size });
+  const mime = file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "text/plain";
+  const response = await fetch(upload.upload_url, { method: "PUT", headers: { "Content-Type": mime }, body: file });
+  if (!response.ok) throw new Error(`Google Drive no pudo guardar ${file.name} (${response.status}).`);
+  return { name: file.name, file_id: upload.file_id };
+}
+async function submissionFile(file) {
+  return state.storageMode === "drive" ? uploadToDrive(file) : { name: file.name, base64: await fileBase64(file) };
+}
 async function uploadSubmission() {
   const file = $("workFile").files[0];
   const individualFile = $("individualFile").files[0];
@@ -168,9 +190,10 @@ async function uploadSubmission() {
   if (assignment?.artifact_expectations?.individual_log?.required && !individualFile) return status("submissionStatus", "Adjunta el archivo individual requerido.", true);
   $("uploadBtn").disabled = true; status("submissionStatus", "Extrayendo texto y guardando la entrega...");
   try {
-    const result = await post("/api/submissions", { ...data, file: { name: file.name, base64: await fileBase64(file) },
-      ...(individualFile ? { individual_file: { name: individualFile.name, base64: await fileBase64(individualFile) } } : {}) });
-    chooseSubmission({ submission_id: result.submission_id, original_filename: file.name });
+    const result = await post("/api/submissions", { ...data, file: await submissionFile(file),
+      ...(individualFile ? { individual_file: await submissionFile(individualFile) } : {}) });
+    try { localStorage.setItem(`agora-submission:${result.submission_id}`, result.submission_key); } catch {}
+    chooseSubmission({ submission_id: result.submission_id, submission_key: result.submission_key, original_filename: file.name });
     showSubmissions([{ submission_id: result.submission_id, original_filename: file.name, team: data.team, created_at: new Date().toISOString() }]);
     status("submissionStatus", `Entrega guardada. Se extrajeron ${result.extraction_chars.toLocaleString("es-MX")} caracteres.${result.warning ? ` ${result.warning}` : ""}`);
   } catch (error) { status("submissionStatus", error.message, true); }
@@ -180,7 +203,7 @@ async function lookup() {
   const data = identity();
   if (!data.student_id || !data.student_name) return status("submissionStatus", "Escribe matrícula y nombre completo para buscar.", true);
   status("submissionStatus", "Buscando entrega...");
-  try { const result = await post("/api/submissions/lookup", data); showSubmissions(result.submissions);
+  try { const result = await post("/api/submissions/lookup", { ...data, access_keys: savedSubmissionKeys() }); showSubmissions(result.submissions);
     status("submissionStatus", result.submissions.length ? `Encontré ${result.submissions.length} entrega(s).` : "No encontré una entrega con estos datos."); }
   catch (error) { status("submissionStatus", error.message, true); }
 }
@@ -220,7 +243,14 @@ async function finishInterview(aborted = false) {
   ].filter(([, blob]) => blob.size);
   let failed = false;
   for (const [kind, blob] of uploads) {
-    try { await api(`/api/sessions/${state.sessionId}/${kind}`, { method: "POST", headers: { "Content-Type": blob.type }, body: blob }); }
+    try {
+      if (state.storageMode === "drive") {
+        const upload = await post(`/api/sessions/${state.sessionId}/media-upload`, { kind, size: blob.size });
+        const response = await fetch(upload.upload_url, { method: "PUT", headers: { "Content-Type": `${kind}/webm` }, body: blob });
+        if (!response.ok) throw new Error(`No se pudo guardar ${kind} en Drive.`);
+        await post(`/api/sessions/${state.sessionId}/media-complete`, { kind, file_id: upload.file_id });
+      } else await api(`/api/sessions/${state.sessionId}/${kind}`, { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
+    }
     catch { failed = true; }
   }
   state.pc?.close(); state.stream?.getTracks().forEach((track) => track.stop()); state.audioContext?.close();
@@ -364,9 +394,9 @@ async function startInterview() {
   $("startBtn").disabled = true;
   status("startStatus", "Iniciando la entrevista y la grabación...");
   try {
-    const created = await post("/api/sessions", { submission_id: state.submissionId, student_id: $("studentId").value.trim(),
+    const created = await post("/api/sessions", { submission_id: state.submissionId, submission_key: state.submissionKey, student_id: $("studentId").value.trim(),
       consent: { version: state.catalog.consent_version, recording: true, optional_analysis: $("consentAnalysis").checked } });
-    state.sessionId = created.session_id; state.stopped = false; state.heardItems.clear();
+    state.sessionId = created.session_id; state.sessionKey = created.session_key || null; state.stopped = false; state.heardItems.clear();
     status("startStatus", "Conectando la voz...");
     await connectVoice(); stopMicMeter(); startRecording();
     showStage("interviewPanel");
@@ -374,7 +404,7 @@ async function startInterview() {
     speakQuestion(created.question);
   } catch (error) { status("startStatus", error.message, true); $("startBtn").disabled = false;
     if (state.sessionId) post(`/api/sessions/${state.sessionId}/abort`, {}).catch(() => {});
-    state.sessionId = null; state.pc?.close();
+    state.sessionId = null; state.sessionKey = null; state.pc?.close();
     await Promise.all([stopRecorder(state.videoRecorder), stopRecorder(state.audioRecorder)]);
     state.audioContext?.close(); state.audioContext = null;
     if (!devicesLive()) releasePreview(); }
@@ -395,5 +425,11 @@ $("finishAnswerBtn").onclick = () => { const answer = state.answerBuffer.finish(
 $("manualBtn").onclick = () => { const text = $("manualAnswer").value.trim(); if (text) { $("manualAnswer").value = ""; state.answerBuffer.clear(); submitAnswer(text); } };
 $("submitSurveyBtn").onclick = submitSurvey;
 $("newInterviewBtn").onclick = () => window.location.assign("/");
-try { state.catalog = await api("/api/catalog"); selectOptions($("course"), state.catalog.courses, "course_id", "title"); updateCourse(); }
+try { const [catalog, storage] = await Promise.all([api("/api/catalog"), api("/api/storage-mode")]);
+  state.catalog = catalog; state.storageMode = storage.mode;
+  if (storage.mode === "drive") {
+    $("storageDisclosure").textContent = "La entrega, las respuestas y las grabaciones se conservarán en una carpeta privada de Google Drive administrada por el proyecto. El docente accede a los expedientes mediante una contraseña. Todavía no hay borrado automático. No se graba tu pantalla. Puedes interrumpir la entrevista; quedará registrada como interrumpida y sin valoración.";
+    $("analysisConsentRow").classList.add("hidden"); $("consentAnalysis").checked = false;
+  }
+  selectOptions($("course"), state.catalog.courses, "course_id", "title"); updateCourse(); }
 catch (error) { status("submissionStatus", error.message, true); }

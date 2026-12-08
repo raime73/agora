@@ -2,20 +2,20 @@
 
 ## Fuente y precedencia
 
-Esta especificación resume las Partes 1 y 2 de la definición de Ágora entregadas el 3 de diciembre de 2026. La indicación directa del propietario prevalece cuando cambia o acota esos textos. Decisión vigente: **por el momento no habrá autenticación**.
+Esta especificación resume las Partes 1 y 2 de la definición de Ágora entregadas el 3 de diciembre de 2026. La indicación directa del propietario prevalece cuando cambia o acota esos textos. Decisión vigente: el piloto local sigue sin autenticación; para la publicación con estudiantes reales, el propietario pidió proteger el acceso docente.
 
 ## Objetivo
 
 Obtener evidencia del aprendizaje auténtico mediante una entrevista oral individual, adaptativa y basada en el trabajo del estudiante y en los conocimientos críticos que define el docente. La IA pregunta, escucha y profundiza sin enseñar, sugerir respuestas ni calificar en vivo. La valoración posterior es preliminar y el docente conserva la decisión académica.
 
-## Alcance de acceso del piloto actual
+## Alcance de acceso
 
-- No hay cuentas, contraseñas, inicio de sesión, tokens de maestro, roles ni mecanismo de acceso individual.
-- Nombre y matrícula son datos declarados para localizar y vincular una entrega. Su coincidencia no acredita la identidad de quien los escribe ni protege la información académica.
-- La página del estudiante está en `/` y el panel docente en `/admin`, sin enlace desde la página principal. La ruta docente no está restringida en este piloto local.
+- En el piloto local no hay cuentas ni contraseña. En el despliegue público, el panel docente y sus API exigen una contraseña robusta; se guarda sólo su hash en el entorno del servidor y la sesión usa una cookie firmada, segura y de duración limitada.
+- Nombre y matrícula son datos declarados para localizar y vincular una entrega. Su coincidencia no acredita identidad. En el despliegue público, cada entrega y entrevista reciben claves aleatorias independientes guardadas en el navegador del estudiante; sus hashes quedan en Drive.
+- La página del estudiante está en `/` y el panel docente en `/admin`, sin enlace desde la página principal.
 - El consentimiento para grabar y los permisos de cámara y micrófono son pasos de la experiencia, independientes de la autenticación.
 - `OPENAI_API_KEY` es una credencial del servidor para llamar a OpenAI; permanece en el entorno local y nunca se entrega al navegador. No es una credencial del alumno ni del docente.
-- El prototipo sin autenticación se ejecuta en `127.0.0.1`. Una publicación accesible desde Internet y cualquier esquema de control de acceso quedan fuera de esta fase y requieren una decisión posterior específica.
+- El prototipo sin autenticación se ejecuta en `127.0.0.1`. El modo público usa Google Drive privado para registros y medios, carga directa de archivos y protección docente. El acceso estudiantil mediante clave de navegador no sustituye una identidad institucional.
 
 ## Requisitos pedagógicos y funcionales rectores
 
@@ -43,18 +43,20 @@ La nueva prueba descrita en las Partes 1 y 2 usa propuestas de proyecto de un cu
 
 ## Criterios de aceptación de esta decisión
 
-- Un estudiante y un docente pueden usar el piloto local sin crear cuenta ni iniciar sesión.
+- Un estudiante y un docente pueden usar el piloto local sin crear cuenta ni iniciar sesión. En la publicación, los expedientes y la valoración docente requieren inicio de sesión.
 - Matrícula y nombre se presentan como datos de vinculación; ningún texto de la interfaz afirma que verifican identidad.
-- No se introduce un token de docente ni un sustituto de contraseña en el flujo o en `.env`.
+- La contraseña docente pública se configura como hash en el entorno de Vercel. No hay token compartido de docente en la interfaz del alumno.
 - La clave de OpenAI permanece sólo en el servidor.
-- La documentación no presenta el piloto sin autenticación como un servicio público con acceso privado.
+- La documentación distingue el modo local sin autenticación del modo público con acceso docente protegido y claves de navegador para el alumno.
 - La información de grabación se presenta en su propia pantalla; la prueba de dispositivos no graba; la pantalla final de instrucciones identifica con claridad el clic que inicia entrevista y grabación.
 
-## Decisión pendiente para otra fase
+## Decisiones pendientes para otra fase
 
-Las secciones de la Parte 2 que proponen acceso individual (9), despliegue web público con acceso controlado (26), autenticación y roles (27), o impedir que un estudiante consulte datos de otros (prueba 14) **no son requisitos de implementación de esta fase**. Se revisarán cuando el propietario decida cómo publicar el sistema y proteger el acceso. La ausencia de autenticación limita el uso actual a un entorno local controlado.
+La identidad institucional, roles por docente, recuperación de acceso estudiantil y borrado programado siguen pendientes. La protección docente por contraseña y el vínculo estudiantil por clave de navegador son controles iniciales para la prueba pública; no acreditan quién respondió la entrevista.
 
 ## Registro de decisiones
+
+- 2026-12-04: el propietario pidió publicación en Vercel para estudiantes reales, videos en Google Drive y acceso docente protegido. El piloto local sigue sin contraseña; el despliegue público exige las credenciales docentes y de Drive.
 
 - 2026-12-03: el propietario aclaró explícitamente que, por el momento, Ágora no tendrá autenticación. Esta decisión acota los requisitos de acceso de la Parte 2 sin cambiar la finalidad pedagógica de la Parte 1.
 - 2026-12-03: el propietario pidió consentimiento, prueba de dispositivos e instrucciones en pantallas sucesivas, con inicio formal y grabación únicamente tras el último botón.
