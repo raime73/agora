@@ -32,7 +32,9 @@ function json(res, status, value) {
 function error(res, status, message) { json(res, status, { error: message }); }
 function routeParts(req) {
   const request = new URL(req.url, `http://${HOST}:${PORT}`);
-  const pathname = process.env.VERCEL ? request.searchParams.get("agoraPath") || request.pathname : request.pathname;
+  const pathname = process.env.VERCEL
+    ? request.searchParams.get("agoraPath") || (request.pathname === "/api/index" ? "/" : request.pathname)
+    : request.pathname;
   return new URL(pathname, `http://${HOST}:${PORT}`).pathname.split("/").filter(Boolean);
 }
 function authorizeTeacher(req, res) {
