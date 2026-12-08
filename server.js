@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import crypto from "node:crypto";
 import { DATA, ROOT, catalog, hash, id, isId, loadEnv, readJson as readLocalJson, safeText, sessionPath, submissionPath, validateAssignment } from "./lib/core.js";
 import { considerFollowup, createRealtimeCall, evaluateInterview, planInterview } from "./lib/ai.js";
+import { attemptExpired, attemptStatus, hasAttemptLimit } from "./lib/attempts.js";
 import { CONSENT_VERSION, recordConsent } from "./lib/consent.js";
 import { SURVEY_ITEMS, SURVEY_VERSION, summarizeSurveys, validateSurvey } from "./lib/survey.js";
 import { extractTextFromBytes } from "./lib/extract.js";
@@ -87,6 +88,13 @@ function assignmentForSession(session, submission) {
 async function listStored(dir) {
   return listStoredJson(dir);
 }
+async function attemptsFor(student) {
+  if (!hasAttemptLimit(student.course_id)) return null;
+  const [submissions, sessions] = await Promise.all([
+    listStored(path.join(DATA, "submissions")), listStored(path.join(DATA, "sessions"))
+  ]);
+  return attemptStatus(submissions, sessions, student);
+}
 function publicCatalog() {
   return { consent_version: CONSENT_VERSION, courses: CATALOG.courses.map(({ course_id, title, code, instructors }) => ({ course_id, title, code, instructors })),
     assignments: CATALOG.assignments.map(({ assignment_id, course_id, title, case_study, axes, version, modality, assessment_mode, artifact_expectations, deliverable_requirements }) =>
@@ -102,6 +110,8 @@ async function createSubmission(req, res) {
     safeText(input.team, 120) || (assignment.artifact_expectations.report.scope === "team" ? "" : studentName);
   const axis = safeText(input.axis, 150);
   if (!studentId || !studentName || !team || !assignment.axes.includes(axis)) return error(res, 400, "Completa matrícula, nombre, equipo y eje asignado.");
+  const attempts = await attemptsFor({ ...input, student_id: studentId });
+  if (attempts?.remaining === 0) return error(res, 409, "Ya utilizaste los tres intentos de esta actividad. Consulta a tu docente.");
   if (assignment.assessment_mode === "concept_exam") {
     if (input.file || input.individual_file) return error(res, 400, "Este examen no requiere archivos.");
     const submissionId = id();
@@ -114,7 +124,8 @@ async function createSubmission(req, res) {
       individual_log_filename: null, individual_drive_file_id: null, individual_log_chars: 0,
       individual_log_text: "", individual_log_warning: null });
     return json(res, 201, { submission_id: submissionId, submission_key: submissionKey, student_name: studentName,
-      extraction_chars: 0, warning: null, individual_log_chars: 0, next: "Continúa al consentimiento para el examen oral." });
+      extraction_chars: 0, warning: null, individual_log_chars: 0, attempts,
+      next: "Continúa al consentimiento para el examen oral." });
   }
   if (!input.file?.name || !(storageMode === "drive" ? input.file.file_id : input.file.base64)) return error(res, 400, "Adjunta el trabajo en PDF, TXT o Markdown.");
   const extension = path.extname(String(input.file.name)).toLowerCase();
@@ -164,18 +175,22 @@ async function createSubmission(req, res) {
     individual_log_warning: logExtracted.length > 25000 ? "Bitácora truncada a 25 000 caracteres." : null };
   await writeJson(submissionPath(submissionId), submission);
   json(res, 201, { submission_id: submissionId, submission_key: submissionKey, student_name: studentName, extraction_chars: text.length,
-    warning: [submission.extraction_warning, submission.individual_log_warning].filter(Boolean).join(" ") || null,
+    warning: [submission.extraction_warning, submission.individual_log_warning].filter(Boolean).join(" ") || null, attempts,
     individual_log_chars: logText.length, next: "Inicia la defensa oral." });
 }
 async function lookupSubmission(req, res) {
   const input = await inputJson(req);
   configured(input.course_id, input.assignment_id, input.teacher_id);
-  const matches = (await listStored(path.join(DATA, "submissions")))
+  const submissions = await listStored(path.join(DATA, "submissions"));
+  const matches = submissions
     .filter((item) => item.student_id === safeText(input.student_id, 70) && item.student_name.toLocaleLowerCase("es") === safeText(input.student_name, 120).toLocaleLowerCase("es") &&
       item.course_id === input.course_id && item.assignment_id === input.assignment_id && item.teacher_id === input.teacher_id &&
       (storageMode === "local" || (item.submission_key_hash && hash(String(input.access_keys?.[item.submission_id] || "")) === item.submission_key_hash)))
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
-  json(res, 200, { submissions: matches.map(({ submission_id, created_at, team, axis, original_filename }) => ({ submission_id, created_at, team, axis, original_filename })) });
+  const attempts = hasAttemptLimit(input.course_id)
+    ? attemptStatus(submissions, await listStored(path.join(DATA, "sessions")), input) : null;
+  json(res, 200, { submissions: matches.map(({ submission_id, created_at, team, axis, original_filename }) =>
+    ({ submission_id, created_at, team, axis, original_filename, attempts })) });
 }
 async function startSession(req, res) {
   const input = await inputJson(req);
@@ -186,12 +201,15 @@ async function startSession(req, res) {
   if (safeText(input.student_id, 70) !== submission.student_id) return error(res, 403, "La matrícula no corresponde a la entrega.");
   if (storageMode === "drive" && hash(String(input.submission_key || "")) !== submission.submission_key_hash) return error(res, 403, "Esta entrega no pertenece a este navegador.");
   const { assignment } = configured(submission.course_id, submission.assignment_id, submission.teacher_id);
+  const attempts = await attemptsFor(submission);
+  if (attempts?.remaining === 0) return error(res, 409, "Ya utilizaste los tres intentos de esta actividad. Consulta a tu docente.");
   const plan = await planInterview(assignment, submission);
   const sessionId = id();
   const sessionKey = crypto.randomBytes(32).toString("base64url");
   const first = plan[0];
   const session = { session_id: sessionId, session_key_hash: hash(sessionKey), submission_id: submission.submission_id, consent,
     created_at: new Date().toISOString(), status: "active", assignment_version: assignment.version,
+    attempt_number: attempts ? attempts.limit - attempts.remaining + 1 : null, attempt_limit: attempts?.limit || null,
     assignment_hash: hash(JSON.stringify(assignment)), assignment_snapshot: structuredClone(assignment), models: {
       realtime: process.env.OPENAI_REALTIME_MODEL || "gpt-realtime-2",
       planning: process.env.OPENAI_PLANNING_MODEL || "gpt-6-sol",
@@ -202,6 +220,7 @@ async function startSession(req, res) {
     spoken: [], media: {}, evaluation: null, multimodal: null, survey: null, teacher_review: null };
   await writeJson(sessionPath(sessionId), session);
   json(res, 201, { session_id: sessionId, session_key: sessionKey, question: first, planned_topics: plan.length,
+    attempt_number: attempts ? attempts.limit - attempts.remaining + 1 : null, attempt_limit: attempts?.limit || null,
     realtime_model: process.env.OPENAI_REALTIME_MODEL || "gpt-realtime-2" });
 }
 async function answerQuestion(req, res, sessionId) {
@@ -209,6 +228,11 @@ async function answerQuestion(req, res, sessionId) {
   const input = await inputJson(req);
   const session = await readJson(sessionPath(sessionId));
   if (session.status !== "active") return error(res, 409, "La sesión ya terminó.");
+  if (hasAttemptLimit((await readJson(submissionPath(session.submission_id))).course_id) && attemptExpired(session)) {
+    session.status = "aborted"; session.completed_at = new Date().toISOString();
+    await writeJson(sessionPath(sessionId), session);
+    return error(res, 409, "Esta entrevista expiró tras una hora. Inicia otro intento.");
+  }
   if (input.question_id !== session.current_question.id) return error(res, 409, "La respuesta no corresponde a la pregunta actual.");
   const text = safeText(input.text, 4000);
   if (!text) return error(res, 400, "No se recibió una respuesta transcrita.");
@@ -434,6 +458,8 @@ export async function handler(req, res) {
         if (!isId(sessionId)) return error(res, 400, "Sesión inválida.");
         const session = await readJson(sessionPath(sessionId));
         if (session.consent?.recording !== true || session.status !== "active") return error(res, 403, "La sesión no está autorizada para comenzar la entrevista.");
+        if (hasAttemptLimit((await readJson(submissionPath(session.submission_id))).course_id) && attemptExpired(session))
+          return error(res, 409, "Esta entrevista expiró tras una hora. Inicia otro intento.");
         const sdp = (await body(req, 1024 * 1024)).toString("utf8");
         if (!sdp.includes("v=0")) return error(res, 400, "Oferta WebRTC inválida.");
         const answer = await createRealtimeCall(sdp);

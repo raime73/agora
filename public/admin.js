@@ -179,6 +179,7 @@ async function loadDetail(sessionId) {
     intro.append(labelValue("Materia", courseTitle(submission.course_id)), labelValue("Actividad", assignmentTitle(submission.assignment_id)),
       labelValue("Matrícula", submission.student_id), labelValue("Estado", statusLabel(session.status)),
       labelValue("Versión del encargo", session.assignment_version), labelValue("Entrevista", date(session.created_at)));
+    if (session.attempt_number) intro.append(labelValue("Intento", `${session.attempt_number} de ${session.attempt_limit}`));
     if (submission.axis) intro.append(labelValue("Variante", submission.axis));
     if (session.status === "completed") {
       const actions = el("div", undefined, "actions");

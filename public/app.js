@@ -160,6 +160,9 @@ function savedSubmissionKeys() {
 function chooseSubmission(item) {
   const submissionKey = item.submission_key || savedSubmissionKeys()[item.submission_id] || null;
   if (state.storageMode === "drive" && !submissionKey) return status("submissionStatus", "La clave de esta entrega no está en este navegador; vuelve a adjuntar el trabajo.", true);
+  if (item.attempts?.remaining === 0) return status("submissionStatus", "Ya utilizaste los tres intentos de esta actividad. Consulta a tu docente.", true);
+  $("attemptNotice").classList.toggle("hidden", !item.attempts);
+  $("attemptNotice").textContent = item.attempts ? `Intento ${item.attempts.limit - item.attempts.remaining + 1} de ${item.attempts.limit}. Una entrevista interrumpida no consume un intento; una en curso reserva su lugar durante una hora.` : "";
   releasePreview();
   state.submissionId = item.submission_id; state.submissionKey = submissionKey;
   state.sessionId = null; state.sessionKey = null; state.question = null; state.stopped = false;
@@ -174,8 +177,8 @@ function showSubmissions(items) {
   $("submissionList").replaceChildren();
   for (const item of items) {
     const card = element("div", undefined, "card");
-    const info = element("div"); info.append(element("strong", item.original_filename || "Examen de conceptos"), element("small", `${item.team || "Equipo"} · ${new Date(item.created_at).toLocaleString("es-MX")}`));
-    const button = element("button", item.original_filename ? "Elegir entrega" : "Elegir examen", "secondary"); button.type = "button"; button.onclick = () => chooseSubmission(item);
+    const info = element("div"); info.append(element("strong", item.original_filename || "Examen de conceptos"), element("small", `${item.team || "Equipo"} · ${new Date(item.created_at).toLocaleString("es-MX")}${item.attempts ? ` · ${item.attempts.remaining} de ${item.attempts.limit} intentos disponibles` : ""}`));
+    const button = element("button", item.original_filename ? "Elegir entrega" : "Elegir examen", "secondary"); button.type = "button"; button.disabled = item.attempts?.remaining === 0; button.onclick = () => chooseSubmission(item);
     card.append(info, button); $("submissionList").append(card);
   }
 }
@@ -210,8 +213,8 @@ async function uploadSubmission() {
     const result = await post("/api/submissions", exam ? data : { ...data, file: await submissionFile(file),
       ...(individualFile ? { individual_file: await submissionFile(individualFile) } : {}) });
     try { localStorage.setItem(`agora-submission:${result.submission_id}`, result.submission_key); } catch {}
-    chooseSubmission({ submission_id: result.submission_id, submission_key: result.submission_key, original_filename: exam ? null : file.name });
-    showSubmissions([{ submission_id: result.submission_id, original_filename: exam ? null : file.name, team: data.team || data.student_name, created_at: new Date().toISOString() }]);
+    chooseSubmission({ submission_id: result.submission_id, submission_key: result.submission_key, original_filename: exam ? null : file.name, attempts: result.attempts });
+    showSubmissions([{ submission_id: result.submission_id, original_filename: exam ? null : file.name, team: data.team || data.student_name, created_at: new Date().toISOString(), attempts: result.attempts }]);
     status("submissionStatus", exam ? "Examen preparado. Revisa el consentimiento antes de continuar." : `Entrega guardada. Se extrajeron ${result.extraction_chars.toLocaleString("es-MX")} caracteres.${result.warning ? ` ${result.warning}` : ""}`);
   } catch (error) { status("submissionStatus", error.message, true); }
   finally { $("uploadBtn").disabled = false; }
