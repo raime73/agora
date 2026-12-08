@@ -1,0 +1,117 @@
+{
+  "schema_version": "agora-assignment-v2",
+  "assignment_id": "fundamentos-programacion-examen-conceptos-v1",
+  "version": "1.0.0",
+  "course_id": "fundamentos-de-programacion",
+  "title": "Examen oral de conceptos de Python",
+  "assessment_mode": "concept_exam",
+  "case_study": "Comprensión y uso de estructuras básicas de Python, sin trabajo escrito previo",
+  "modality": "Examen oral individual sin entrega de archivo",
+  "principle": "Explicar con palabras propias para qué sirve cada recurso y reconocer una circunstancia de uso; sin exigir sintaxis ni corregir durante la entrevista.",
+  "source": "Solicitud del docente Raime Bustos. Rúbrica oral piloto pendiente de validación docente.",
+  "axes": ["Conceptos básicos de Python"],
+  "learning_goals": [
+    "Explicar para qué sirven for, while, if, match y las funciones.",
+    "Relacionar cada concepto con una circunstancia de uso expresada con palabras propias.",
+    "Distinguir las decisiones que resuelve cada recurso sin memorizar sintaxis."
+  ],
+  "observable_process": ["explicar", "relacionar", "aplicar"],
+  "artifact_expectations": {
+    "report": { "scope": "individual", "required": false, "look_for": [] },
+    "individual_log": { "scope": "individual", "required": false, "look_for": [] }
+  },
+  "knowledge_topics": [
+    {
+      "criterion_id": "for", "title": "Ciclo for", "weight": 20,
+      "core_understanding": "Un for permite repetir una operación al recorrer elementos o una cantidad de iteraciones conocida o delimitada.",
+      "why_relevant": "Permite reconocer cuándo una repetición se organiza alrededor de elementos o un recorrido.",
+      "question_focus": "Pedir que explique con sus palabras para qué sirve for.",
+      "initial_question": "¿Para qué te serviría un ciclo for, explicado con tus palabras?",
+      "application_followup": "¿En qué situación usarías un for?",
+      "artifact_sources": [], "artifact_cues": [],
+      "evidence_to_find": ["Explicación propia de la repetición o recorrido", "Situación concreta de uso"],
+      "decisions_to_probe": ["Cuándo conviene recorrer elementos o repetir una cantidad delimitada de veces"],
+      "reflection_lenses": ["transferencia"],
+      "acceptable_variations": ["Recorrer una lista", "Procesar una colección", "Repetir un número determinado de veces"],
+      "avoid_assuming": ["Que conoce la sintaxis exacta", "Que debe usar un proyecto específico"]
+    },
+    {
+      "criterion_id": "while", "title": "Ciclo while", "weight": 20,
+      "core_understanding": "Un while repite acciones mientras se cumple una condición y requiere entender qué hará que la repetición termine.",
+      "why_relevant": "Permite explicar una repetición cuya duración depende de una condición.",
+      "question_focus": "Pedir que explique con sus palabras para qué sirve while.",
+      "initial_question": "¿Para qué te serviría un ciclo while, explicado con tus palabras?",
+      "application_followup": "¿En qué situación usarías un while?",
+      "artifact_sources": [], "artifact_cues": [],
+      "evidence_to_find": ["Explicación propia de la repetición condicionada", "Situación concreta de uso"],
+      "decisions_to_probe": ["Qué condición justificaría repetir y cuándo se detendría"],
+      "reflection_lenses": ["transferencia"],
+      "acceptable_variations": ["Repetir hasta que ocurra algo", "Revisar una condición para continuar", "Controlar el fin de la repetición"],
+      "avoid_assuming": ["Que conoce la sintaxis exacta", "Que debe mencionar break"]
+    },
+    {
+      "criterion_id": "if", "title": "Condicional if", "weight": 20,
+      "core_understanding": "Un if permite tomar una decisión y ejecutar una acción según si una condición se cumple o no.",
+      "why_relevant": "Permite reconocer cuándo un programa debe elegir un camino según una condición.",
+      "question_focus": "Pedir que explique con sus palabras para qué sirve if.",
+      "initial_question": "¿Para qué te serviría un if, explicado con tus palabras?",
+      "application_followup": "¿En qué situación usarías un if?",
+      "artifact_sources": [], "artifact_cues": [],
+      "evidence_to_find": ["Explicación propia de una decisión condicionada", "Situación concreta de uso"],
+      "decisions_to_probe": ["Qué decisión depende de una condición"],
+      "reflection_lenses": ["transferencia"],
+      "acceptable_variations": ["Elegir entre dos acciones", "Validar una condición antes de actuar"],
+      "avoid_assuming": ["Que conoce la sintaxis exacta", "Que debe mencionar else"]
+    },
+    {
+      "criterion_id": "match", "title": "Selección con match", "weight": 20,
+      "core_understanding": "Match permite elegir entre varios casos posibles según el valor o la forma de un dato.",
+      "why_relevant": "Permite reconocer una decisión con varias alternativas y explicar cuándo resulta clara esta estructura.",
+      "question_focus": "Pedir que explique con sus palabras para qué sirve match.",
+      "initial_question": "¿Para qué te serviría match en Python, explicado con tus palabras?",
+      "application_followup": "¿En qué situación usarías match?",
+      "artifact_sources": [], "artifact_cues": [],
+      "evidence_to_find": ["Explicación propia de selección entre varios casos", "Situación concreta de uso"],
+      "decisions_to_probe": ["Cuándo una decisión tiene varios casos reconocibles"],
+      "reflection_lenses": ["transferencia"],
+      "acceptable_variations": ["Elegir según opciones de un menú", "Tratar distintos tipos de evento", "Comparar varios casos"],
+      "avoid_assuming": ["Que conoce la sintaxis exacta", "Que siempre es preferible a if"]
+    },
+    {
+      "criterion_id": "functions", "title": "Funciones", "weight": 20,
+      "core_understanding": "Una función agrupa una tarea reutilizable, puede recibir datos y producir un resultado, y ayuda a organizar un programa.",
+      "why_relevant": "Permite explicar por qué conviene separar tareas y reutilizar una misma operación.",
+      "question_focus": "Pedir que explique con sus palabras para qué sirven las funciones.",
+      "initial_question": "¿Para qué te servirían las funciones en Python, explicado con tus palabras?",
+      "application_followup": "¿En qué situación te sería útil crear una función?",
+      "artifact_sources": [], "artifact_cues": [],
+      "evidence_to_find": ["Explicación propia de organización o reutilización", "Situación concreta de uso"],
+      "decisions_to_probe": ["Qué tarea separaría o reutilizaría"],
+      "reflection_lenses": ["transferencia"],
+      "acceptable_variations": ["Evitar repetir una tarea", "Organizar un programa", "Recibir datos y devolver un resultado"],
+      "avoid_assuming": ["Que conoce la sintaxis exacta", "Que toda función debe devolver un valor"]
+    }
+  ],
+  "oral_rubric": [
+    { "id": "for", "label": "Comprende el uso de for", "weight": 20, "anchor": "Explica el propósito de for y puede relacionarlo con un recorrido o repetición útil." },
+    { "id": "while", "label": "Comprende el uso de while", "weight": 20, "anchor": "Explica el propósito de while y puede relacionarlo con una condición de continuación." },
+    { "id": "if", "label": "Comprende el uso de if", "weight": 20, "anchor": "Explica el propósito de if y puede relacionarlo con una decisión condicionada." },
+    { "id": "match", "label": "Comprende el uso de match", "weight": 20, "anchor": "Explica el propósito de match y puede relacionarlo con varias alternativas." },
+    { "id": "functions", "label": "Comprende el uso de funciones", "weight": 20, "anchor": "Explica el propósito de una función y puede relacionarlo con una tarea que conviene organizar o reutilizar." }
+  ],
+  "interview_policy": {
+    "target_questions": 5,
+    "max_questions": 10,
+    "max_followups_per_topic": 1,
+    "style": "Cálido, breve y neutral. Una pregunta base por concepto; una repregunta de uso solo si la respuesta no incluyó una situación concreta. Nunca dar la respuesta.",
+    "prohibitions": ["No corregir ni calificar durante la entrevista", "No enseñar ni revelar respuestas", "No exigir sintaxis ni definiciones de memoria", "No preguntar otra vez por una aplicación que el alumno ya explicó", "No interpretar emociones como aprendizaje"]
+  },
+  "question_generation": {
+    "selection_rule": "Usar las cinco preguntas iniciales del mapa en orden. Tras cada respuesta, comprobar si ya expresó una circunstancia concreta de uso; si no, usar solo la repregunta de ese tema. No hacer más de una repregunta por tema.",
+    "abstraction_level": "conceptual",
+    "requires_artifact_anchor": false,
+    "one_question_at_a_time": true,
+    "no_expected_answer_in_question": true,
+    "no_correction_during_interview": true
+  }
+}

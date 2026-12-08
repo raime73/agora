@@ -10,27 +10,27 @@
 <body>
   <header class="topbar"><div class="brand"><span class="brand-mark">Á</span><span>ÁGORA <small>APRENDIZAJE AUTÉNTICO</small></span></div><span class="pilot">PILOTO LOCAL</span></header>
   <main>
-    <section id="hero" class="hero"><div class="eyebrow">DEFENSA ORAL BASADA EN TU TRABAJO</div><h1>Explica tus decisiones.<br><em>Demuestra lo que comprendes.</em></h1><p>Ágora lee tu entrega y conversa contigo sobre el proceso, la evidencia y las decisiones que tomaste. La valoración llega después de la entrevista.</p></section>
+    <section id="hero" class="hero"><div id="heroEyebrow" class="eyebrow">DEFENSA ORAL BASADA EN TU TRABAJO</div><h1>Explica tus decisiones.<br><em>Demuestra lo que comprendes.</em></h1><p id="heroDescription">Ágora lee tu entrega y conversa contigo sobre el proceso, la evidencia y las decisiones que tomaste. La valoración llega después de la entrevista.</p></section>
     <section id="studentPanel" class="panel">
-      <div class="section-title"><span class="step">01</span><div><h2>Identifica tu trabajo</h2><p>Selecciona materia, docente y actividad; busca una entrega previa o adjunta tu trabajo.</p></div></div>
+      <div class="section-title"><span class="step">01</span><div><h2 id="studentStepTitle">Identifica tu trabajo</h2><p id="studentStepDescription">Selecciona materia, docente y actividad; busca una entrega previa o adjunta tu trabajo.</p></div></div>
       <div class="grid two"><label>Materia<select id="course"></select></label><label>Docente<select id="teacher"></select></label></div>
       <label>Actividad<select id="assignment"></select></label>
       <div id="assignmentNote" class="note"></div>
       <div class="grid two"><label>Matrícula o identificador institucional<input id="studentId" autocomplete="off" required placeholder="Ej. A01234567"></label><label>Nombre completo<input id="studentName" autocomplete="name" required placeholder="Tu nombre"></label></div>
-      <div class="grid two"><label>Equipo (si aplica)<input id="team" placeholder="Ej. Equipo 3"></label><label>Eje o variante<select id="axis"></select></label></div>
-      <label>Trabajo entregado (PDF, TXT o Markdown; máximo 12 MB)<input id="workFile" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"></label>
-      <label>Archivo individual o bitácora (si aplica; PDF, TXT o Markdown)<input id="individualFile" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"></label>
+      <div class="grid two"><label id="teamLabel">Equipo (si aplica)<input id="team" placeholder="Ej. Equipo 3"></label><label id="axisLabel">Eje o variante<select id="axis"></select></label></div>
+      <label id="workFileLabel">Trabajo entregado (PDF, TXT o Markdown; máximo 12 MB)<input id="workFile" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"></label>
+      <label id="individualFileLabel">Archivo individual o bitácora (si aplica; PDF, TXT o Markdown)<input id="individualFile" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"></label>
       <div class="actions"><button id="uploadBtn" class="primary" type="button">Guardar entrega</button><button id="lookupBtn" class="secondary" type="button">Buscar mi entrega</button></div>
       <div id="submissionStatus" class="status" role="status"></div><div id="submissionList" class="cards"></div>
     </section>
     <section id="consentPanel" class="panel hidden" aria-labelledby="consentTitle">
       <div class="section-title"><span class="step">02</span><div><h2 id="consentTitle">Antes de continuar: grabación y datos</h2><p>Lee esta información con calma. Aquí todavía no se encienden la cámara ni el micrófono y no se está grabando.</p></div></div>
       <div class="flow-copy">
-        <p>Ágora hará preguntas sobre tu trabajo para observar qué comprendes y cómo razonas. Puedes pensar, hacer pausas, reformular una respuesta o decir que no sabes algo. La IA no te dará respuestas ni una calificación durante la conversación.</p>
-        <p><strong>Cuando inicies formalmente la entrevista</strong>, se grabarán el video de tu cámara y el audio de la conversación. El audio de tu micrófono también se guardará por separado. Se conservarán tu entrega, las preguntas, las respuestas transcritas y las grabaciones para que el docente las revise y solicite una valoración preliminar.</p>
+        <p id="consentDescription">Ágora hará preguntas sobre tu trabajo para observar qué comprendes y cómo razonas. Puedes pensar, hacer pausas, reformular una respuesta o decir que no sabes algo. La IA no te dará respuestas ni una calificación durante la conversación.</p>
+        <p id="recordingDescription"><strong>Cuando inicies formalmente la entrevista</strong>, se grabarán el video de tu cámara y el audio de la conversación. El audio de tu micrófono también se guardará por separado. Se conservarán tu entrega, las preguntas, las respuestas transcritas y las grabaciones para que el docente las revise y solicite una valoración preliminar.</p>
         <p id="storageDisclosure">Los archivos quedan en este equipo local. Este piloto no tiene cuentas ni acceso restringido a la vista docente, y todavía no borra las grabaciones automáticamente. No se graba tu pantalla. Puedes interrumpir la entrevista; quedará registrada como interrumpida y sin valoración.</p>
       </div>
-      <label class="check-row"><input id="consentRecording" type="checkbox"><span>Acepto que se graben mi cámara y micrófono durante la entrevista y que mi entrega, mis respuestas, el video y el audio se guarden para la revisión académica descrita arriba.</span></label>
+      <label class="check-row"><input id="consentRecording" type="checkbox"><span id="consentRecordingText">Acepto que se graben mi cámara y micrófono durante la entrevista y que mi entrega, mis respuestas, el video y el audio se guarden para la revisión académica descrita arriba.</span></label>
       <label id="analysisConsentRow" class="check-row"><input id="consentAnalysis" type="checkbox"><span>Opcional: acepto que el docente pueda ejecutar después un análisis exploratorio de señales faciales y vocales. No se usa para calcular mi aprendizaje o calificación.</span></label>
       <div class="actions"><button id="backToSubmissionBtn" class="secondary" type="button">Volver a mi entrega</button><button id="consentNextBtn" class="primary" type="button" disabled>Siguiente: revisar cámara y micrófono</button></div>
     </section>
@@ -41,7 +41,7 @@
     </section>
     <section id="instructionsPanel" class="panel hidden" aria-labelledby="instructionsTitle">
       <div class="section-title"><span class="step">04</span><div><h2 id="instructionsTitle">Cómo será tu defensa</h2><p>Esta es la última pantalla antes de comenzar. La cámara y el micrófono están listos, pero aún no se graba.</p></div></div>
-      <ol class="instructions-list"><li>Ágora hará una pregunta a la vez sobre el trabajo que seleccionaste.</li><li>Responde con tus propias palabras. Puedes detenerte a pensar y continuar; pulsa <strong>Terminar respuesta</strong> cuando acabes.</li><li>Las preguntas pueden adaptarse a tus respuestas y explorar decisiones, alternativas y límites. No necesitas memorizar sintaxis.</li><li>La entrevista y la grabación comenzarán únicamente cuando pulses el botón de abajo. Después, el docente podrá revisar la evidencia y solicitar una valoración preliminar.</li></ol>
+      <ol class="instructions-list"><li id="firstInstruction">Ágora hará una pregunta a la vez sobre el trabajo que seleccionaste.</li><li>Responde con tus propias palabras. Puedes detenerte a pensar y continuar; pulsa <strong>Terminar respuesta</strong> cuando acabes.</li><li id="thirdInstruction">Las preguntas pueden adaptarse a tus respuestas y explorar decisiones, alternativas y límites. No necesitas memorizar sintaxis.</li><li>La entrevista y la grabación comenzarán únicamente cuando pulses el botón de abajo. Después, el docente podrá revisar la evidencia y solicitar una valoración preliminar.</li></ol>
       <div class="start-warning"><strong>El siguiente clic inicia la entrevista y la grabación de cámara y audio.</strong> A partir de ese momento aparecerá el indicador «GRABANDO».</div>
       <div id="startStatus" class="status" role="status"></div>
       <div class="actions"><button id="backToDevicesBtn" class="secondary" type="button">Volver a revisar dispositivos</button><button id="startBtn" class="primary" type="button">Siguiente: iniciar entrevista y grabación</button></div>

@@ -205,10 +205,12 @@ async function loadDetail(sessionId) {
       row.append(el("b", turn.speaker === "agora" ? "Ágora" : "Estudiante"), el("span", turn.text)); oral.append(row);
     }
     box.append(oral);
-    const work = section("Trabajo entregado");
-    const source = el("details"); source.append(el("summary", `${submission.original_filename} · ver texto extraído`), el("pre", submission.extracted_text)); work.append(source);
-    if (submission.individual_log_text) { const log = el("details"); log.append(el("summary", "Ver bitácora individual"), el("pre", submission.individual_log_text)); work.append(log); }
-    box.append(work);
+    if (submission.original_filename) {
+      const work = section("Trabajo entregado");
+      const source = el("details"); source.append(el("summary", `${submission.original_filename} · ver texto extraído`), el("pre", submission.extracted_text)); work.append(source);
+      if (submission.individual_log_text) { const log = el("details"); log.append(el("summary", "Ver bitácora individual"), el("pre", submission.individual_log_text)); work.append(log); }
+      box.append(work);
+    }
     const media = section("Grabación y señales");
     if (session.media?.video) { const video = el("video"); video.controls = true; video.preload = "metadata"; video.src = `/api/teacher/video/${sessionId}`; media.append(video); }
     else media.append(el("p", "No hay video guardado para esta sesión.", "muted"));

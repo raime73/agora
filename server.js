@@ -89,8 +89,8 @@ async function listStored(dir) {
 }
 function publicCatalog() {
   return { consent_version: CONSENT_VERSION, courses: CATALOG.courses.map(({ course_id, title, code, instructors }) => ({ course_id, title, code, instructors })),
-    assignments: CATALOG.assignments.map(({ assignment_id, course_id, title, case_study, axes, version, modality, artifact_expectations, deliverable_requirements }) =>
-      ({ assignment_id, course_id, title, case_study, axes, version, modality, artifact_expectations,
+    assignments: CATALOG.assignments.map(({ assignment_id, course_id, title, case_study, axes, version, modality, assessment_mode, artifact_expectations, deliverable_requirements }) =>
+      ({ assignment_id, course_id, title, case_study, axes, version, modality, assessment_mode, artifact_expectations,
         upload_note: deliverable_requirements?.platform_upload || null })) };
 }
 async function createSubmission(req, res) {
@@ -98,9 +98,24 @@ async function createSubmission(req, res) {
   const { assignment } = configured(input.course_id, input.assignment_id, input.teacher_id);
   const studentId = safeText(input.student_id, 70);
   const studentName = safeText(input.student_name, 120);
-  const team = safeText(input.team, 120) || (assignment.artifact_expectations.report.scope === "team" ? "" : studentName);
+  const team = assignment.assessment_mode === "concept_exam" ? studentName :
+    safeText(input.team, 120) || (assignment.artifact_expectations.report.scope === "team" ? "" : studentName);
   const axis = safeText(input.axis, 150);
   if (!studentId || !studentName || !team || !assignment.axes.includes(axis)) return error(res, 400, "Completa matrícula, nombre, equipo y eje asignado.");
+  if (assignment.assessment_mode === "concept_exam") {
+    if (input.file || input.individual_file) return error(res, 400, "Este examen no requiere archivos.");
+    const submissionId = id();
+    const submissionKey = crypto.randomBytes(32).toString("base64url");
+    await writeJson(submissionPath(submissionId), { submission_id: submissionId, submission_key_hash: hash(submissionKey), created_at: new Date().toISOString(),
+      course_id: input.course_id, assignment_id: input.assignment_id, assignment_version: assignment.version,
+      teacher_id: input.teacher_id, student_id: studentId, student_name: studentName, team, axis,
+      original_filename: null, file_sha256: null, file_extension: null, drive_file_id: null,
+      extraction_chars: 0, extracted_text: "", extraction_warning: null,
+      individual_log_filename: null, individual_drive_file_id: null, individual_log_chars: 0,
+      individual_log_text: "", individual_log_warning: null });
+    return json(res, 201, { submission_id: submissionId, submission_key: submissionKey, student_name: studentName,
+      extraction_chars: 0, warning: null, individual_log_chars: 0, next: "Continúa al consentimiento para el examen oral." });
+  }
   if (!input.file?.name || !(storageMode === "drive" ? input.file.file_id : input.file.base64)) return error(res, 400, "Adjunta el trabajo en PDF, TXT o Markdown.");
   const extension = path.extname(String(input.file.name)).toLowerCase();
   if (![".pdf", ".txt", ".md"].includes(extension)) return error(res, 400, "Formato admitido: PDF, TXT o Markdown.");

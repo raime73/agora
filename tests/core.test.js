@@ -1,17 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { catalog, quoteIn, scoreOral, validateAssignment } from "../lib/core.js";
-import { isAnchoredQuestion, planningExcerpt, validatePlannedQuestion, validateQuestion, workEvidence } from "../lib/ai.js";
+import { isAnchoredQuestion, planInterview, planningExcerpt, validatePlannedQuestion, validateQuestion, workEvidence } from "../lib/ai.js";
 
 test("la materia y actividad son válidas y ambas rúbricas suman 100", async () => {
   const { courses, assignments } = await catalog();
   assert.equal(courses.length, 3);
-  assert.equal(assignments.length, 3);
+  assert.equal(assignments.length, 4);
   for (const assignment of assignments) {
     assert.equal(validateAssignment(assignment, courses.find((course) => course.course_id === assignment.course_id)), true);
   }
   const urbanismo = assignments.find((item) => item.course_id === "urbanismo-ii-arc-1039");
-  const python = assignments.find((item) => item.course_id === "fundamentos-de-programacion");
+  const python = assignments.find((item) => item.assignment_id === "fundamentos-programacion-propuesta-python-v1");
   assert.equal(urbanismo.deliverable_requirements.prioritization.maximum, 30);
   assert.equal(python.artifact_expectations.report.scope, "individual");
   assert.equal(python.knowledge_topics.length, 6);
@@ -69,7 +69,7 @@ test("el control básico rechaza preguntas con validación o dos preguntas", () 
 
 test("Fundamentos permite mencionar decisiones y recursos de Python sin pedir sintaxis", async () => {
   const { assignments } = await catalog();
-  const python = assignments.find((item) => item.course_id === "fundamentos-de-programacion");
+  const python = assignments.find((item) => item.assignment_id === "fundamentos-programacion-propuesta-python-v1");
   const urbanismo = assignments.find((item) => item.course_id === "urbanismo-ii-arc-1039");
   assert.equal(validatePlannedQuestion(python, "En tu simulador propones usar un while para recorrer eventos, ¿por qué elegirías ese recurso?"), true);
   assert.equal(validatePlannedQuestion(python, "Excelente, tu elección de while es correcta. ¿Por qué?"), false);
@@ -78,7 +78,7 @@ test("Fundamentos permite mencionar decisiones y recursos de Python sin pedir si
 
 test("el anclaje rechaza preguntas genéricas y citas inventadas", async () => {
   const { assignments } = await catalog();
-  const python = assignments.find((item) => item.course_id === "fundamentos-de-programacion");
+  const python = assignments.find((item) => item.assignment_id === "fundamentos-programacion-propuesta-python-v1");
   const source = "Elegí reglas explicables para decidir la prioridad simulada. No se conectaría a semáforos reales.";
   assert.equal(isAnchoredQuestion(python, { artifact_quote: "Elegí reglas explicables", question: "En tu simulador elegiste reglas explicables para decidir la prioridad, ¿por qué?" }, source), true);
   assert.equal(isAnchoredQuestion(python, { artifact_quote: "Elegí reglas explicables", question: "¿Por qué tomaste esa decisión en tu proyecto?" }, source), false);
@@ -95,8 +95,21 @@ test("el plan conserva un fragmento sobre IA aunque esté al final de una entreg
 test("el plan identifica si el trabajo es individual o colectivo", async () => {
   const { assignments } = await catalog();
   const submission = { extracted_text: "Una propuesta de ejemplo con datos suficientes para revisar.", individual_log_text: "" };
-  const individual = assignments.find((item) => item.course_id === "fundamentos-de-programacion");
+  const individual = assignments.find((item) => item.assignment_id === "fundamentos-programacion-propuesta-python-v1");
   const team = assignments.find((item) => item.course_id === "urbanismo-ii-arc-1039");
   assert.match(workEvidence(individual, submission), /^PROPUESTA INDIVIDUAL:/);
   assert.match(workEvidence(team, submission), /^REPORTE DEL EQUIPO:/);
+});
+
+test("el examen oral cubre cinco conceptos sin archivo ni llamada al planificador", async () => {
+  const { assignments } = await catalog();
+  const exam = assignments.find((item) => item.assignment_id === "fundamentos-programacion-examen-conceptos-v1");
+  assert.equal(exam.assessment_mode, "concept_exam");
+  assert.equal(exam.artifact_expectations.report.required, false);
+  const plan = await planInterview(exam, { extracted_text: "", individual_log_text: "" });
+  assert.deepEqual(plan.map((item) => item.criterion_id), ["for", "while", "if", "match", "functions"]);
+  assert.equal(plan.length, 5);
+  assert.equal(exam.interview_policy.max_questions, 10);
+  assert.ok(plan.every((item) => item.artifact_quote === "" && validateQuestion(item.question)));
+  assert.equal(workEvidence(exam, { extracted_text: "", individual_log_text: "" }), "");
 });

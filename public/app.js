@@ -119,17 +119,33 @@ function selectOptions(select, items, valueKey, labelKey) {
 function updateCourse() {
   const course = state.catalog.courses.find((item) => item.course_id === $("course").value);
   selectOptions($("teacher"), course?.instructors || [], "id", "name");
-  selectOptions($("assignment"), state.catalog.assignments.filter((item) => item.course_id === course?.course_id), "assignment_id", "title");
+  selectOptions($("assignment"), state.catalog.assignments.filter((item) => item.course_id === course?.course_id)
+    .sort((a, b) => Number(a.assessment_mode === "concept_exam") - Number(b.assessment_mode === "concept_exam")), "assignment_id", "title");
   updateAssignment();
 }
 function updateAssignment() {
   const assignment = state.catalog.assignments.find((item) => item.assignment_id === $("assignment").value);
+  const exam = assignment?.assessment_mode === "concept_exam";
   selectOptions($("axis"), (assignment?.axes || []).map((axis) => ({ value: axis, label: axis })), "value", "label");
   const group = assignment?.artifact_expectations?.report?.scope === "team";
   const individualRequired = Boolean(assignment?.artifact_expectations?.individual_log?.required);
   $("team").required = Boolean(group);
   $("individualFile").required = individualRequired;
-  $("assignmentNote").textContent = assignment ? `Contexto: ${assignment.case_study}. Entrega ${group ? "en equipo" : "individual"}; defensa individual.${individualRequired ? " Adjunta el archivo individual requerido." : ""}${assignment.upload_note ? ` ${assignment.upload_note}` : ""}` : "";
+  $("workFile").required = !exam;
+  for (const id of ["teamLabel", "axisLabel", "workFileLabel", "individualFileLabel"]) $(id).classList.toggle("hidden", exam);
+  $("uploadBtn").textContent = exam ? "Continuar al consentimiento" : "Guardar entrega";
+  $("lookupBtn").textContent = exam ? "Buscar examen previo" : "Buscar mi entrega";
+  $("heroEyebrow").textContent = exam ? "EXAMEN ORAL DE CONCEPTOS" : "DEFENSA ORAL BASADA EN TU TRABAJO";
+  $("heroDescription").textContent = exam ? "Explica con tus palabras para qué sirven cinco conceptos de Python. Ágora sólo hará una pregunta de aplicación adicional cuando haga falta; la valoración llega después del examen." : "Ágora lee tu entrega y conversa contigo sobre el proceso, la evidencia y las decisiones que tomaste. La valoración llega después de la entrevista.";
+  $("studentStepTitle").textContent = exam ? "Identifícate para el examen" : "Identifica tu trabajo";
+  $("studentStepDescription").textContent = exam ? "Selecciona la materia y el examen. Sólo necesitas tu matrícula y nombre; no se adjunta archivo." : "Selecciona materia, docente y actividad; busca una entrega previa o adjunta tu trabajo.";
+  $("consentDescription").textContent = exam ? "Ágora te preguntará para qué sirven for, while, if, match y las funciones. Puedes pensar, hacer pausas, reformular una respuesta o decir que no sabes algo. La IA no te dará respuestas ni una calificación durante la conversación." : "Ágora hará preguntas sobre tu trabajo para observar qué comprendes y cómo razonas. Puedes pensar, hacer pausas, reformular una respuesta o decir que no sabes algo. La IA no te dará respuestas ni una calificación durante la conversación.";
+  $("recordingDescription").textContent = exam ? "Cuando inicies formalmente el examen, se grabarán el video de tu cámara y el audio de la conversación. El audio de tu micrófono también se guardará por separado. Se conservarán las preguntas, tus respuestas transcritas y las grabaciones para que el docente las revise y solicite una valoración preliminar." : "Cuando inicies formalmente la entrevista, se grabarán el video de tu cámara y el audio de la conversación. El audio de tu micrófono también se guardará por separado. Se conservarán tu entrega, las preguntas, las respuestas transcritas y las grabaciones para que el docente las revise y solicite una valoración preliminar.";
+  $("consentRecordingText").textContent = exam ? "Acepto que se graben mi cámara y micrófono durante el examen y que mis respuestas, el video y el audio se guarden para la revisión académica descrita arriba." : "Acepto que se graben mi cámara y micrófono durante la entrevista y que mi entrega, mis respuestas, el video y el audio se guarden para la revisión académica descrita arriba.";
+  $("firstInstruction").textContent = exam ? "Ágora hará una pregunta a la vez sobre for, while, if, match y las funciones." : "Ágora hará una pregunta a la vez sobre el trabajo que seleccionaste.";
+  $("thirdInstruction").textContent = exam ? "Si ya explicaste cuándo usarías un concepto, Ágora avanzará. Si falta esa parte, puede hacer una pregunta breve de aplicación. No necesitas memorizar sintaxis." : "Las preguntas pueden adaptarse a tus respuestas y explorar decisiones, alternativas y límites. No necesitas memorizar sintaxis.";
+  if (state.storageMode === "drive") $("storageDisclosure").textContent = exam ? "Las respuestas y las grabaciones se conservarán en una carpeta privada de Google Drive administrada por el proyecto. El docente accede a los expedientes mediante una contraseña. Todavía no hay borrado automático. No se graba tu pantalla. Puedes interrumpir el examen; quedará registrado como interrumpido y sin valoración." : "La entrega, las respuestas y las grabaciones se conservarán en una carpeta privada de Google Drive administrada por el proyecto. El docente accede a los expedientes mediante una contraseña. Todavía no hay borrado automático. No se graba tu pantalla. Puedes interrumpir la entrevista; quedará registrada como interrumpida y sin valoración.";
+  $("assignmentNote").textContent = assignment ? (exam ? "Examen oral de cinco conceptos, sin archivo. Puede haber una repregunta de aplicación por concepto si aún no explicaste cuándo lo usarías." : `Contexto: ${assignment.case_study}. Entrega ${group ? "en equipo" : "individual"}; defensa individual.${individualRequired ? " Adjunta el archivo individual requerido." : ""}${assignment.upload_note ? ` ${assignment.upload_note}` : ""}`) : "";
 }
 function identity() { return { course_id: $("course").value, teacher_id: $("teacher").value, assignment_id: $("assignment").value,
   student_id: $("studentId").value.trim(), student_name: $("studentName").value.trim(), team: $("team").value.trim(), axis: $("axis").value }; }
@@ -158,8 +174,8 @@ function showSubmissions(items) {
   $("submissionList").replaceChildren();
   for (const item of items) {
     const card = element("div", undefined, "card");
-    const info = element("div"); info.append(element("strong", item.original_filename || "Entrega"), element("small", `${item.team || "Equipo"} · ${new Date(item.created_at).toLocaleString("es-MX")}`));
-    const button = element("button", "Elegir entrega", "secondary"); button.type = "button"; button.onclick = () => chooseSubmission(item);
+    const info = element("div"); info.append(element("strong", item.original_filename || "Examen de conceptos"), element("small", `${item.team || "Equipo"} · ${new Date(item.created_at).toLocaleString("es-MX")}`));
+    const button = element("button", item.original_filename ? "Elegir entrega" : "Elegir examen", "secondary"); button.type = "button"; button.onclick = () => chooseSubmission(item);
     card.append(info, button); $("submissionList").append(card);
   }
 }
@@ -180,22 +196,23 @@ async function submissionFile(file) {
 async function uploadSubmission() {
   const file = $("workFile").files[0];
   const individualFile = $("individualFile").files[0];
-  if (!file) return status("submissionStatus", "Selecciona el archivo de la entrega.", true);
-  if (file.size > 12 * 1024 * 1024) return status("submissionStatus", "El límite es 12 MB.", true);
-  if (individualFile && individualFile.size > 12 * 1024 * 1024) return status("submissionStatus", "El límite de la bitácora es 12 MB.", true);
   const data = identity();
   const assignment = state.catalog.assignments.find((item) => item.assignment_id === data.assignment_id);
+  const exam = assignment?.assessment_mode === "concept_exam";
+  if (!exam && !file) return status("submissionStatus", "Selecciona el archivo de la entrega.", true);
+  if (!exam && file.size > 12 * 1024 * 1024) return status("submissionStatus", "El límite es 12 MB.", true);
+  if (!exam && individualFile && individualFile.size > 12 * 1024 * 1024) return status("submissionStatus", "El límite de la bitácora es 12 MB.", true);
   const group = assignment?.artifact_expectations?.report?.scope === "team";
   if (!data.student_id || !data.student_name || (group && !data.team)) return status("submissionStatus", "Completa matrícula, nombre y equipo cuando corresponda.", true);
-  if (assignment?.artifact_expectations?.individual_log?.required && !individualFile) return status("submissionStatus", "Adjunta el archivo individual requerido.", true);
-  $("uploadBtn").disabled = true; status("submissionStatus", "Extrayendo texto y guardando la entrega...");
+  if (!exam && assignment?.artifact_expectations?.individual_log?.required && !individualFile) return status("submissionStatus", "Adjunta el archivo individual requerido.", true);
+  $("uploadBtn").disabled = true; status("submissionStatus", exam ? "Preparando el examen..." : "Extrayendo texto y guardando la entrega...");
   try {
-    const result = await post("/api/submissions", { ...data, file: await submissionFile(file),
+    const result = await post("/api/submissions", exam ? data : { ...data, file: await submissionFile(file),
       ...(individualFile ? { individual_file: await submissionFile(individualFile) } : {}) });
     try { localStorage.setItem(`agora-submission:${result.submission_id}`, result.submission_key); } catch {}
-    chooseSubmission({ submission_id: result.submission_id, submission_key: result.submission_key, original_filename: file.name });
-    showSubmissions([{ submission_id: result.submission_id, original_filename: file.name, team: data.team, created_at: new Date().toISOString() }]);
-    status("submissionStatus", `Entrega guardada. Se extrajeron ${result.extraction_chars.toLocaleString("es-MX")} caracteres.${result.warning ? ` ${result.warning}` : ""}`);
+    chooseSubmission({ submission_id: result.submission_id, submission_key: result.submission_key, original_filename: exam ? null : file.name });
+    showSubmissions([{ submission_id: result.submission_id, original_filename: exam ? null : file.name, team: data.team || data.student_name, created_at: new Date().toISOString() }]);
+    status("submissionStatus", exam ? "Examen preparado. Revisa el consentimiento antes de continuar." : `Entrega guardada. Se extrajeron ${result.extraction_chars.toLocaleString("es-MX")} caracteres.${result.warning ? ` ${result.warning}` : ""}`);
   } catch (error) { status("submissionStatus", error.message, true); }
   finally { $("uploadBtn").disabled = false; }
 }
@@ -281,7 +298,8 @@ async function finishInterview(aborted = false) {
   state.pc?.close(); state.stream?.getTracks().forEach((track) => track.stop()); state.audioContext?.close();
   state.deviceReady = false;
   $("recordingBadge").textContent = "SESIÓN FINALIZADA"; $("recordingBadge").classList.remove("live");
-  $("questionText").textContent = aborted ? "Sesión interrumpida" : "Gracias por explicar tu trabajo.";
+  $("questionText").textContent = aborted ? "Sesión interrumpida" :
+    (state.catalog.assignments.find((item) => item.assignment_id === $("assignment").value)?.assessment_mode === "concept_exam" ? "Gracias por explicar los conceptos." : "Gracias por explicar tu trabajo.");
   if (state.pendingMedia.length !== 2) {
     $("completionTitle").textContent = "Grabación incompleta";
     $("completionMessage").textContent = "No se generaron ambos archivos de grabación. Avisa a tu docente y repite la defensa; esta sesión no debe considerarse completa.";
