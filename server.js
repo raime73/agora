@@ -32,6 +32,7 @@ function json(res, status, value) {
 function error(res, status, message) { json(res, status, { error: message }); }
 function routeParts(req) {
   const request = new URL(req.url, `http://${HOST}:${PORT}`);
+  if (process.env.VERCEL && request.pathname === "/") return [];
   const pathname = process.env.VERCEL
     ? request.searchParams.get("agoraPath") || (request.pathname === "/api/index" ? "/" : request.pathname)
     : request.pathname;
