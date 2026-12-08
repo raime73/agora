@@ -55,7 +55,7 @@ function filteredSessions() {
   const filter = $("statusFilter").value;
   return state.sessions.filter((session) => {
     const submission = submissionFor(session);
-    const haystack = [submission?.student_name, submission?.student_id, submission?.assignment_id, submission?.course_id]
+    const haystack = [submission?.student_name, submission?.student_id, submission?.assignment_id, submission?.course_id, session.session_id]
       .join(" ").toLocaleLowerCase("es");
     const matches = !query || haystack.includes(query);
     if (!matches) return false;

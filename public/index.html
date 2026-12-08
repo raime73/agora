@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ágora · Defensa de aprendizaje</title>
-  <link rel="stylesheet" href="/style.css">
-  <script type="module" src="/app.js"></script>
+  <link rel="stylesheet" href="/style.css?v=20261208-2">
+  <script type="module" src="/app.js?v=20261208-2"></script>
 </head>
 <body>
   <header class="topbar"><div class="brand"><span class="brand-mark">Á</span><span>ÁGORA <small>APRENDIZAJE AUTÉNTICO</small></span></div><span class="pilot">PILOTO LOCAL</span></header>
@@ -14,7 +14,8 @@
     <section id="studentPanel" class="panel">
       <div class="section-title"><span class="step">01</span><div><h2 id="studentStepTitle">Identifica tu trabajo</h2><p id="studentStepDescription">Selecciona materia, docente y actividad; busca una entrega previa o adjunta tu trabajo.</p></div></div>
       <div class="grid two"><label>Materia<select id="course"></select></label><label>Docente<select id="teacher"></select></label></div>
-      <label>Actividad<select id="assignment"></select></label>
+      <label id="assignmentLabel">Actividad<select id="assignment"></select></label>
+      <div id="assignmentChoices" class="activity-choices hidden" role="group" aria-label="Actividades disponibles"></div>
       <div id="assignmentNote" class="note"></div>
       <div class="grid two"><label>Matrícula o identificador institucional<input id="studentId" autocomplete="off" required placeholder="Ej. A01234567"></label><label>Nombre completo<input id="studentName" autocomplete="name" required placeholder="Tu nombre"></label></div>
       <div class="grid two"><label id="teamLabel">Equipo (si aplica)<input id="team" placeholder="Ej. Equipo 3"></label><label id="axisLabel">Eje o variante<select id="axis"></select></label></div>
@@ -62,6 +63,19 @@
     </section>
     <section id="completionPanel" class="panel hidden" aria-labelledby="completionTitle">
       <div class="section-title"><span class="step">✓</span><div><h2 id="completionTitle">Proceso terminado</h2><p id="completionMessage">Tu entrevista y encuesta quedaron registradas. El docente revisará la evidencia.</p></div></div>
+      <div id="completionReceipt" class="completion-receipt hidden" aria-label="Comprobante de actividad realizada">
+        <div class="receipt-mark">ÁGORA · ACTIVIDAD REGISTRADA</div>
+        <h3 id="receiptThanks">Gracias por participar.</h3>
+        <dl>
+          <div><dt>Nombre</dt><dd id="receiptName"></dd></div>
+          <div><dt>Matrícula</dt><dd id="receiptStudentId"></dd></div>
+          <div><dt>Materia</dt><dd id="receiptCourse"></dd></div>
+          <div><dt>Actividad realizada</dt><dd id="receiptAssignment"></dd></div>
+          <div><dt>Fecha de registro</dt><dd id="receiptDate"></dd></div>
+          <div><dt>Folio</dt><dd id="receiptFolio"></dd></div>
+        </dl>
+        <p>Tu entrevista, grabación y encuesta quedaron registradas. Puedes tomar una captura de esta pantalla y compartirla con tu docente. La valoración del aprendizaje se realiza después.</p>
+      </div>
       <div class="actions"><button id="newInterviewBtn" class="secondary" type="button">Volver al inicio</button></div>
     </section>
   </main>

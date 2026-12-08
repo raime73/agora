@@ -116,15 +116,33 @@ function selectOptions(select, items, valueKey, labelKey) {
     const option = document.createElement("option"); option.value = item[valueKey]; option.textContent = item[labelKey]; return option;
   }));
 }
+function renderActivityChoices(assignments) {
+  const multiple = assignments.length > 1;
+  $("assignmentLabel").classList.toggle("hidden", multiple);
+  $("assignmentChoices").classList.toggle("hidden", !multiple);
+  $("assignmentChoices").replaceChildren(...(multiple ? assignments.map((item) => {
+    const button = element("button", undefined, "activity-choice");
+    button.type = "button";
+    button.dataset.assignmentId = item.assignment_id;
+    button.append(element("strong", item.title), element("span", item.assessment_mode === "concept_exam"
+      ? "Examen oral de cinco conceptos · sin archivo" : "Defensa oral basada en tu trabajo entregado"));
+    button.onclick = () => { $("assignment").value = item.assignment_id; updateAssignment(); };
+    return button;
+  }) : []));
+}
 function updateCourse() {
   const course = state.catalog.courses.find((item) => item.course_id === $("course").value);
   selectOptions($("teacher"), course?.instructors || [], "id", "name");
-  selectOptions($("assignment"), state.catalog.assignments.filter((item) => item.course_id === course?.course_id)
-    .sort((a, b) => Number(a.assessment_mode === "concept_exam") - Number(b.assessment_mode === "concept_exam")), "assignment_id", "title");
+  const assignments = state.catalog.assignments.filter((item) => item.course_id === course?.course_id)
+    .sort((a, b) => Number(a.assessment_mode === "concept_exam") - Number(b.assessment_mode === "concept_exam"));
+  selectOptions($("assignment"), assignments, "assignment_id", "title");
+  renderActivityChoices(assignments);
   updateAssignment();
 }
 function updateAssignment() {
   const assignment = state.catalog.assignments.find((item) => item.assignment_id === $("assignment").value);
+  for (const button of $("assignmentChoices").querySelectorAll("button"))
+    button.setAttribute("aria-pressed", String(button.dataset.assignmentId === assignment?.assignment_id));
   const exam = assignment?.assessment_mode === "concept_exam";
   selectOptions($("axis"), (assignment?.axes || []).map((axis) => ({ value: axis, label: axis })), "value", "label");
   const group = assignment?.artifact_expectations?.report?.scope === "team";
@@ -283,6 +301,7 @@ async function uploadPendingMedia() {
   state.videoChunks = []; state.audioChunks = [];
   status("interviewStatus", "Video y audio guardados y confirmados.");
   if (state.interrupted) {
+    $("completionReceipt").classList.add("hidden");
     $("completionTitle").textContent = "Sesión interrumpida";
     $("completionMessage").textContent = "La grabación quedó guardada. La sesión se interrumpió y quedó sin valoración.";
     showStage("completionPanel");
@@ -304,6 +323,7 @@ async function finishInterview(aborted = false) {
   $("questionText").textContent = aborted ? "Sesión interrumpida" :
     (state.catalog.assignments.find((item) => item.assignment_id === $("assignment").value)?.assessment_mode === "concept_exam" ? "Gracias por explicar los conceptos." : "Gracias por explicar tu trabajo.");
   if (state.pendingMedia.length !== 2) {
+    $("completionReceipt").classList.add("hidden");
     $("completionTitle").textContent = "Grabación incompleta";
     $("completionMessage").textContent = "No se generaron ambos archivos de grabación. Avisa a tu docente y repite la defensa; esta sesión no debe considerarse completa.";
     showStage("completionPanel");
@@ -348,9 +368,20 @@ async function submitSurvey() {
   $("submitSurveyBtn").disabled = true;
   status("surveyStatus", "Guardando encuesta...");
   try {
-    await post(`/api/sessions/${state.sessionId}/survey`, { answers, comment: $("surveyComment").value });
-    $("completionTitle").textContent = "Proceso terminado";
-    $("completionMessage").textContent = "Tu entrevista y encuesta quedaron registradas. Las respuestas de la encuesta no afectan tu valoración de aprendizaje.";
+    const saved = await post(`/api/sessions/${state.sessionId}/survey`, { answers, comment: $("surveyComment").value });
+    const receipt = saved.receipt;
+    if (receipt?.session_id) {
+      $("receiptThanks").textContent = `Gracias, ${receipt.student_name}.`;
+      $("receiptName").textContent = receipt.student_name;
+      $("receiptStudentId").textContent = receipt.student_id;
+      $("receiptCourse").textContent = receipt.course_title;
+      $("receiptAssignment").textContent = receipt.assignment_title;
+      $("receiptDate").textContent = new Date(receipt.registered_at).toLocaleString("es-MX", { dateStyle: "long", timeStyle: "short" });
+      $("receiptFolio").textContent = receipt.session_id;
+      $("completionReceipt").classList.remove("hidden");
+    }
+    $("completionTitle").textContent = "Actividad registrada";
+    $("completionMessage").textContent = "Gracias por realizar la actividad. Conserva una captura de esta pantalla si necesitas mostrar al docente que terminaste. La valoración de aprendizaje se realiza después.";
     showStage("completionPanel");
   } catch (error) {
     status("surveyStatus", error.message, true);

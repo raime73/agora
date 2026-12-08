@@ -283,16 +283,26 @@ async function abortSession(req, res, sessionId) {
   }
   json(res, 200, { status: session.status });
 }
+async function completionReceipt(session) {
+  const submission = await readJson(submissionPath(session.submission_id));
+  const course = CATALOG.courses.find((item) => item.course_id === submission.course_id);
+  const assignment = assignmentForSession(session, submission);
+  return { session_id: session.session_id, student_name: submission.student_name, student_id: submission.student_id,
+    course_title: course?.title || submission.course_id, assignment_title: assignment.title,
+    registered_at: session.survey.submitted_at, attempt_number: session.attempt_number, attempt_limit: session.attempt_limit };
+}
 async function saveSurvey(req, res, sessionId) {
   if (!isId(sessionId)) return error(res, 400, "Sesión inválida.");
   const session = await readJson(sessionPath(sessionId));
   if (session.status !== "completed") return error(res, 409, "La encuesta se responde al terminar la entrevista.");
+  if (!session.media.video || !session.media.audio) return error(res, 409, "Primero confirma el guardado del video y audio.");
   if (storageMode === "drive" && (!session.media.video?.drive_file_id || !session.media.audio?.drive_file_id)) return error(res, 409, "Primero confirma el guardado del video y audio en Drive.");
-  if (session.survey) return error(res, 409, "Esta encuesta ya fue enviada.");
+  if (session.survey) return json(res, 200, { ok: true, submitted_at: session.survey.submitted_at,
+    receipt: await completionReceipt(session) });
   const survey = validateSurvey(await inputJson(req));
   session.survey = { ...survey, submitted_at: new Date().toISOString() };
   await writeJson(sessionPath(sessionId), session);
-  json(res, 201, { ok: true, submitted_at: session.survey.submitted_at });
+  json(res, 201, { ok: true, submitted_at: session.survey.submitted_at, receipt: await completionReceipt(session) });
 }
 async function saveTeacherReview(req, res, sessionId) {
   if (!isId(sessionId)) return error(res, 400, "Sesión inválida.");
