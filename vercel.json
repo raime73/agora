@@ -6,8 +6,10 @@
       "includeFiles": "{config/**,public/**}"
     }
   },
+  "redirects": [
+    { "source": "/", "destination": "/index.html", "permanent": false }
+  ],
   "rewrites": [
-    { "source": "/", "destination": "/index.html" },
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/api/:path*", "destination": "/api/index?agoraPath=/api/:path*" }
   ]
