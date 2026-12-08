@@ -8,8 +8,8 @@ Vercel ejecuta el servidor de Node y sirve las pantallas. Google Drive guarda la
 
 1. Instalar dependencias con `npm install` y ejecutar `npm test`.
 2. Generar contraseña docente, su hash y secreto de cookie con `node tools/generate_admin_credentials.mjs`. Se guardan sólo en `secrets/admin.generated.env`, que está excluido de Git. La contraseña en texto se entrega al docente por un canal privado.
-3. Reutilizar el cliente OAuth de Google Drive del proyecto anterior con redirección `http://127.0.0.1:53682/oauth2callback` y el alcance limitado `drive.file`. El archivo local con `GDRIVE_OAUTH_CLIENT_ID` y `GDRIVE_OAUTH_CLIENT_SECRET` se pasa a `node tools/setup_drive_oauth.mjs RUTA_DEL_ENV`. Autorizar Google con `alexraime02@gmail.com`. El script crea una carpeta privada `Datos de Agora`, accesible por la aplicación. Después se puede colocar esa carpeta dentro de `Agora` mediante la interfaz de Drive. El script guarda las variables en `secrets/drive-oauth.generated.env`. Ninguno de estos archivos se sube a GitHub.
-4. En Vercel, importar `raime73/agora` con el directorio raíz del repositorio y el comando de instalación normal de npm. La configuración `vercel.json` incluye los JSON de `config/` y los archivos de `public/` en la función `server.js`.
+3. Usar el cliente OAuth del proyecto de Google Cloud de Ágora con redirección `http://127.0.0.1:53682/oauth2callback` y el alcance limitado `drive.file`. Pasar el archivo JSON local a `node tools/setup_drive_oauth.mjs secrets/agora-oauth-client.json`. Autorizar Google con `alexraime02@gmail.com`. El script crea una carpeta privada `Datos de Agora`, accesible por la aplicación. Después se puede colocar esa carpeta dentro de `Agora` mediante la interfaz de Drive. El script guarda las variables en `secrets/drive-oauth.generated.env`. Ninguno de estos archivos se sube a GitHub. El OAuth de Google debe pasar del estado «Testing» a producción antes de depender de él a largo plazo: [Google indica](https://developers.google.com/identity/protocols/oauth2) que en «Testing» el refresh token de una app externa con acceso a Drive vence a los siete días.
+4. En Vercel, usar el proyecto `agora` del equipo `raime73s-projects`. La integración GitHub de Vercel necesita acceso a `raime73/agora` para desplegar automáticamente desde la rama; también se puede desplegar el commit mediante la API de Vercel. La configuración `vercel.json` envía las rutas a `api/index.js` e incluye los JSON de `config/` y los archivos de `public/`.
 5. Configurar las variables de entorno de producción antes de habilitar el servicio:
 
    - `OPENAI_API_KEY`: la clave de la cuenta de paciente virtual.
@@ -27,6 +27,8 @@ Vercel ejecuta el servidor de Node y sirve las pantallas. Google Drive guarda la
 4. Subir una entrega ficticia en PDF, confirmar extracción de texto y hacer una entrevista de prueba con cámara y micrófono.
 5. Confirmar que video y audio aparecen en la carpeta de Drive y que el docente puede reproducir el video desde `/admin`.
 6. Confirmar que la encuesta queda separada de la valoración.
+
+Si falla la carga de video o audio, la pantalla permite reintentar sin abandonar la página. La encuesta y la valoración docente quedan bloqueadas hasta que ambos archivos se confirmen en Drive.
 
 ## Límites conocidos
 

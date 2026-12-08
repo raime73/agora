@@ -5,7 +5,7 @@ const state = { catalog: null, submissionId: null, submissionKey: null, sessionI
   stream: null, pc: null, channel: null, remoteStream: null, audioContext: null,
   meterContext: null, meterFrame: null,
   mixedDestination: null, videoRecorder: null, audioRecorder: null, videoChunks: [], audioChunks: [],
-  busy: false, asking: false, heardItems: new Set(), stopped: false, answerBuffer: null, surveyItems: [] };
+  busy: false, asking: false, heardItems: new Set(), stopped: false, answerBuffer: null, surveyItems: [], pendingMedia: [], mediaUploadBusy: false, interrupted: false };
 
 function status(id, message, isError = false) { const el = $(id); el.textContent = message; el.classList.toggle("error", isError); }
 function element(tag, text, className) { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (className) el.className = className; return el; }
@@ -231,41 +231,64 @@ function stopRecorder(recorder) {
   if (!recorder || recorder.state === "inactive") return Promise.resolve();
   return new Promise((resolve) => { recorder.addEventListener("stop", resolve, { once: true }); recorder.stop(); });
 }
+async function uploadPendingMedia() {
+  if (state.mediaUploadBusy || !state.pendingMedia.length) return;
+  state.mediaUploadBusy = true;
+  $("retryMediaBtn").disabled = true;
+  status("interviewStatus", "Guardando video y audio...");
+  const failed = [];
+  for (const item of state.pendingMedia) {
+    const { kind, blob } = item;
+    try {
+      if (state.storageMode === "drive") {
+        if (!item.fileId) {
+          const upload = await post(`/api/sessions/${state.sessionId}/media-upload`, { kind, size: blob.size });
+          const response = await fetch(upload.upload_url, { method: "PUT", headers: { "Content-Type": `${kind}/webm` }, body: blob });
+          if (!response.ok) throw new Error(`No se pudo guardar ${kind} en Drive.`);
+          item.fileId = upload.file_id;
+        }
+        await post(`/api/sessions/${state.sessionId}/media-complete`, { kind, file_id: item.fileId });
+      } else await api(`/api/sessions/${state.sessionId}/${kind}`, { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
+    } catch { failed.push(item); }
+  }
+  state.pendingMedia = failed;
+  state.mediaUploadBusy = false;
+  $("retryMediaBtn").disabled = false;
+  if (failed.length) {
+    $("retryMediaBtn").classList.remove("hidden");
+    status("interviewStatus", "No se ha confirmado el guardado de toda la grabación. Conserva esta pestaña abierta y pulsa «Reintentar guardar grabación»; si vuelve a fallar, avisa a tu docente.", true);
+    return;
+  }
+  $("retryMediaBtn").classList.add("hidden");
+  state.videoChunks = []; state.audioChunks = [];
+  status("interviewStatus", "Video y audio guardados y confirmados.");
+  if (state.interrupted) {
+    $("completionTitle").textContent = "Sesión interrumpida";
+    $("completionMessage").textContent = "La grabación quedó guardada. La sesión se interrumpió y quedó sin valoración.";
+    showStage("completionPanel");
+  } else await openSurvey();
+}
 async function finishInterview(aborted = false) {
-  if (state.stopped) return; state.stopped = true;
+  if (state.stopped) return; state.stopped = true; state.interrupted = aborted;
   state.answerBuffer.clear();
   $("stopBtn").classList.add("hidden");
   status("interviewStatus", aborted ? "Cerrando sesión interrumpida..." : "Guardando grabación...");
   await Promise.all([stopRecorder(state.videoRecorder), stopRecorder(state.audioRecorder)]);
-  const uploads = [
-    ["video", new Blob(state.videoChunks, { type: state.videoRecorder?.mimeType || "video/webm" })],
-    ["audio", new Blob(state.audioChunks, { type: state.audioRecorder?.mimeType || "audio/webm" })]
-  ].filter(([, blob]) => blob.size);
-  let failed = false;
-  for (const [kind, blob] of uploads) {
-    try {
-      if (state.storageMode === "drive") {
-        const upload = await post(`/api/sessions/${state.sessionId}/media-upload`, { kind, size: blob.size });
-        const response = await fetch(upload.upload_url, { method: "PUT", headers: { "Content-Type": `${kind}/webm` }, body: blob });
-        if (!response.ok) throw new Error(`No se pudo guardar ${kind} en Drive.`);
-        await post(`/api/sessions/${state.sessionId}/media-complete`, { kind, file_id: upload.file_id });
-      } else await api(`/api/sessions/${state.sessionId}/${kind}`, { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
-    }
-    catch { failed = true; }
-  }
+  state.pendingMedia = [
+    { kind: "video", blob: new Blob(state.videoChunks, { type: state.videoRecorder?.mimeType || "video/webm" }) },
+    { kind: "audio", blob: new Blob(state.audioChunks, { type: state.audioRecorder?.mimeType || "audio/webm" }) }
+  ].filter(({ blob }) => blob.size);
   state.pc?.close(); state.stream?.getTracks().forEach((track) => track.stop()); state.audioContext?.close();
   state.deviceReady = false;
   $("recordingBadge").textContent = "SESIÓN FINALIZADA"; $("recordingBadge").classList.remove("live");
-  status("interviewStatus", failed ? "La entrevista terminó, pero alguna grabación no pudo guardarse. Avisa a tu docente." : aborted ? "La sesión se interrumpió y quedó sin evaluación." : "Defensa concluida y grabación guardada. Sigue la encuesta final.", failed);
   $("questionText").textContent = aborted ? "Sesión interrumpida" : "Gracias por explicar tu trabajo.";
-  if (aborted) {
-    $("completionTitle").textContent = "Sesión interrumpida";
-    $("completionMessage").textContent = "La sesión se interrumpió y quedó sin valoración. No hay encuesta para una entrevista interrumpida.";
+  if (state.pendingMedia.length !== 2) {
+    $("completionTitle").textContent = "Grabación incompleta";
+    $("completionMessage").textContent = "No se generaron ambos archivos de grabación. Avisa a tu docente y repite la defensa; esta sesión no debe considerarse completa.";
     showStage("completionPanel");
-  } else {
-    if (failed) status("surveyStatus", "Alguna grabación no pudo guardarse; avisa a tu docente. Puedes responder la encuesta.", true);
-    await openSurvey();
+    return;
   }
+  await uploadPendingMedia();
 }
 
 async function openSurvey() {
@@ -421,6 +444,12 @@ $("deviceNextBtn").onclick = () => { if (devicesLive()) showStage("instructionsP
 $("backToDevicesBtn").onclick = () => { showStage("devicePanel"); if (devicesLive() && !state.meterContext) startMicMeter(state.stream); };
 $("startBtn").onclick = startInterview;
 $("stopBtn").onclick = async () => { if (state.sessionId) await post(`/api/sessions/${state.sessionId}/abort`, {}); await finishInterview(true); };
+$("retryMediaBtn").onclick = uploadPendingMedia;
+window.addEventListener("beforeunload", (event) => {
+  if (!state.pendingMedia.length) return;
+  event.preventDefault();
+  event.returnValue = "";
+});
 $("finishAnswerBtn").onclick = () => { const answer = state.answerBuffer.finish(); if (answer) submitAnswer(answer); };
 $("manualBtn").onclick = () => { const text = $("manualAnswer").value.trim(); if (text) { $("manualAnswer").value = ""; state.answerBuffer.clear(); submitAnswer(text); } };
 $("submitSurveyBtn").onclick = submitSurvey;

@@ -241,6 +241,7 @@ async function saveSurvey(req, res, sessionId) {
   if (!isId(sessionId)) return error(res, 400, "Sesión inválida.");
   const session = await readJson(sessionPath(sessionId));
   if (session.status !== "completed") return error(res, 409, "La encuesta se responde al terminar la entrevista.");
+  if (storageMode === "drive" && (!session.media.video?.drive_file_id || !session.media.audio?.drive_file_id)) return error(res, 409, "Primero confirma el guardado del video y audio en Drive.");
   if (session.survey) return error(res, 409, "Esta encuesta ya fue enviada.");
   const survey = validateSurvey(await inputJson(req));
   session.survey = { ...survey, submitted_at: new Date().toISOString() };
@@ -343,6 +344,7 @@ async function runAnalysis(req, res, sessionId) {
 async function evaluate(req, res, sessionId) {
   const session = await readJson(sessionPath(sessionId));
   if (session.status !== "completed") return error(res, 409, "La entrevista sigue activa.");
+  if (storageMode === "drive" && (!session.media.video?.drive_file_id || !session.media.audio?.drive_file_id)) return error(res, 409, "La grabación aún no está completa en Drive.");
   const submission = await readJson(submissionPath(session.submission_id));
   const assignment = assignmentForSession(session, submission);
   const evaluation = await evaluateInterview(assignment, submission, session);
