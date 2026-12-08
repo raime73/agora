@@ -30,7 +30,11 @@ function json(res, status, value) {
   res.end(JSON.stringify(value));
 }
 function error(res, status, message) { json(res, status, { error: message }); }
-function routeParts(req) { return new URL(req.url, `http://${HOST}:${PORT}`).pathname.split("/").filter(Boolean); }
+function routeParts(req) {
+  const request = new URL(req.url, `http://${HOST}:${PORT}`);
+  const pathname = process.env.VERCEL ? request.searchParams.get("agoraPath") || request.pathname : request.pathname;
+  return new URL(pathname, `http://${HOST}:${PORT}`).pathname.split("/").filter(Boolean);
+}
 function authorizeTeacher(req, res) {
   if (storageMode === "local" || isTeacher(req, process.env.AGORA_ADMIN_SESSION_SECRET)) return true;
   error(res, 401, "Inicia sesión como docente para abrir este expediente."); return false;
