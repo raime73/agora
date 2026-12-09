@@ -147,7 +147,8 @@ function updateAssignment() {
   selectOptions($("axis"), (assignment?.axes || []).map((axis) => ({ value: axis, label: axis })), "value", "label");
   const group = assignment?.artifact_expectations?.report?.scope === "team";
   const individualRequired = Boolean(assignment?.artifact_expectations?.individual_log?.required);
-  $("team").required = Boolean(group);
+  $("team").required = false;
+  $("teamLabel").firstChild.textContent = group ? "Equipo (opcional; si trabajaste en equipo)" : "Equipo (opcional)";
   $("individualFile").required = individualRequired;
   $("workFile").required = !exam;
   for (const id of ["teamLabel", "axisLabel", "workFileLabel", "individualFileLabel"]) $(id).classList.toggle("hidden", exam);
@@ -224,7 +225,7 @@ async function uploadSubmission() {
   if (!exam && file.size > 12 * 1024 * 1024) return status("submissionStatus", "El límite es 12 MB.", true);
   if (!exam && individualFile && individualFile.size > 12 * 1024 * 1024) return status("submissionStatus", "El límite de la bitácora es 12 MB.", true);
   const group = assignment?.artifact_expectations?.report?.scope === "team";
-  if (!data.student_id || !data.student_name || (group && !data.team)) return status("submissionStatus", "Completa matrícula, nombre y equipo cuando corresponda.", true);
+  if (!data.student_id || !data.student_name) return status("submissionStatus", "Completa matrícula y nombre.", true);
   if (!exam && assignment?.artifact_expectations?.individual_log?.required && !individualFile) return status("submissionStatus", "Adjunta el archivo individual requerido.", true);
   $("uploadBtn").disabled = true; status("submissionStatus", exam ? "Preparando el examen..." : "Extrayendo texto y guardando la entrega...");
   try {

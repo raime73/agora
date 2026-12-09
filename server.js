@@ -107,9 +107,9 @@ async function createSubmission(req, res) {
   const studentId = safeText(input.student_id, 70);
   const studentName = safeText(input.student_name, 120);
   const team = assignment.assessment_mode === "concept_exam" ? studentName :
-    safeText(input.team, 120) || (assignment.artifact_expectations.report.scope === "team" ? "" : studentName);
+    safeText(input.team, 120) || (assignment.artifact_expectations.report.scope === "team" ? "Sin equipo especificado" : studentName);
   const axis = safeText(input.axis, 150);
-  if (!studentId || !studentName || !team || !assignment.axes.includes(axis)) return error(res, 400, "Completa matrícula, nombre, equipo y eje asignado.");
+  if (!studentId || !studentName || !assignment.axes.includes(axis)) return error(res, 400, "Completa matrícula, nombre y eje asignado.");
   const attempts = await attemptsFor({ ...input, student_id: studentId });
   if (attempts?.remaining === 0) return error(res, 409, "Ya utilizaste los tres intentos de esta actividad. Consulta a tu docente.");
   if (assignment.assessment_mode === "concept_exam") {
