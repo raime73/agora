@@ -207,10 +207,18 @@ async function fileBase64(file) {
 }
 async function uploadToDrive(file) {
   const upload = await post("/api/uploads/init", { name: file.name, size: file.size });
-  const mime = file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "text/plain";
-  const response = await fetch(upload.upload_url, { method: "PUT", headers: { "Content-Type": mime }, body: file });
-  if (!response.ok) throw new Error(`Google Drive no pudo guardar ${file.name} (${response.status}).`);
+  await uploadInChunks(file, upload);
   return { name: file.name, file_id: upload.file_id };
+}
+async function uploadInChunks(blob, upload) {
+  const chunkSize = 3 * 1024 * 1024;
+  for (let start = 0; start < blob.size; start += chunkSize) {
+    const end = Math.min(start + chunkSize, blob.size);
+    const result = await api("/api/uploads/chunk", { method: "POST", headers: {
+      "Content-Type": "application/octet-stream", "Content-Range": `bytes ${start}-${end - 1}/${blob.size}`,
+      "X-Agora-Upload-Token": upload.upload_token }, body: blob.slice(start, end) });
+    if (Boolean(result.complete) !== (end === blob.size)) throw new Error("La carga quedó incompleta. Intenta de nuevo.");
+  }
 }
 async function submissionFile(file) {
   return state.storageMode === "drive" ? uploadToDrive(file) : { name: file.name, base64: await fileBase64(file) };
@@ -282,8 +290,7 @@ async function uploadPendingMedia() {
       if (state.storageMode === "drive") {
         if (!item.fileId) {
           const upload = await post(`/api/sessions/${state.sessionId}/media-upload`, { kind, size: blob.size });
-          const response = await fetch(upload.upload_url, { method: "PUT", headers: { "Content-Type": `${kind}/webm` }, body: blob });
-          if (!response.ok) throw new Error(`No se pudo guardar ${kind} en Drive.`);
+          await uploadInChunks(blob, upload);
           item.fileId = upload.file_id;
         }
         await post(`/api/sessions/${state.sessionId}/media-complete`, { kind, file_id: item.fileId });

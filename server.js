@@ -11,7 +11,7 @@ import { CONSENT_VERSION, recordConsent } from "./lib/consent.js";
 import { SURVEY_ITEMS, SURVEY_VERSION, summarizeSurveys, validateSurvey } from "./lib/survey.js";
 import { extractTextFromBytes } from "./lib/extract.js";
 import { clearTeacherCookie, isTeacher, teacherCookie } from "./lib/teacher-auth.js";
-import { downloadDriveFile, initiateDriveUpload, listStoredJson, openDriveVideo, readStoredJson as readJson,
+import { downloadDriveFile, initiateDriveUpload, listStoredJson, openDriveVideo, readStoredJson as readJson, uploadDriveChunk,
   storageMode, verifyDriveFile, writeStoredJson as writeJson } from "./lib/storage.js";
 
 const exec = promisify(execFile);
@@ -342,6 +342,11 @@ async function initSourceUpload(req, res) {
   const mimeType = extension === ".pdf" ? "application/pdf" : "text/plain";
   json(res, 200, await initiateDriveUpload({ kind: "files", name: `${id()}${extension}`, size: input.size, mimeType }));
 }
+async function proxyUploadChunk(req, res) {
+  if (storageMode !== "drive") return error(res, 409, "La carga directa solo aplica al despliegue en Drive.");
+  const bytes = await body(req, 3 * 1024 * 1024);
+  return json(res, 200, await uploadDriveChunk(req.headers["x-agora-upload-token"], req.headers["content-range"], bytes));
+}
 async function initMediaUpload(req, res, sessionId) {
   if (storageMode !== "drive") return error(res, 409, "La carga directa solo aplica al despliegue en Drive.");
   if (!isId(sessionId)) return error(res, 400, "Sesión inválida.");
@@ -448,6 +453,7 @@ export async function handler(req, res) {
     if (req.method === "GET" && pathname === "/api/survey") return json(res, 200, { version: SURVEY_VERSION, items: SURVEY_ITEMS });
     if (req.method === "GET" && pathname === "/api/storage-mode") return json(res, 200, { mode: storageMode });
     if (req.method === "POST" && pathname === "/api/uploads/init") return await initSourceUpload(req, res);
+    if (req.method === "POST" && pathname === "/api/uploads/chunk") return await proxyUploadChunk(req, res);
     if (req.method === "POST" && pathname === "/api/submissions") return await createSubmission(req, res);
     if (req.method === "POST" && pathname === "/api/submissions/lookup") return await lookupSubmission(req, res);
     if (req.method === "POST" && pathname === "/api/sessions") return await startSession(req, res);
