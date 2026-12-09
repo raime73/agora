@@ -2,7 +2,7 @@
 
 ## Diseño de esta versión
 
-Vercel ejecuta el servidor de Node y sirve las pantallas. Google Drive guarda las entregas, los registros JSON, el video y el audio en una carpeta privada `Agora`. El navegador envía archivos y grabaciones directamente a Drive mediante una URL temporal de carga; la clave de Google y la clave de OpenAI permanecen en el servidor. `/admin` y todas las API docentes requieren una contraseña. El piloto local conserva su comportamiento sin contraseña.
+Vercel ejecuta el servidor de Node y sirve las pantallas. Google Drive guarda las entregas, los registros JSON, el video y el audio en una carpeta privada `Agora`. El navegador envía archivos y grabaciones al servidor de Ágora en fragmentos de 3 MB; el servidor los transfiere a Drive con una autorización temporal firmada. Así se evita que el navegador dependa de la respuesta CORS de Drive. La clave de Google y la clave de OpenAI permanecen en el servidor. `/admin` y todas las API docentes requieren una contraseña. El piloto local conserva su comportamiento sin contraseña.
 
 ## Preparación
 
