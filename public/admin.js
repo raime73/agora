@@ -216,8 +216,8 @@ async function loadDetail(sessionId) {
     if (session.media?.video) { const video = el("video"); video.controls = true; video.preload = "metadata"; video.src = `/api/teacher/video/${sessionId}`; media.append(video); }
     else media.append(el("p", "No hay video guardado para esta sesión.", "muted"));
     if (session.multimodal) { const details = el("details"); details.append(el("summary", "Ver análisis exploratorio de señales"), el("pre", JSON.stringify(session.multimodal, null, 2))); media.append(details); }
-    if (!session.consent?.optional_analysis) media.append(el("p", "El estudiante no autorizó el análisis facial y vocal opcional.", "muted"));
-    else if (state.storageMode === "drive") media.append(el("p", "El análisis facial y vocal opcional no está disponible en este despliegue.", "muted"));
+    if (state.storageMode === "drive") media.append(el("p", "La grabación fue autorizada. Ágora en línea todavía no realiza análisis facial y vocal, por lo que no solicitó ese permiso adicional.", "muted"));
+    else if (!session.consent?.optional_analysis) media.append(el("p", "El estudiante no autorizó el análisis facial y vocal opcional.", "muted"));
     box.append(media);
     appendSurvey(box, session);
     status("Expediente cargado.");
