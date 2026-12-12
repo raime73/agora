@@ -12,9 +12,9 @@ La [especificación vigente](SPEC.md) distingue el piloto local del despliegue p
 
 1. Copiar `.env.example` a `.env` y sustituir el marcador por una clave propia de OpenAI. En este equipo el `.env` local ya está configurado; nunca debe subirse a GitHub.
 2. En esta carpeta, ejecutar `npm install` y `npm start` con Node.js 20 o posterior.
-3. Abrir `http://127.0.0.1:3100` en Chrome o Edge recientes.
+3. Abrir `http://127.0.0.1:3100/registro` en Chrome o Edge recientes. Al elegir una entrega, la aplicación continúa en `/entrevista`; ambos pasos tienen rutas propias.
 4. El estudiante elige materia, docente y actividad, escribe matrícula y nombre, selecciona su eje y adjunta su trabajo en PDF con texto seleccionable, TXT o Markdown. Indica equipo sólo cuando la actividad es colectiva. Si hay un archivo individual o bitácora separado, lo adjunta en el segundo campo.
-5. Después avanza por pantallas separadas: información y consentimiento, prueba de cámara y micrófono sin grabación, e instrucciones. El botón **Siguiente: iniciar entrevista y grabación** es el inicio formal. Antes de ese clic no se graba nada.
+5. Después avanza por pantallas separadas: información y consentimiento, instrucciones y prueba de cámara y micrófono sin grabación. La entrevista y la grabación comienzan sólo al pulsar **Iniciar entrevista y grabación** después de comprobar los dispositivos.
 6. Al terminar la entrevista, se detiene y guarda la grabación. El estudiante responde una encuesta final de siete afirmaciones (escala 1–5) y un comentario opcional. La encuesta no afecta la valoración de aprendizaje.
 7. El docente abre `http://127.0.0.1:3100/admin` directamente. En el piloto local no se pide contraseña; en el despliegue público sí. Allí puede consultar expedientes, video, valoración por criterio y encuesta, generar la valoración y registrar su revisión. La clave de OpenAI permanece en el servidor.
 

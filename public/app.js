@@ -1,7 +1,7 @@
 import { createAnswerBuffer } from "./answer-buffer.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { catalog: null, submissionId: null, submissionKey: null, sessionId: null, sessionKey: null, storageMode: "local", question: null, stage: "studentPanel", deviceReady: false,
+const state = { catalog: null, submissionId: null, submissionKey: null, sessionId: null, sessionKey: null, storageMode: "local", question: null, stage: "studentPanel", interviewStage: "consentPanel", deviceReady: false,
   stream: null, pc: null, channel: null, remoteStream: null, audioContext: null,
   meterContext: null, meterFrame: null,
   mixedDestination: null, videoRecorder: null, audioRecorder: null, videoChunks: [], audioChunks: [],
@@ -27,11 +27,69 @@ async function api(url, options = {}) {
 }
 const post = (url, value, headers = {}) => api(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(value) });
 const studentStages = ["studentPanel", "consentPanel", "devicePanel", "instructionsPanel", "interviewPanel", "surveyPanel", "completionPanel"];
-function showStage(panelId) {
+function normalizedPath() { return window.location.pathname.replace(/\/+$/, "") || "/"; }
+function setPageRoute(page, replace = false) {
+  const path = page === "interview" ? "/entrevista" : "/registro";
+  if (normalizedPath() !== path) window.history[replace ? "replaceState" : "pushState"]({ agoraPage: page }, "", path);
+  updateStudentNavigation(page);
+}
+function updateStudentNavigation(page) {
+  for (const [id, active] of [["registrationLink", page === "registration"], ["interviewLink", page === "interview"]]) {
+    const link = $(id);
+    link.classList.toggle("active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+}
+function showStage(panelId, { updateRoute = true } = {}) {
+  const page = panelId === "studentPanel" ? "registration" : "interview";
+  if (page === "interview") state.interviewStage = panelId;
   state.stage = panelId;
+  if (updateRoute) setPageRoute(page);
+  else updateStudentNavigation(page);
   for (const id of studentStages) $(id).classList.toggle("hidden", id !== panelId);
   $("hero").classList.toggle("hidden", panelId !== "studentPanel");
   $(panelId).scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function protectedFromLeavingInterview() { return Boolean((state.sessionId && !state.stopped) || state.pendingMedia.length); }
+function handlePageRoute() {
+  if (normalizedPath() === "/entrevista") {
+    if (!state.submissionId) {
+      setPageRoute("registration", true);
+      showStage("studentPanel", { updateRoute: false });
+      status("submissionStatus", "Primero busca o guarda tu entrega para continuar a la entrevista.", true);
+      return;
+    }
+    showStage(state.interviewStage || "consentPanel", { updateRoute: false });
+    return;
+  }
+  if (protectedFromLeavingInterview()) {
+    setPageRoute("interview", true);
+    status("interviewStatus", "La entrevista está activa o aún guarda la grabación. Interrúmpela o espera a que termine el guardado antes de salir.", true);
+    return;
+  }
+  releasePreview();
+  state.interviewStage = "consentPanel";
+  showStage("studentPanel", { updateRoute: false });
+}
+function navigateToPage(page) {
+  if (page === "registration") {
+    if (protectedFromLeavingInterview()) {
+      status("interviewStatus", "La entrevista está activa o aún guarda la grabación. Interrúmpela o espera a que termine el guardado antes de salir.", true);
+      return;
+    }
+    if (state.stage !== "studentPanel") {
+      releasePreview();
+      state.interviewStage = "consentPanel";
+    }
+    showStage("studentPanel");
+    return;
+  }
+  if (!state.submissionId) {
+    status("submissionStatus", "Primero busca o guarda tu entrega para continuar a la entrevista.", true);
+    return;
+  }
+  showStage(state.interviewStage || "consentPanel");
 }
 function stopMicMeter() {
   if (state.meterFrame) cancelAnimationFrame(state.meterFrame);
@@ -187,7 +245,7 @@ function chooseSubmission(item) {
   state.sessionId = null; state.sessionKey = null; state.question = null; state.stopped = false;
   $("transcript").replaceChildren();
   $("recordingBadge").textContent = "CÁMARA EN ESPERA"; $("recordingBadge").classList.remove("live");
-  $("startBtn").disabled = false; status("startStatus", "");
+  $("deviceNextBtn").disabled = true; status("startStatus", "");
   $("consentRecording").checked = false; $("consentAnalysis").checked = false;
   $("consentNextBtn").disabled = true;
   showStage("consentPanel");
@@ -474,7 +532,7 @@ async function connectVoice() {
 async function startInterview() {
   if (!state.submissionId || !$("consentRecording").checked) return status("startStatus", "Vuelve al consentimiento y selecciona una entrega.", true);
   if (!devicesLive()) return status("startStatus", "La cámara o el micrófono ya no están disponibles. Vuelve a revisarlos.", true);
-  $("startBtn").disabled = true;
+  $("deviceNextBtn").disabled = true;
   status("startStatus", "Iniciando la entrevista y la grabación...");
   try {
     const created = await post("/api/sessions", { submission_id: state.submissionId, submission_key: state.submissionKey, student_id: $("studentId").value.trim(),
@@ -485,7 +543,7 @@ async function startInterview() {
     showStage("interviewPanel");
     $("stopBtn").classList.remove("hidden");
     speakQuestion(created.question);
-  } catch (error) { status("startStatus", error.message, true); $("startBtn").disabled = false;
+  } catch (error) { status("startStatus", error.message, true); $("deviceNextBtn").disabled = false;
     if (state.sessionId) post(`/api/sessions/${state.sessionId}/abort`, {}).catch(() => {});
     state.sessionId = null; state.sessionKey = null; state.pc?.close();
     await Promise.all([stopRecorder(state.videoRecorder), stopRecorder(state.audioRecorder)]);
@@ -495,25 +553,28 @@ async function startInterview() {
 
 $("course").onchange = updateCourse; $("assignment").onchange = updateAssignment;
 $("uploadBtn").onclick = uploadSubmission; $("lookupBtn").onclick = lookup;
+$("registrationLink").addEventListener("click", (event) => { event.preventDefault(); navigateToPage("registration"); });
+$("interviewLink").addEventListener("click", (event) => { event.preventDefault(); navigateToPage("interview"); });
+window.addEventListener("popstate", handlePageRoute);
 $("consentRecording").onchange = () => { $("consentNextBtn").disabled = !$("consentRecording").checked; };
-$("backToSubmissionBtn").onclick = () => showStage("studentPanel");
-$("consentNextBtn").onclick = () => { if ($("consentRecording").checked) showStage("devicePanel"); };
+$("backToSubmissionBtn").onclick = () => navigateToPage("registration");
+$("consentNextBtn").onclick = () => { if ($("consentRecording").checked) showStage("instructionsPanel"); };
+$("instructionsNextBtn").onclick = () => showStage("devicePanel");
 $("checkDevicesBtn").onclick = checkDevices;
-$("backToConsentBtn").onclick = () => { releasePreview(); showStage("consentPanel"); };
-$("deviceNextBtn").onclick = () => { if (devicesLive()) showStage("instructionsPanel"); else status("deviceStatus", "Vuelve a comprobar cámara y micrófono.", true); };
-$("backToDevicesBtn").onclick = () => { showStage("devicePanel"); if (devicesLive() && !state.meterContext) startMicMeter(state.stream); };
-$("startBtn").onclick = startInterview;
+$("backToConsentBtn").onclick = () => showStage("consentPanel");
+$("backToInstructionsBtn").onclick = () => { releasePreview(); showStage("instructionsPanel"); };
+$("deviceNextBtn").onclick = startInterview;
 $("stopBtn").onclick = async () => { if (state.sessionId) await post(`/api/sessions/${state.sessionId}/abort`, {}); await finishInterview(true); };
 $("retryMediaBtn").onclick = uploadPendingMedia;
 window.addEventListener("beforeunload", (event) => {
-  if (!state.pendingMedia.length) return;
+  if (!protectedFromLeavingInterview()) return;
   event.preventDefault();
   event.returnValue = "";
 });
 $("finishAnswerBtn").onclick = () => { const answer = state.answerBuffer.finish(); if (answer) submitAnswer(answer); };
 $("manualBtn").onclick = () => { const text = $("manualAnswer").value.trim(); if (text) { $("manualAnswer").value = ""; state.answerBuffer.clear(); submitAnswer(text); } };
 $("submitSurveyBtn").onclick = submitSurvey;
-$("newInterviewBtn").onclick = () => window.location.assign("/");
+$("newInterviewBtn").onclick = () => window.location.assign("/registro");
 try { const [catalog, storage] = await Promise.all([api("/api/catalog"), api("/api/storage-mode")]);
   state.catalog = catalog; state.storageMode = storage.mode;
   if (storage.mode === "drive") {
@@ -522,3 +583,10 @@ try { const [catalog, storage] = await Promise.all([api("/api/catalog"), api("/a
   }
   selectOptions($("course"), state.catalog.courses, "course_id", "title"); updateCourse(); }
 catch (error) { status("submissionStatus", error.message, true); }
+const initialRoute = normalizedPath();
+if (initialRoute === "/entrevista") {
+  handlePageRoute();
+} else {
+  setPageRoute("registration", true);
+  showStage("studentPanel", { updateRoute: false });
+}

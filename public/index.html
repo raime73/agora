@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ágora · Defensa de aprendizaje</title>
-  <link rel="stylesheet" href="/style.css?v=20261208-2">
-  <script type="module" src="/app.js?v=20261209-2"></script>
+  <link rel="stylesheet" href="/style.css?v=20261211-2">
+  <script type="module" src="/app.js?v=20261211-1"></script>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><span class="brand-mark">Á</span><span>ÁGORA <small>APRENDIZAJE AUTÉNTICO</small></span></div><span class="pilot">PILOTO LOCAL</span></header>
+  <header class="topbar"><div class="brand"><span class="brand-mark">Á</span><span>ÁGORA <small>APRENDIZAJE AUTÉNTICO</small></span></div><nav id="studentNavigation" class="student-navigation" aria-label="Pasos del estudiante"><a id="registrationLink" href="/registro" class="active" aria-current="page">1. Registro</a><a id="interviewLink" href="/entrevista">2. Entrevista</a></nav><a class="teacher-link" href="/admin">Panel docente</a><span class="pilot">PILOTO LOCAL</span></header>
   <main>
     <section id="hero" class="hero"><div id="heroEyebrow" class="eyebrow">DEFENSA ORAL BASADA EN TU TRABAJO</div><h1>Explica tus decisiones.<br><em>Demuestra lo que comprendes.</em></h1><p id="heroDescription">Ágora lee tu entrega y conversa contigo sobre el proceso, la evidencia y las decisiones que tomaste. La valoración llega después de la entrevista.</p></section>
     <section id="studentPanel" class="panel">
@@ -34,19 +34,20 @@
       </div>
       <label class="check-row"><input id="consentRecording" type="checkbox"><span id="consentRecordingText">Acepto que se graben mi cámara y micrófono durante la entrevista y que mi entrega, mis respuestas, el video y el audio se guarden para la revisión académica descrita arriba.</span></label>
       <label id="analysisConsentRow" class="check-row"><input id="consentAnalysis" type="checkbox"><span>Opcional: acepto que el docente pueda ejecutar después un análisis exploratorio de señales faciales y vocales. No se usa para calcular mi aprendizaje o calificación.</span></label>
-      <div class="actions"><button id="backToSubmissionBtn" class="secondary" type="button">Volver a mi entrega</button><button id="consentNextBtn" class="primary" type="button" disabled>Siguiente: revisar cámara y micrófono</button></div>
-    </section>
-    <section id="devicePanel" class="panel hidden" aria-labelledby="deviceTitle">
-      <div class="section-title"><span class="step">03</span><div><h2 id="deviceTitle">Revisa cámara y micrófono</h2><p>El navegador pedirá permiso para usarlos. Esta es sólo una vista previa: <strong>todavía no hay grabación ni entrevista</strong>.</p></div></div>
-      <div class="interview-layout"><div class="camera"><video id="devicePreview" muted autoplay playsinline></video><span>VISTA PREVIA · SIN GRABAR</span></div><div class="device-checks"><p>Cámara: <strong id="cameraCheck">Pendiente</strong></p><p>Micrófono: <strong id="microphoneCheck">Pendiente</strong></p><div class="mic-meter" role="img" aria-label="Nivel de audio del micrófono"><span id="micLevel"></span></div><small>Habla para comprobar que se mueve la barra del micrófono.</small><div id="deviceStatus" class="status" role="status">Pulsa el botón para comprobar tus dispositivos.</div><button id="checkDevicesBtn" class="secondary" type="button">Permitir y probar cámara y micrófono</button></div></div>
-      <div class="actions flow-actions"><button id="backToConsentBtn" class="secondary" type="button">Volver al consentimiento</button><button id="deviceNextBtn" class="primary" type="button" disabled>Siguiente: leer instrucciones</button></div>
+      <div class="actions"><button id="backToSubmissionBtn" class="secondary" type="button">Volver a mi entrega</button><button id="consentNextBtn" class="primary" type="button" disabled>Siguiente: leer instrucciones</button></div>
     </section>
     <section id="instructionsPanel" class="panel hidden" aria-labelledby="instructionsTitle">
-      <div class="section-title"><span class="step">04</span><div><h2 id="instructionsTitle">Cómo será tu defensa</h2><p>Esta es la última pantalla antes de comenzar. La cámara y el micrófono están listos, pero aún no se graba.</p></div></div>
-      <ol class="instructions-list"><li id="firstInstruction">Ágora hará una pregunta a la vez sobre el trabajo que seleccionaste.</li><li>Responde con tus propias palabras. Puedes detenerte a pensar y continuar; pulsa <strong>Terminar respuesta</strong> cuando acabes.</li><li id="thirdInstruction">Las preguntas pueden adaptarse a tus respuestas y explorar decisiones, alternativas y límites. No necesitas memorizar sintaxis.</li><li>La entrevista y la grabación comenzarán únicamente cuando pulses el botón de abajo. Después, el docente podrá revisar la evidencia y solicitar una valoración preliminar.</li></ol>
-      <div class="start-warning"><strong>El siguiente clic inicia la entrevista y la grabación de cámara y audio.</strong> A partir de ese momento aparecerá el indicador «GRABANDO».</div>
+      <div class="section-title"><span class="step">03</span><div><h2 id="instructionsTitle">Cómo será tu defensa</h2><p>Lee estas indicaciones antes de comprobar cámara y micrófono. En esta pantalla todavía no se solicita acceso a los dispositivos.</p></div></div>
+      <ol class="instructions-list"><li id="firstInstruction">Ágora hará una pregunta a la vez sobre el trabajo que seleccionaste.</li><li>Responde con tus propias palabras. Puedes detenerte a pensar y continuar; pulsa <strong>Terminar respuesta</strong> cuando acabes.</li><li id="thirdInstruction">Las preguntas pueden adaptarse a tus respuestas y explorar decisiones, alternativas y límites. No necesitas memorizar sintaxis.</li><li>Después de leer, comprobarás cámara y micrófono en una vista previa sin grabación. La entrevista comenzará sólo cuando confirmes el inicio en la pantalla siguiente.</li></ol>
+      <div class="actions"><button id="backToConsentBtn" class="secondary" type="button">Volver al consentimiento</button><button id="instructionsNextBtn" class="primary" type="button">Siguiente: revisar cámara y micrófono</button></div>
+      <div class="start-warning"><strong>La prueba de cámara y micrófono no inicia la grabación.</strong> Tendrás que confirmar el inicio de la entrevista en la siguiente pantalla.</div>
+    </section>
+    <section id="devicePanel" class="panel hidden" aria-labelledby="deviceTitle">
+      <div class="section-title"><span class="step">04</span><div><h2 id="deviceTitle">Revisa cámara y micrófono</h2><p>El navegador pedirá permiso para usarlos. Esta es sólo una vista previa: <strong>todavía no hay grabación ni entrevista</strong>.</p></div></div>
+      <div class="interview-layout"><div class="camera"><video id="devicePreview" muted autoplay playsinline></video><span>VISTA PREVIA · SIN GRABAR</span></div><div class="device-checks"><p>Cámara: <strong id="cameraCheck">Pendiente</strong></p><p>Micrófono: <strong id="microphoneCheck">Pendiente</strong></p><div class="mic-meter" role="img" aria-label="Nivel de audio del micrófono"><span id="micLevel"></span></div><small>Habla para comprobar que se mueve la barra del micrófono.</small><div id="deviceStatus" class="status" role="status">Pulsa el botón para comprobar tus dispositivos.</div><button id="checkDevicesBtn" class="secondary" type="button">Permitir y probar cámara y micrófono</button></div></div>
       <div id="startStatus" class="status" role="status"></div>
-      <div class="actions"><button id="backToDevicesBtn" class="secondary" type="button">Volver a revisar dispositivos</button><button id="startBtn" class="primary" type="button">Siguiente: iniciar entrevista y grabación</button></div>
+      <div class="actions flow-actions"><button id="backToInstructionsBtn" class="secondary" type="button">Volver a instrucciones</button><button id="deviceNextBtn" class="primary" type="button" disabled>Iniciar entrevista y grabación</button></div>
+      <div class="start-warning"><strong>El siguiente clic inicia la entrevista y la grabación de cámara y audio.</strong> A partir de ese momento aparecerá el indicador «GRABANDO».</div>
     </section>
     <section id="interviewPanel" class="panel hidden">
       <div class="section-title"><span class="step">05</span><div><h2>Defensa oral en curso</h2><p>Habla con naturalidad. Ágora hará una pregunta a la vez y no te dará respuestas durante la sesión.</p></div></div>

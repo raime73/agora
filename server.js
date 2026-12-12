@@ -421,7 +421,8 @@ async function evaluate(req, res, sessionId) {
   json(res, 200, evaluation);
 }
 async function staticFile(req, res, pathname) {
-  const allowed = { "/": "index.html", "/index.html": "index.html", "/app.js": "app.js",
+  const allowed = { "/": "index.html", "/index.html": "index.html", "/registro": "index.html",
+    "/entrevista": "index.html", "/app.js": "app.js",
     "/answer-buffer.js": "answer-buffer.js", "/style.css": "style.css",
     "/admin": "admin.html", "/admin.html": "admin.html", "/admin.js": "admin.js", "/admin.css": "admin.css" };
   const filename = allowed[pathname];
