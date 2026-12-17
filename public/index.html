@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ágora · Defensa de aprendizaje</title>
   <link rel="stylesheet" href="/style.css?v=20261208-2">
-  <script type="module" src="/app.js?v=20261209-2"></script>
+  <link rel="stylesheet" href="/brand.css?v=20261214-1">
+  <script type="module" src="/app.js?v=20261216-2"></script>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><span class="brand-mark">Á</span><span>ÁGORA <small>APRENDIZAJE AUTÉNTICO</small></span></div><span class="pilot">PILOTO LOCAL</span></header>
+  <header class="topbar"><div class="brand"><span class="brand-name">ÁGORA</span><span class="brand-tagline">APRENDIZAJE AUTÉNTICO</span></div><span id="pilotBadge" class="pilot">PILOTO LOCAL</span></header>
   <main>
-    <section id="hero" class="hero"><div id="heroEyebrow" class="eyebrow">DEFENSA ORAL BASADA EN TU TRABAJO</div><h1>Explica tus decisiones.<br><em>Demuestra lo que comprendes.</em></h1><p id="heroDescription">Ágora lee tu entrega y conversa contigo sobre el proceso, la evidencia y las decisiones que tomaste. La valoración llega después de la entrevista.</p></section>
+    <section id="hero" class="hero"><div class="hero-mark" aria-hidden="true"><span class="mark-vertical"></span><span class="mark-horizontal"></span><span class="mark-intersection"></span></div><div id="heroEyebrow" class="eyebrow">DEFENSA ORAL BASADA EN TU TRABAJO</div><h1>Defiende lo que<br>aprendiste.</h1><p id="heroDescription">Una conversación sobre las decisiones detrás de tu trabajo. La valoración llega después de la entrevista.</p></section>
     <section id="studentPanel" class="panel">
-      <div class="section-title"><span class="step">01</span><div><h2 id="studentStepTitle">Identifica tu trabajo</h2><p id="studentStepDescription">Selecciona materia, docente y actividad; busca una entrega previa o adjunta tu trabajo.</p></div></div>
+      <div class="student-workspace"><div class="student-form">
+      <div class="section-title"><span class="step">01</span><div><h2 id="studentStepTitle">Prepara tu defensa</h2><p id="studentStepDescription">Selecciona tu actividad, identifícate y adjunta el trabajo que defenderás.</p></div></div>
       <div class="grid two"><label>Materia<select id="course"></select></label><label>Docente<select id="teacher"></select></label></div>
       <label id="assignmentLabel">Actividad<select id="assignment"></select></label>
       <div id="assignmentChoices" class="activity-choices hidden" role="group" aria-label="Actividades disponibles"></div>
@@ -20,9 +22,9 @@
       <div class="grid two"><label>Matrícula o identificador institucional<input id="studentId" autocomplete="off" required placeholder="Ej. A01234567"></label><label>Nombre completo<input id="studentName" autocomplete="name" required placeholder="Tu nombre"></label></div>
       <div class="grid two"><label id="teamLabel">Equipo (si aplica)<input id="team" placeholder="Ej. Equipo 3"></label><label id="axisLabel">Eje o variante<select id="axis"></select></label></div>
       <label id="workFileLabel">Trabajo entregado (PDF, TXT o Markdown; máximo 12 MB)<input id="workFile" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"></label>
-      <label id="individualFileLabel">Archivo individual o bitácora (si aplica; PDF, TXT o Markdown)<input id="individualFile" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"></label>
       <div class="actions"><button id="uploadBtn" class="primary" type="button">Guardar entrega</button><button id="lookupBtn" class="secondary" type="button">Buscar mi entrega</button></div>
       <div id="submissionStatus" class="status" role="status"></div><div id="submissionList" class="cards"></div>
+      </div><aside class="journey" aria-label="Etapas de la defensa"><div class="journey-title">TU RECORRIDO</div><ol><li class="current"><span>01</span><strong>Entrega</strong></li><li><span>02</span><strong>Consentimiento y preparación</strong></li><li><span>03</span><strong>Entrevista</strong></li><li><span>04</span><strong>Cierre</strong></li></ol><p>La entrevista comienza después de revisar tus permisos y probar tus dispositivos.</p></aside></div>
     </section>
     <section id="consentPanel" class="panel hidden" aria-labelledby="consentTitle">
       <div class="section-title"><span class="step">02</span><div><h2 id="consentTitle">Antes de continuar: grabación y datos</h2><p>Lee esta información con calma. Aquí todavía no se encienden la cámara ni el micrófono y no se está grabando.</p></div></div>
@@ -33,7 +35,7 @@
         <p id="storageDisclosure">Los archivos quedan en este equipo local. Este piloto no tiene cuentas ni acceso restringido a la vista docente, y todavía no borra las grabaciones automáticamente. No se graba tu pantalla. Puedes interrumpir la entrevista; quedará registrada como interrumpida y sin valoración.</p>
       </div>
       <label class="check-row"><input id="consentRecording" type="checkbox"><span id="consentRecordingText">Acepto que se graben mi cámara y micrófono durante la entrevista y que mi entrega, mis respuestas, el video y el audio se guarden para la revisión académica descrita arriba.</span></label>
-      <label id="analysisConsentRow" class="check-row"><input id="consentAnalysis" type="checkbox"><span>Opcional: acepto que el docente pueda ejecutar después un análisis exploratorio de señales faciales y vocales. No se usa para calcular mi aprendizaje o calificación.</span></label>
+      <label id="analysisConsentRow" class="check-row"><input id="consentAnalysis" type="checkbox"><span>Acepto que el docente pueda ejecutar después un análisis exploratorio de señales faciales y vocales a partir de mi grabación. Este análisis se muestra por separado y no se usa para calcular mi aprendizaje o calificación.</span></label>
       <div class="actions"><button id="backToSubmissionBtn" class="secondary" type="button">Volver a mi entrega</button><button id="consentNextBtn" class="primary" type="button" disabled>Siguiente: revisar cámara y micrófono</button></div>
     </section>
     <section id="devicePanel" class="panel hidden" aria-labelledby="deviceTitle">

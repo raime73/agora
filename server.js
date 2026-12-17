@@ -4,13 +4,17 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import crypto from "node:crypto";
-import { DATA, ROOT, catalog, hash, id, isId, loadEnv, readJson as readLocalJson, safeText, sessionPath, submissionPath, validateAssignment } from "./lib/core.js";
+import { DATA, ROOT, catalog, hash, id, isId, loadEnv, orientativeScoreForReview, readJson as readLocalJson, safeText, sessionPath, submissionPath, validateAssignment } from "./lib/core.js";
 import { considerFollowup, createRealtimeCall, evaluateInterview, planInterview } from "./lib/ai.js";
+import { proposeAssessmentEdit } from "./lib/ai.js";
+import { buildAssessmentRevision, editableCriteria } from "./lib/assignment-editor.js";
 import { attemptExpired, attemptStatus, hasAttemptLimit } from "./lib/attempts.js";
 import { CONSENT_VERSION, recordConsent } from "./lib/consent.js";
 import { SURVEY_ITEMS, SURVEY_VERSION, summarizeSurveys, validateSurvey } from "./lib/survey.js";
 import { extractTextFromBytes } from "./lib/extract.js";
-import { clearTeacherCookie, isTeacher, teacherCookie } from "./lib/teacher-auth.js";
+import { clearTeacherCookie, isTeacher, parseTeacherUsers, teacherCookie, teacherIdentity } from "./lib/teacher-auth.js";
+import { interviewCounts } from "./public/interview-selection.js";
+import { seekableVideo, sendLocalAttachment, sendLocalMedia } from "./lib/local-video.js";
 import { downloadDriveFile, initiateDriveUpload, listStoredJson, openDriveVideo, readStoredJson as readJson, uploadDriveChunk,
   storageMode, verifyDriveFile, writeStoredJson as writeJson } from "./lib/storage.js";
 
@@ -21,10 +25,29 @@ const HOST = "127.0.0.1";
 const PYTHON = process.env.AGORA_PYTHON || await fs.access(path.join(ROOT, ".venv", "bin", "python3")).then(
   () => path.join(ROOT, ".venv", "bin", "python3"), () => "python3");
 const CATALOG = await catalog();
+const TEACHER_USERS = parseTeacherUsers(process.env.AGORA_ADMIN_USERS_JSON);
 for (const assignment of CATALOG.assignments) validateAssignment(assignment, CATALOG.courses.find((course) => course.course_id === assignment.course_id));
-if (storageMode === "drive" && (!process.env.AGORA_ADMIN_PASSWORD_HASH || !process.env.AGORA_ADMIN_SESSION_SECRET)) {
-  throw new Error("El despliegue público requiere contraseña docente y secreto de sesión.");
+if (storageMode === "drive" && (!TEACHER_USERS || !process.env.AGORA_ADMIN_SESSION_SECRET)) {
+  throw new Error("El despliegue público requiere las tres cuentas docentes y el secreto de sesión.");
 }
+
+function assignmentOverridePath(assignmentId) { return path.join(DATA, "assignment-overrides", `${assignmentId}.json`); }
+async function refreshAssignment(assignmentId) {
+  const index = CATALOG.assignments.findIndex((item) => item.assignment_id === assignmentId);
+  if (index < 0) throw Object.assign(new Error("Actividad no encontrada."), { status: 404 });
+  let override;
+  try { override = await readJson(assignmentOverridePath(assignmentId)); }
+  catch (cause) { if (cause.code !== "ENOENT") throw cause; }
+  if (override) {
+    const original = CATALOG.assignments[index];
+    if (override.assignment_id !== original.assignment_id || override.course_id !== original.course_id)
+      throw new Error("La versión guardada no corresponde a esta actividad.");
+    validateAssignment(override, CATALOG.courses.find((course) => course.course_id === override.course_id));
+    CATALOG.assignments[index] = override;
+  }
+  return CATALOG.assignments[index];
+}
+async function refreshAssignments() { await Promise.all(CATALOG.assignments.map((item) => refreshAssignment(item.assignment_id))); }
 
 function json(res, status, value) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
@@ -40,7 +63,7 @@ function routeParts(req) {
   return new URL(pathname, `http://${HOST}:${PORT}`).pathname.split("/").filter(Boolean);
 }
 function authorizeTeacher(req, res) {
-  if (storageMode === "local" || isTeacher(req, process.env.AGORA_ADMIN_SESSION_SECRET)) return true;
+  if (storageMode === "local" || isTeacher(req, TEACHER_USERS, process.env.AGORA_ADMIN_SESSION_SECRET)) return true;
   error(res, 401, "Inicia sesión como docente para abrir este expediente."); return false;
 }
 async function authorizeStudent(req, res, sessionId) {
@@ -101,8 +124,42 @@ function publicCatalog() {
       ({ assignment_id, course_id, title, case_study, axes, version, modality, assessment_mode, artifact_expectations,
         upload_note: deliverable_requirements?.platform_upload || null })) };
 }
+function teacherAssignments() {
+  return { courses: CATALOG.courses.map(({ course_id, title, instructors }) => ({ course_id, title, instructors })),
+    assignments: CATALOG.assignments.map((assignment) => ({ assignment_id: assignment.assignment_id,
+      course_id: assignment.course_id, title: assignment.title, version: assignment.version,
+      criteria: editableCriteria(assignment), assessment_revision: assignment.assessment_revision || null })) };
+}
+async function proposeTeacherAssessment(req, res, assignmentId) {
+  const input = await inputJson(req, 32 * 1024);
+  const teacherText = input.teacher_text;
+  if (typeof teacherText !== "string" || teacherText.trim().length < 20 || teacherText.length > 10000)
+    return error(res, 400, "Describe el enfoque docente en al menos 20 y máximo 10 000 caracteres.");
+  const assignment = await refreshAssignment(assignmentId);
+  const course = CATALOG.courses.find((item) => item.course_id === assignment.course_id);
+  let proposal, draft, correction = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    proposal = await proposeAssessmentEdit(assignment, teacherText.trim(), correction);
+    try { draft = buildAssessmentRevision(assignment, course, proposal.criteria, teacherText.trim()); break; }
+    catch (cause) { if (attempt === 1) throw cause; correction = cause.message; }
+  }
+  json(res, 200, { summary: safeText(proposal.summary, 1200), criteria: editableCriteria(draft),
+    current_version: assignment.version, next_version: draft.version, base_hash: hash(JSON.stringify(assignment)) });
+}
+async function publishTeacherAssessment(req, res, assignmentId) {
+  const input = await inputJson(req, 64 * 1024);
+  const current = await refreshAssignment(assignmentId);
+  if (input.base_hash !== hash(JSON.stringify(current)))
+    return error(res, 409, "Los criterios cambiaron desde la vista previa. Genera una propuesta nueva antes de guardar.");
+  const course = CATALOG.courses.find((item) => item.course_id === current.course_id);
+  const next = buildAssessmentRevision(current, course, input.criteria, input.teacher_text);
+  await writeJson(assignmentOverridePath(assignmentId), next);
+  CATALOG.assignments[CATALOG.assignments.findIndex((item) => item.assignment_id === assignmentId)] = next;
+  json(res, 200, { assignment_id: assignmentId, version: next.version, updated_at: next.assessment_revision.updated_at });
+}
 async function createSubmission(req, res) {
   const input = await inputJson(req, storageMode === "drive" ? 1024 * 1024 : 36 * 1024 * 1024);
+  await refreshAssignment(input.assignment_id);
   const { assignment } = configured(input.course_id, input.assignment_id, input.teacher_id);
   const studentId = safeText(input.student_id, 70);
   const studentName = safeText(input.student_name, 120);
@@ -194,10 +251,10 @@ async function lookupSubmission(req, res) {
 }
 async function startSession(req, res) {
   const input = await inputJson(req);
-  const consent = { ...recordConsent(input.consent), storage_mode: storageMode,
-    optional_analysis: storageMode === "local" && input.consent?.optional_analysis === true };
+  const consent = { ...recordConsent(input.consent), storage_mode: storageMode };
   if (!isId(input.submission_id)) return error(res, 400, "Entrega inválida.");
   const submission = await readJson(submissionPath(input.submission_id));
+  await refreshAssignment(submission.assignment_id);
   if (safeText(input.student_id, 70) !== submission.student_id) return error(res, 403, "La matrícula no corresponde a la entrega.");
   if (storageMode === "drive" && hash(String(input.submission_key || "")) !== submission.submission_key_hash) return error(res, 403, "Esta entrega no pertenece a este navegador.");
   const { assignment } = configured(submission.course_id, submission.assignment_id, submission.teacher_id);
@@ -239,6 +296,12 @@ async function answerQuestion(req, res, sessionId) {
   const submission = await readJson(submissionPath(session.submission_id));
   const assignment = assignmentForSession(session, submission);
   const answeredQuestion = session.current_question;
+  const questionTurn = [...session.turns].reverse().find((turn) =>
+    turn.speaker === "agora" && turn.question_id === answeredQuestion.id);
+  if (questionTurn && typeof input.video_offset_seconds === "number" &&
+      Number.isFinite(input.video_offset_seconds) && input.video_offset_seconds >= 0 && input.video_offset_seconds <= 3600) {
+    questionTurn.video_offset_seconds = Math.round(input.video_offset_seconds * 1000) / 1000;
+  }
   session.turns.push({ speaker: "student", question_id: answeredQuestion.id, criterion_id: answeredQuestion.criterion_id, text, at: new Date().toISOString() });
   const maxExtras = Math.max(0, assignment.interview_policy.max_questions - session.plan.length);
   const priorExtras = session.followups_by_criterion[answeredQuestion.criterion_id] || 0;
@@ -322,15 +385,32 @@ async function uploadMedia(req, res, sessionId, kind) {
   if (!isId(sessionId)) return error(res, 400, "Sesión inválida.");
   const session = await readJson(sessionPath(sessionId));
   if (session.consent?.recording !== true) return error(res, 403, "La sesión no registra aceptación de la grabación.");
-  const media = await body(req, kind === "video" ? 200 * 1024 * 1024 : 60 * 1024 * 1024);
-  if (!media.length) return error(res, 400, "Grabación vacía.");
+  const limit = (kind === "video" ? 500 : 60) * 1024 * 1024;
   const dir = path.join(DATA, "media", sessionId);
   await fs.mkdir(dir, { recursive: true });
   const filename = kind === "video" ? "interview.webm" : "student-audio.webm";
-  await fs.writeFile(path.join(dir, filename), media, { mode: 0o600 });
-  session.media[kind] = { filename, bytes: media.length, sha256: hash(media), uploaded_at: new Date().toISOString() };
+  const temporary = path.join(dir, `${filename}.${crypto.randomUUID()}.partial`);
+  const file = await fs.open(temporary, "wx", 0o600);
+  const digest = crypto.createHash("sha256");
+  let bytes = 0;
+  try {
+    for await (const chunk of req) {
+      bytes += chunk.length;
+      if (bytes > limit) throw Object.assign(new Error("Grabación demasiado grande."), { status: 413 });
+      digest.update(chunk);
+      await file.writeFile(chunk);
+    }
+    if (!bytes) throw Object.assign(new Error("Grabación vacía."), { status: 400 });
+  } catch (cause) {
+    await file.close();
+    await fs.rm(temporary, { force: true });
+    throw cause;
+  }
+  await file.close();
+  await fs.rename(temporary, path.join(dir, filename));
+  session.media[kind] = { filename, bytes, sha256: digest.digest("hex"), uploaded_at: new Date().toISOString() };
   await writeJson(sessionPath(sessionId), session);
-  json(res, 200, { ok: true, bytes: media.length });
+  json(res, 200, { ok: true, bytes });
 }
 async function initSourceUpload(req, res) {
   if (storageMode !== "drive") return error(res, 409, "La carga directa solo aplica al despliegue en Drive.");
@@ -354,8 +434,8 @@ async function initMediaUpload(req, res, sessionId) {
   if (session.consent?.recording !== true) return error(res, 403, "La grabación no fue autorizada.");
   const input = await inputJson(req);
   if (!["video", "audio"].includes(input.kind) || session.media[input.kind] ||
-    !Number.isSafeInteger(input.size) || input.size < 1 || input.size > (input.kind === "video" ? 200 : 60) * 1024 * 1024) {
-    return error(res, 400, "Grabación inválida o ya guardada.");
+    !Number.isSafeInteger(input.size) || input.size < 1 || input.size > (input.kind === "video" ? 500 : 60) * 1024 * 1024) {
+    return error(res, 400, "Grabación inválida, demasiado grande o ya guardada.");
   }
   const mimeType = input.kind === "video" ? "video/webm" : "audio/webm";
   json(res, 200, await initiateDriveUpload({ kind: "media", name: `${sessionId}-${input.kind}.webm`, size: input.size, mimeType, ownerId: sessionId }));
@@ -369,7 +449,7 @@ async function confirmMediaUpload(req, res, sessionId) {
   if (session.media[input.kind]?.drive_file_id === input.file_id) return json(res, 200, { ok: true, bytes: session.media[input.kind].bytes });
   if (session.media[input.kind]) return error(res, 409, "Ya se guardó otra grabación para esta sesión.");
   const file = await verifyDriveFile(input.file_id, { kind: "media", ownerId: sessionId,
-    maxBytes: (input.kind === "video" ? 200 : 60) * 1024 * 1024 });
+    maxBytes: (input.kind === "video" ? 500 : 60) * 1024 * 1024 });
   if (file.mimeType !== `${input.kind}/webm`) return error(res, 400, "Tipo de archivo incorrecto.");
   session.media[input.kind] = { filename: file.name, bytes: Number(file.size), drive_file_id: file.id, uploaded_at: new Date().toISOString() };
   await writeJson(sessionPath(sessionId), session);
@@ -378,7 +458,7 @@ async function confirmMediaUpload(req, res, sessionId) {
 async function runAnalysis(req, res, sessionId) {
   if (storageMode === "drive") return error(res, 501, "El análisis facial y vocal local no está disponible en Vercel.");
   const session = await readJson(sessionPath(sessionId));
-  if (session.consent?.optional_analysis !== true) return error(res, 403, "Esta sesión no autorizó el análisis facial y vocal opcional.");
+  if (session.consent?.optional_analysis !== true) return error(res, 403, "Esta sesión no autorizó el análisis facial y vocal.");
   if (!session.media.video) return error(res, 409, "Primero se necesita el video.");
   const dir = path.join(DATA, "media", sessionId);
   const webm = path.join(dir, "interview.webm");
@@ -386,15 +466,15 @@ async function runAnalysis(req, res, sessionId) {
   const result = { facial: { status: "unavailable" }, voice: { status: "unavailable" },
     note: "Señales exploratorias de la interacción; nunca forman parte de la nota de aprendizaje." };
   try {
-    await exec("ffmpeg", ["-y", "-i", webm, "-c:v", "libx264", "-c:a", "aac", mp4], { timeout: 120000, maxBuffer: 1024 * 1024 });
+    await exec("ffmpeg", ["-y", "-i", webm, "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", mp4], { timeout: 600000, maxBuffer: 1024 * 1024 });
     await exec(PYTHON, [path.join(ROOT, "..", "paciente-simulado", "scripts", "analyze_emotions.py"), mp4,
-      path.join(dir, "facial.jsonl"), path.join(dir, "facial.summary.json"), "1"], { timeout: 240000, maxBuffer: 1024 * 1024 });
+      path.join(dir, "facial.jsonl"), path.join(dir, "facial.summary.json"), "1"], { timeout: 900000, maxBuffer: 1024 * 1024 });
     result.facial = { status: "ready", summary: await readLocalJson(path.join(dir, "facial.summary.json")) };
   } catch (cause) { result.facial = { status: "unavailable", reason: String(cause.message).slice(0, 180) }; }
   if (session.media.audio) {
     try {
       await exec(PYTHON, [path.join(ROOT, "..", "paciente-simulado", "scripts", "analyze_voice.py"),
-        path.join(dir, "student-audio.webm"), path.join(dir, "voice.summary.json")], { timeout: 240000, maxBuffer: 1024 * 1024 });
+        path.join(dir, "student-audio.webm"), path.join(dir, "voice.summary.json")], { timeout: 1800000, maxBuffer: 1024 * 1024 });
       result.voice = { status: "ready", summary: await readLocalJson(path.join(dir, "voice.summary.json")) };
     } catch (cause) { result.voice = { status: "unavailable", reason: String(cause.message).slice(0, 180) }; }
   }
@@ -408,7 +488,7 @@ async function evaluate(req, res, sessionId) {
   if (storageMode === "drive" && (!session.media.video?.drive_file_id || !session.media.audio?.drive_file_id)) return error(res, 409, "La grabación aún no está completa en Drive.");
   const submission = await readJson(submissionPath(session.submission_id));
   const assignment = assignmentForSession(session, submission);
-  const evaluation = await evaluateInterview(assignment, submission, session);
+  const evaluation = await evaluateInterview(assignment, submission, session, { responsesOnly: storageMode === "local" });
   if (session.followup_error) { evaluation.human_review_required = true; evaluation.human_review_reasons.push("Falló la generación de una repregunta."); evaluation.score = null; }
   for (const spoken of session.spoken) {
     const planned = session.turns.find((turn) => turn.speaker === "agora" && turn.question_id === spoken.question_id);
@@ -422,8 +502,9 @@ async function evaluate(req, res, sessionId) {
 }
 async function staticFile(req, res, pathname) {
   const allowed = { "/": "index.html", "/index.html": "index.html", "/app.js": "app.js",
-    "/answer-buffer.js": "answer-buffer.js", "/style.css": "style.css",
-    "/admin": "admin.html", "/admin.html": "admin.html", "/admin.js": "admin.js", "/admin.css": "admin.css" };
+    "/answer-buffer.js": "answer-buffer.js", "/style.css": "style.css", "/brand.css": "brand.css",
+    "/admin": "admin.html", "/admin.html": "admin.html", "/admin.js": "admin.js",
+    "/interview-selection.js": "interview-selection.js", "/admin.css": "admin.css" };
   const filename = allowed[pathname];
   if (!filename) return error(res, 404, "No encontrado.");
   const mime = filename.endsWith(".js") ? "text/javascript" : filename.endsWith(".css") ? "text/css" : "text/html";
@@ -438,18 +519,30 @@ export async function handler(req, res) {
       new URL(req.headers.origin).host !== req.headers.host) return error(res, 403, "Origen no permitido.");
     if (req.method === "POST" && pathname === "/api/teacher/login") {
       const input = await inputJson(req, 4096);
-      const cookie = teacherCookie(input.password, process.env.AGORA_ADMIN_PASSWORD_HASH, process.env.AGORA_ADMIN_SESSION_SECRET);
-      if (!cookie) return error(res, 401, "Contraseña docente incorrecta.");
-      res.setHeader("Set-Cookie", cookie); return json(res, 200, { ok: true });
+      const cookie = teacherCookie(input.username, input.password, TEACHER_USERS, process.env.AGORA_ADMIN_SESSION_SECRET);
+      if (!cookie) return error(res, 401, "Usuario o contraseña docente incorrectos.");
+      res.setHeader("Set-Cookie", cookie); return json(res, 200, { ok: true, username: String(input.username).trim().toLocaleLowerCase("es") });
     }
     if (req.method === "POST" && pathname === "/api/teacher/logout") {
       res.setHeader("Set-Cookie", clearTeacherCookie()); return json(res, 200, { ok: true });
     }
     if (req.method === "GET" && pathname === "/api/teacher/me") {
       if (!authorizeTeacher(req, res)) return;
-      return json(res, 200, { ok: true });
+      return json(res, 200, { ok: true, username: storageMode === "local" ? "local" : teacherIdentity(req, TEACHER_USERS, process.env.AGORA_ADMIN_SESSION_SECRET) });
     }
-    if (req.method === "GET" && pathname === "/api/catalog") return json(res, 200, publicCatalog());
+    if (req.method === "GET" && pathname === "/api/catalog") {
+      await refreshAssignments(); return json(res, 200, publicCatalog());
+    }
+    if (req.method === "GET" && pathname === "/api/teacher/assignments") {
+      if (!authorizeTeacher(req, res)) return;
+      await refreshAssignments(); return json(res, 200, teacherAssignments());
+    }
+    if (req.method === "POST" && parts[0] === "api" && parts[1] === "teacher" &&
+        parts[2] === "assignments" && parts.length === 5) {
+      if (!authorizeTeacher(req, res)) return;
+      if (parts[4] === "propose") return await proposeTeacherAssessment(req, res, parts[3]);
+      if (parts[4] === "publish") return await publishTeacherAssessment(req, res, parts[3]);
+    }
     if (req.method === "GET" && pathname === "/api/survey") return json(res, 200, { version: SURVEY_VERSION, items: SURVEY_ITEMS });
     if (req.method === "GET" && pathname === "/api/storage-mode") return json(res, 200, { mode: storageMode });
     if (req.method === "POST" && pathname === "/api/uploads/init") return await initSourceUpload(req, res);
@@ -487,7 +580,8 @@ export async function handler(req, res) {
       const submissions = await listStored(path.join(DATA, "submissions"));
       const sessions = await listStored(path.join(DATA, "sessions"));
       return json(res, 200, { submissions: submissions.map(({ extracted_text, individual_log_text, submission_key_hash, ...rest }) => rest),
-        sessions: sessions.map(({ plan, turns, spoken, assignment_snapshot, session_key_hash, ...rest }) => rest) });
+        sessions: sessions.map(({ plan, turns, spoken, assignment_snapshot, session_key_hash, ...rest }) =>
+          ({ ...rest, ...interviewCounts(turns), score_ia_orientativo: orientativeScoreForReview({ ...rest, assignment_snapshot }) })) });
     }
     if (req.method === "GET" && pathname === "/api/teacher/surveys") {
       if (!authorizeTeacher(req, res)) return;
@@ -505,7 +599,7 @@ export async function handler(req, res) {
       const submission = await readJson(submissionPath(session.submission_id));
       const { session_key_hash, ...visibleSession } = session;
       const { submission_key_hash, ...visibleSubmission } = submission;
-      return json(res, 200, { session: visibleSession, submission: visibleSubmission });
+      return json(res, 200, { session: { ...visibleSession, score_ia_orientativo: orientativeScoreForReview(session) }, submission: visibleSubmission });
     }
     if (req.method === "GET" && parts[0] === "api" && parts[1] === "teacher" && parts[2] === "video" && parts.length === 4) {
       if (!authorizeTeacher(req, res)) return;
@@ -520,8 +614,25 @@ export async function handler(req, res) {
         res.writeHead(driveResponse.status || 200, headers);
         return driveResponse.data.pipe(res);
       }
-      const file = await fs.readFile(path.join(DATA, "media", parts[3], "interview.webm"));
-      res.writeHead(200, { "Content-Type": "video/webm", "Content-Length": file.length, "Cache-Control": "no-store" }); return res.end(file);
+      const original = path.join(DATA, "media", parts[3], "interview.webm");
+      const playback = await seekableVideo(original, path.join(DATA, "playback", parts[3], "interview.webm"));
+      return await sendLocalMedia(req, res, playback, "video/webm");
+    }
+    if (req.method === "GET" && parts[0] === "api" && parts[1] === "teacher" && parts[2] === "audio" && parts.length === 4) {
+      if (!authorizeTeacher(req, res)) return;
+      if (storageMode !== "local" || !isId(parts[3])) return error(res, 404, "Audio no disponible.");
+      const session = await readJson(sessionPath(parts[3]));
+      if (!session.media?.audio) return error(res, 404, "Audio no disponible.");
+      return await sendLocalMedia(req, res, path.join(DATA, "media", parts[3], "student-audio.webm"), "audio/webm");
+    }
+    if (req.method === "GET" && parts[0] === "api" && parts[1] === "teacher" && parts[2] === "file" && parts.length === 5) {
+      if (!authorizeTeacher(req, res)) return;
+      if (storageMode !== "local" || !isId(parts[3]) || !["report", "individual"].includes(parts[4])) return error(res, 404, "Archivo no disponible.");
+      const submission = await readJson(submissionPath(parts[3]));
+      const originalName = parts[4] === "report" ? submission.original_filename : submission.individual_log_filename;
+      const fileId = parts[4] === "report" ? submission.drive_file_id : submission.individual_drive_file_id;
+      if (!fileId) return error(res, 404, "Archivo no disponible.");
+      return await sendLocalAttachment(res, path.join(DATA, "files", parts[3], parts[4]), originalName);
     }
     if (req.method === "GET") return await staticFile(req, res, pathname);
     error(res, 404, "Ruta no encontrada.");

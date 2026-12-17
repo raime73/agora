@@ -6,7 +6,7 @@ Diagramas en imagen: [docente](docs/imagenes/agora-docente.png), [estudiante](do
 
 El [contrato de contenido](docs/CONTRATO_JSON_DOCENTE.md) explica cómo cada tema del JSON guía la interpretación del trabajo y la formulación de preguntas sin revelar respuestas.
 
-La [especificación vigente](SPEC.md) distingue el piloto local del despliegue público. En el público, `/admin` exige contraseña docente. El estudiante usa una clave aleatoria guardada en su navegador para volver a su entrega; nombre y matrícula no verifican identidad.
+La [especificación vigente](SPEC.md) distingue el piloto local del despliegue público. En el público, `/admin` exige una cuenta docente (Raime, Isa o Liz). El estudiante usa una clave aleatoria guardada en su navegador para volver a su entrega; nombre y matrícula no verifican identidad.
 
 ## Arranque local
 
@@ -19,6 +19,27 @@ La [especificación vigente](SPEC.md) distingue el piloto local del despliegue p
 7. El docente abre `http://127.0.0.1:3100/admin` directamente. En el piloto local no se pide contraseña; en el despliegue público sí. Allí puede consultar expedientes, video, valoración por criterio y encuesta, generar la valoración y registrar su revisión. La clave de OpenAI permanece en el servidor.
 
 La [guía de despliegue](docs/DESPLIEGUE_VERCEL.md) describe las credenciales, el almacenamiento privado en Google Drive y los límites operativos de la versión pública.
+
+## Consultar y valorar los expedientes de Drive en esta computadora
+
+La copia privada de Drive se guarda en `data/drive-export/` y la carpeta de trabajo para el panel en `data/drive-import/`. Ambas están excluidas de Git. Desde esta carpeta:
+
+```bash
+npm run drive:download
+npm run drive:import
+npm run start:drive-local
+```
+
+Abrir `http://127.0.0.1:3101/admin`. La descarga directa no pasa por Vercel y se puede repetir: verifica tamaño y MD5 de cada archivo y omite los ya copiados. La importación conserva los expedientes que ya tengan valoraciones locales; los videos se enlazan a la copia sin duplicarlos cuando el sistema de archivos lo permite. Drive no se modifica. Cierra el servidor local cuando termines de revisar datos personales.
+
+Si Drive contiene una grabación cuyo nombre identifica inequívocamente el folio de sesión, pero la sesión no registra la confirmación de carga, la importación la enlaza en la copia local y la marca como recuperada. No cambia el estado de la entrevista ni el registro original de Drive.
+Cuando sólo existe la pista de audio, el expediente ofrece un reproductor de audio e indica que falta el video.
+
+En el expediente, **Valorar respuestas con IA** examina solo las preguntas y respuestas de la entrevista, con la rúbrica oral de esa actividad. No envía a OpenAI el trabajo, el video ni la voz en esta valoración. **Analizar video y voz** es una acción independiente y nunca cambia la nota. Se habilita únicamente si la sesión registra autorización específica `optional_analysis=true`. Las entrevistas ya recogidas en el sitio público registran `false`, por lo que pueden verse y valorarse académicamente, pero no deben procesarse facial ni vocalmente con este botón.
+
+En `/admin`, **Valorar todas las pendientes** procesa una por una las entrevistas terminadas y aún sin valoración que coincidan con los filtros actuales. Muestra el número antes de empezar, confirma el gasto potencial de OpenAI, permite detenerse después de la valoración en curso y conserva lo ya guardado para reanudar luego. El **score de IA** aparece en la tarjeta de cada intento y junto al estudiante; **Ordenar → Mayor score de IA** pone primero las entrevistas terminadas con mayor puntuación. La valoración es preliminar y el docente debe revisarla antes de usarla académicamente.
+
+Si el único motivo para anular un score fue que la voz registrada pudo apartarse del guion y todos los niveles de la rúbrica quedaron completos, el panel muestra un **score IA orientativo** calculado desde esos niveles. La valoración guardada permanece sin score y exige revisión docente; no se realiza otra llamada a OpenAI. Si hay otras alertas o falta evidencia, no se muestra un número.
 
 La clave `OPENAI_API_KEY` del paciente simulado se copió a `Agora/.env` sólo para este entorno local, tal como solicitó el propietario. `.env` tiene permisos `0600` y está excluido del control de versiones. Cambiar la clave en el proyecto de paciente **no** actualiza automáticamente esta copia.
 
@@ -61,7 +82,7 @@ En Fundamentos de programación y Cálculo diferencial e integral, cada estudian
 
 Ágora genera una pregunta inicial por cada criterio de defensa. La propuesta de proyecto en Python tiene seis criterios y no permite repreguntas; el examen de conceptos usa sus cinco preguntas del JSON y permite una repregunta condicional por tema; Urbanismo II conserva hasta tres adicionales. La entrevista pregunta por fundamento, evidencia, alternativas, límites y contribución individual según la actividad. El planificador distingue las entregas colectivas de las individuales y no presume que una propuesta ya se implementó. En la propuesta de Python pregunta por circunstancias y razones del diseño; en el examen pregunta para qué sirven los recursos y, sólo si falta, en qué situación se usarían. No corrige, felicita, revela respuestas ni sugiere pasos durante la conversación. El modelo de voz pronuncia las preguntas; el servidor conserva el texto esperado y la transcripción de lo pronunciado cuando está disponible. La detección semántica de voz espera más cuando una frase queda en suspenso; la interfaz reúne fragmentos transcritos y concede 3.5 segundos adicionales antes de enviar una respuesta sustantiva. El alumno puede pulsar **Terminar respuesta** para cerrar antes o para enviar una respuesta breve. Una pausa inicial no avanza la entrevista.
 
-La valoración posterior usa sólo la entrega y las respuestas, conserva citas por criterio y calcula el total con los pesos del JSON. Si faltan criterios, citas verificables o hubo una falla de seguimiento, deja la nota pendiente de revisión humana. La rúbrica del reporte original se conserva como referencia docente y **no** se confunde con la rúbrica oral propuesta.
+La valoración posterior conserva citas por criterio y calcula el total con los pesos del JSON. En la versión local importada de Drive utiliza solo las respuestas y preguntas; en el sitio público también recibe la entrega como contexto. Si faltan criterios, citas verificables o hubo una falla de seguimiento, deja la nota pendiente de revisión humana. La rúbrica del reporte original se conserva como referencia docente y **no** se confunde con la rúbrica oral propuesta.
 
 El panel `/admin` muestra cada criterio, sus citas y razones en formato legible. El docente puede dejar una revisión local como «revisión concluida» o «necesita seguimiento»; esto no publica una calificación. La encuesta posterior tiene un resumen separado de siete afirmaciones y nunca entra al cálculo de la nota.
 

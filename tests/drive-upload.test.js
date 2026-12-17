@@ -23,8 +23,18 @@ test("el proxy acepta fragmentos autorizados y rechaza cambios al token o al ran
       assert.equal(options.redirect, "manual");
       return { status: 200 };
     };
-    assert.deepEqual(await uploadDriveChunk(token, "bytes 0-3/4", Buffer.from("%PDF")), { complete: true });
+    assert.deepEqual(await uploadDriveChunk(token, "bytes 0-3/4", Buffer.from("%PDF")), { complete: true, next_offset: 4 });
     assert.equal(called, true);
+    globalThis.fetch = async (_url, options) => {
+      assert.equal(options.headers["Content-Range"], "bytes 0-1/4");
+      return { status: 308, headers: { get: () => "bytes=0-0" } };
+    };
+    assert.deepEqual(await uploadDriveChunk(token, "bytes 0-1/4", Buffer.from("%P")), { complete: false, next_offset: 1 });
+    globalThis.fetch = async (_url, options) => {
+      assert.equal(options.headers["Content-Range"], "bytes */4");
+      return { status: 308, headers: { get: () => "bytes=0-2" } };
+    };
+    assert.deepEqual(await uploadDriveChunk(token, "bytes */4", Buffer.alloc(0)), { complete: false, next_offset: 3 });
     await assert.rejects(uploadDriveChunk(`${payload}.invalid`, "bytes 0-3/4", Buffer.from("%PDF")), /autorización/);
     await assert.rejects(uploadDriveChunk(token, "bytes 0-2/4", Buffer.from("%PDF")), /Fragmento/);
   } finally {

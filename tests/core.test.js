@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { catalog, quoteIn, scoreOral, validateAssignment } from "../lib/core.js";
+import { catalog, orientativeScoreForReview, quoteIn, scoreOral, validateAssignment } from "../lib/core.js";
 import { isAnchoredQuestion, planInterview, planningExcerpt, validatePlannedQuestion, validateQuestion, workEvidence } from "../lib/ai.js";
 
 test("la materia y actividad son válidas y ambas rúbricas suman 100", async () => {
@@ -59,6 +59,20 @@ test("el puntaje oral se calcula desde niveles y queda pendiente si faltó evide
   assert.equal(scoreOral(assignment, partial).score, 50);
   partial[0].not_observed = true;
   assert.equal(scoreOral(assignment, partial).score, null);
+});
+
+test("un desvío de voz permite mostrar score orientativo sin alterar la valoración guardada", async () => {
+  const { assignments } = await catalog();
+  const assignment = assignments.find((item) => item.course_id === "calculo-diferencial-integral-ma1054");
+  const observations = assignment.oral_rubric.map((item) => ({ criterion_id: item.id, level: 2, not_observed: false }));
+  const session = { assignment_snapshot: assignment, evaluation: { score: null, human_review_required: true,
+    human_review_reasons: ["La voz pudo apartarse del guion en Q3."], observations } };
+  assert.equal(orientativeScoreForReview(session), 50);
+  assert.equal(session.evaluation.score, null);
+  assert.equal(orientativeScoreForReview({ ...session, evaluation: { ...session.evaluation,
+    human_review_reasons: ["Cita oral no verificable: data."] } }), null);
+  assert.equal(orientativeScoreForReview({ ...session, evaluation: { ...session.evaluation,
+    observations: [{ ...observations[0], not_observed: true }, ...observations.slice(1)] } }), null);
 });
 
 test("el control básico rechaza preguntas con validación o dos preguntas", () => {

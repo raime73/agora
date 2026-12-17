@@ -5,32 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ágora · Panel docente</title>
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/admin.css">
-  <script type="module" src="/admin.js"></script>
+  <link rel="stylesheet" href="/admin.css?v=20261217-2">
+  <link rel="stylesheet" href="/brand.css?v=20261215-1">
+  <script type="module" src="/admin.js?v=20261217-2"></script>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><span class="brand-mark">Á</span><span>ÁGORA <small>PANEL DOCENTE</small></span></div><div class="actions"><button id="logoutBtn" class="secondary hidden" type="button">Cerrar sesión</button><a class="top-link" href="/">Volver a estudiante</a></div></header>
+  <header class="topbar"><div class="brand"><span class="brand-name">ÁGORA</span><span class="brand-tagline">PANEL DOCENTE</span></div><div class="actions"><span id="adminUser" class="admin-user hidden"></span><button id="logoutBtn" class="secondary hidden" type="button">Cerrar sesión</button><a class="top-link" href="/">Volver a estudiante</a></div></header>
   <main>
     <section class="admin-intro"><div class="eyebrow">REVISIÓN DE APRENDIZAJE</div><h1>Evalúa con evidencia.</h1><p>Consulta la entrega y la conversación, genera una valoración preliminar y registra tu revisión. La encuesta de experiencia se muestra aparte de la nota.</p></section>
     <section id="adminLogin" class="panel hidden" aria-labelledby="adminLoginTitle">
       <h2 id="adminLoginTitle">Acceso docente</h2>
-      <p>El expediente de estudiantes requiere la contraseña docente.</p>
-      <form id="adminLoginForm"><label>Contraseña<input id="adminPassword" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Entrar</button></form>
+      <p>El expediente de estudiantes requiere una cuenta docente.</p>
+      <form id="adminLoginForm"><label>Usuario<input id="adminUsername" type="text" autocomplete="username" required placeholder="Raime, Isa o Liz"></label><label>Contraseña<input id="adminPassword" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Entrar</button></form>
       <div id="loginStatus" class="status" role="status"></div>
     </section>
     <div id="adminDashboard" class="hidden">
     <section class="summary-grid" aria-label="Resumen de sesiones" id="summaryCards"></section>
     <div id="adminStatus" class="status" role="status"></div>
+    <details id="criteriaEditor" class="panel criteria-editor">
+      <summary>Editar criterios de una materia</summary>
+      <div class="editor-content">
+        <p>Selecciona una actividad existente. Describe qué comprensión y qué tipo de razonamiento quieres valorar. La IA propondrá una nueva versión; podrás revisarla y corregirla antes de activarla.</p>
+        <div class="grid two"><label>Materia<select id="editorCourse"></select></label><label>Actividad<select id="editorAssignment"></select></label></div>
+        <div id="editorCurrent" class="editor-current"></div>
+        <label>Enfoque del docente<textarea id="teacherGuidance" rows="6" maxlength="10000" placeholder="Por ejemplo: quiero valorar si el alumno justifica sus decisiones, distingue datos de supuestos y explica cómo verificaría el resultado..."></textarea></label>
+        <div class="actions"><button id="dictateGuidanceBtn" class="secondary mic-button" type="button" aria-label="Iniciar dictado" title="Dictar texto"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></svg></button><button id="proposeCriteriaBtn" class="primary" type="button">Interpretar y preparar propuesta</button></div>
+        <p class="muted">El dictado usa el reconocimiento de voz disponible en tu navegador y requiere permiso para el micrófono. Preparar la propuesta usa la API de IA y puede generar un costo.</p>
+        <div id="editorStatus" class="status" role="status"></div>
+        <div id="editorPreview" class="hidden"></div>
+      </div>
+    </details>
+    <div class="batch-bar"><div><strong>Valoración IA por lote</strong><p>Solo entrevistas terminadas y sin valoración, según los filtros actuales. Cada entrevista usa la API de OpenAI y puede generar un costo. Mantén esta pestaña abierta durante el lote.</p></div><div class="batch-actions"><button id="evaluateAllBtn" class="primary" type="button">Valorar todas las pendientes</button><button id="stopBatchBtn" class="secondary hidden" type="button">Detener después de la actual</button></div></div>
+    <div id="batchStatus" class="status" role="status"></div>
     <section class="admin-workspace">
       <aside class="panel admin-list-panel">
-        <div class="panel-heading"><h2>Entrevistas</h2><button id="refreshBtn" class="secondary" type="button">Actualizar</button></div>
-        <label>Buscar por estudiante, matrícula o actividad<input id="searchInput" type="search" placeholder="Escribe para filtrar"></label>
+        <div class="panel-heading"><h2>Estudiantes</h2><button id="refreshBtn" class="secondary" type="button">Actualizar</button></div>
+        <label>Buscar por estudiante o matrícula<input id="searchInput" type="search" placeholder="Escribe para filtrar"></label>
+        <label>Materia<select id="courseFilter"><option value="all">Todas las materias</option></select></label>
+        <label>Actividad<select id="assignmentFilter"><option value="all">Todas las actividades</option></select></label>
         <label>Estado<select id="statusFilter"><option value="all">Todas</option><option value="completed">Terminadas</option><option value="pending">Pendientes de valoración</option><option value="review">Pendientes de revisión</option></select></label>
+        <label>Ordenar<select id="sortFilter"><option value="score">Mayor score de IA</option><option value="complete">Expediente más completo</option><option value="name">Nombre</option></select></label>
+        <p id="studentCount" class="muted"></p>
         <div id="sessionList" class="cards"></div>
       </aside>
       <section class="panel admin-detail-panel" aria-labelledby="detailTitle">
-        <h2 id="detailTitle">Selecciona una entrevista</h2>
-        <div id="sessionDetail" class="detail"><p>Elige una persona de la lista para ver evidencia, valoración y grabación.</p></div>
+        <h2 id="detailTitle">Elige un estudiante</h2>
+        <div id="interviewPicker" class="interview-picker"></div>
+        <div id="sessionDetail" class="detail"><p>Selecciona a un estudiante para ver sus entrevistas.</p></div>
       </section>
     </section>
     <section class="panel survey-dashboard">

@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "start:drive-local": "AGORA_DATA_DIR=./data/drive-import AGORA_PORT=3101 node server.js",
+    "drive:download": "node tools/export_drive_local.mjs --download",
+    "drive:import": "node tools/import_drive_local.mjs",
     "test": "node --test tests/*.test.js"
   },
   "engines": {

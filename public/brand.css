@@ -1,0 +1,216 @@
+/* Ágora: dirección editorial contemporánea. Sólo cambia presentación. */
+:root {
+  --bg: #fafaf8;
+  --paper: #ffffff;
+  --ink: #0b1834;
+  --muted: #47546a;
+  --line: #b8c2d1;
+  --accent: #0039a6;
+  --accent2: #0039a6;
+  --soft: #edf3ff;
+  --shadow: none;
+}
+
+body { background: var(--bg); color: var(--ink); font-family: Inter, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 1536px; padding: 0 40px 80px; }
+
+.topbar {
+  min-height: 88px;
+  height: auto;
+  padding: 12px max(40px, calc((100vw - 1456px) / 2));
+  background: var(--bg);
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+}
+.brand { gap: 0; letter-spacing: normal; }
+.brand-name { font-size: 38px; font-weight: 900; letter-spacing: -.075em; line-height: 1; }
+.brand-tagline {
+  margin-left: 36px;
+  padding-left: 36px;
+  border-left: 1px solid var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .28em;
+  white-space: nowrap;
+}
+.pilot { color: var(--accent); letter-spacing: .13em; }
+.top-link { color: var(--ink); }
+
+.hero {
+  position: relative;
+  max-width: none;
+  min-height: 358px;
+  padding: 38px 0 32px;
+  border-bottom: 1px solid var(--ink);
+  overflow: hidden;
+}
+.hero > :not(.hero-mark) { position: relative; z-index: 1; }
+.hero .eyebrow { color: var(--accent); font-size: 11px; letter-spacing: .22em; }
+.hero h1 {
+  max-width: 950px;
+  margin: 12px 0 18px;
+  font-family: "Iowan Old Style", "Baskerville", Georgia, serif;
+  font-size: clamp(58px, 7.5vw, 112px);
+  font-weight: 400;
+  line-height: .98;
+  letter-spacing: -.065em;
+}
+.hero p { max-width: 880px; margin: 0; color: #263246; font-size: clamp(17px, 1.7vw, 23px); }
+.hero-mark { position: absolute; top: 0; right: 0; width: 460px; height: 290px; pointer-events: none; }
+.hero-mark span { position: absolute; display: block; }
+.mark-vertical { left: 62px; top: -88px; width: 235px; height: 240px; border: 1px solid var(--ink); }
+.mark-horizontal { left: 162px; top: 78px; width: 292px; height: 135px; border: 1px solid var(--ink); }
+.mark-intersection { left: 162px; top: 78px; width: 135px; height: 74px; background: var(--accent); }
+
+h2, .detail h3 { font-family: "Iowan Old Style", "Baskerville", Georgia, serif; }
+.panel, .summary-card, .session-card, .criterion-card, .survey-item, .activity-choice,
+.completion-receipt, .check-row, .card, .turn {
+  border-radius: 0;
+  box-shadow: none;
+}
+.panel { border-color: var(--line); }
+.section-title { align-items: center; }
+.step { border-radius: 0; background: var(--accent); color: white; }
+.note { background: #f2f5fb; color: #24354d; border-color: var(--accent); border-radius: 0; }
+.primary, .secondary { border-radius: 0; min-height: 48px; padding: 10px 20px; }
+.primary { background: var(--accent); border-color: var(--accent); color: white; }
+.primary:hover { background: #002b80; }
+.secondary { background: transparent; color: var(--accent); }
+.secondary:hover { background: var(--soft); }
+input, select, textarea { border-radius: 0; border-color: #8c9bb3; background: white; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #0039a626; }
+.check-row { background: #fff; }
+.check-row input[type=checkbox] { accent-color: var(--accent); }
+.camera, .detail video, .turn, .detail pre, .badge, .score-box, .review-form { border-radius: 0; }
+.camera { background: #0b1834; }
+.camera span { border-radius: 0; }
+.turn.agora { border-left: 4px solid var(--accent); }
+.completion-receipt { border-color: var(--accent); }
+footer { border-top: 1px solid var(--line); }
+
+/* La primera pantalla usa el mismo contenido y los mismos ID del flujo anterior. */
+#studentPanel { padding: 0; border: 0; background: transparent; }
+.student-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 335px; border-bottom: 1px solid var(--ink); }
+.student-form { position: relative; min-width: 0; padding: 34px 48px 44px 76px; }
+.student-form::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 72px;
+  height: 112px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.student-form .section-title { margin-bottom: 30px; }
+.student-form .section-title .step { display: none; }
+.student-form .section-title h2 { font-family: Inter, "Helvetica Neue", Arial, sans-serif; font-size: clamp(30px, 3vw, 40px); font-weight: 800; letter-spacing: -.045em; }
+.student-form .section-title p { font-size: 14px; }
+.student-form .grid.two { display: block; }
+.student-form label { display: grid; grid-template-columns: 175px minmax(0, 1fr); gap: 16px; align-items: center; margin: 0 0 14px; font-size: 14px; }
+.student-form label input, .student-form label select { margin-top: 0; }
+.student-form .activity-choices, .student-form .note, .student-form .actions,
+.student-form .status, .student-form .cards { margin-left: 191px; }
+.student-form .activity-choices { margin-bottom: 18px; }
+.student-form .activity-choice { border-width: 1px; min-height: 86px; }
+.student-form .activity-choice[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 4px 0 var(--accent); }
+.student-form .note { margin-top: 0; }
+.student-form .actions { gap: 12px; margin-top: 26px; }
+.student-form .primary { min-width: 180px; }
+.student-form .card { border-color: var(--line); }
+
+.journey { border-left: 1px solid var(--ink); padding: 42px 0 32px 44px; }
+.journey-title { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .2em; }
+.journey ol { list-style: none; margin: 16px 0 26px; padding: 0; }
+.journey li { display: flex; align-items: center; gap: 18px; min-height: 78px; border-bottom: 1px solid var(--line); }
+.journey li span { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid #9ba9bd; color: #69768d; font-size: 17px; }
+.journey li strong { font-size: 17px; font-weight: 500; line-height: 1.2; }
+.journey li.current span { background: var(--accent); border-color: var(--accent); color: white; font-weight: 800; }
+.journey li.current strong { font-weight: 800; }
+.journey p { max-width: 245px; padding-left: 18px; border-left: 3px solid var(--accent); color: var(--ink); font-size: 14px; font-style: italic; }
+
+/* Panel docente con la misma identidad, conservando sus controles. */
+.admin-intro { max-width: 1100px; padding: 44px 0 28px; }
+.admin-intro h1 { font-size: clamp(56px, 6.5vw, 96px); line-height: 1; letter-spacing: -.055em; }
+.admin-intro .eyebrow { color: var(--accent); }
+.summary-card { border-color: var(--line); }
+.summary-card strong { color: var(--accent); }
+.batch-bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 16px 0 8px; padding: 18px 22px; border: 1px solid var(--line); background: var(--paper); }
+.batch-bar strong { font-size: 15px; }
+.batch-bar p { max-width: 750px; margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.batch-actions { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 0 auto; }
+.batch-actions button:disabled { opacity: .55; cursor: not-allowed; }
+#batchStatus { min-height: 0; margin: 0 0 14px; }
+.admin-list-panel .session-card { border-color: var(--line); }
+.session-card.selected { border-left: 4px solid var(--accent); }
+.student-card { cursor: pointer; }
+.student-card strong { font-size: 15px; }
+#studentCount { margin: 14px 0 10px; font-size: 12px; font-weight: 700; }
+.interview-picker { margin: 16px 0 24px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.interview-picker h3 { margin: 0 0 8px; font: 800 17px Inter, "Helvetica Neue", Arial, sans-serif; }
+.interview-picker > p { margin: 0 0 20px; font-size: 13px; }
+.interview-group + .interview-group { margin-top: 22px; }
+.interview-group h4 { margin: 0 0 12px; font-size: 14px; line-height: 1.4; }
+.interview-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 9px; }
+.interview-choice { display: block; min-width: 0; width: 100%; min-height: 110px; padding: 12px 14px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); text-align: left; cursor: pointer; }
+.interview-choice:hover, .interview-choice.selected { border-color: var(--accent); background: var(--soft); }
+.interview-choice.selected { box-shadow: inset 4px 0 var(--accent); padding-left: 17px; }
+.interview-choice strong, .interview-choice small { display: block; line-height: 1.35; }
+.interview-choice strong { margin-bottom: 7px; font-size: 13px; }
+.interview-choice small { color: var(--muted); font-size: 11px; }
+.interview-choice .interview-score { margin-top: 7px; color: var(--accent); font-size: 12px; font-weight: 800; }
+.score-box, .review-form { background: var(--soft); }
+.survey-bars span:nth-child(4), .survey-bars span:nth-child(5) { background: var(--accent); }
+
+@media (max-width: 1100px) {
+  .hero-mark { right: -145px; opacity: .75; }
+  .student-workspace { grid-template-columns: minmax(0, 1fr) 260px; }
+  .student-form { padding-right: 30px; padding-left: 36px; }
+  .student-form::before { width: 32px; height: 52px; }
+  .student-form label { grid-template-columns: 140px minmax(0, 1fr); }
+  .student-form .activity-choices, .student-form .note, .student-form .actions,
+  .student-form .status, .student-form .cards { margin-left: 156px; }
+  .journey { padding-left: 22px; }
+}
+
+@media (max-width: 800px) {
+  .batch-bar { align-items: flex-start; flex-direction: column; }
+  main { padding: 0 22px 60px; }
+  .topbar { padding: 14px 22px; }
+  .brand-name { font-size: 31px; }
+  .brand-tagline { margin-left: 18px; padding-left: 18px; font-size: 10px; letter-spacing: .15em; }
+  .hero { min-height: 0; padding: 42px 0 36px; }
+  .hero h1 { max-width: 650px; font-size: clamp(55px, 9vw, 78px); }
+  .hero-mark { display: none; }
+  .student-workspace { grid-template-columns: 1fr; }
+  .student-form { padding: 30px 0 38px 24px; }
+  .student-form::before { width: 16px; height: 36px; }
+  .journey { border-left: 0; border-top: 1px solid var(--line); padding: 24px 0 24px 24px; }
+  .journey ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .journey li { display: block; min-height: 0; border: 0; }
+  .journey li span { margin-bottom: 8px; }
+  .journey li strong { font-size: 13px; }
+  .journey p { max-width: none; }
+}
+
+@media (max-width: 600px) {
+  main { padding: 0 16px 50px; }
+  .topbar { min-height: 72px; padding: 12px 16px; }
+  .brand-tagline { display: none; }
+  .pilot { display: block; font-size: 9px; }
+  .hero { padding: 32px 0 26px; }
+  .hero h1 { font-size: clamp(48px, 12vw, 68px); }
+  .hero p { font-size: 16px; }
+  .student-form { padding-left: 0; }
+  .student-form::before { display: none; }
+  .student-form label { display: block; }
+  .student-form label input, .student-form label select { margin-top: 7px; }
+  .student-form .activity-choices, .student-form .note, .student-form .actions,
+  .student-form .status, .student-form .cards { margin-left: 0; }
+  .student-form .activity-choices { grid-template-columns: 1fr; }
+  .journey { padding-left: 0; }
+  .journey ol { gap: 5px; }
+  .journey li span { width: 35px; height: 35px; font-size: 13px; }
+  .journey li strong { font-size: 11px; }
+  .panel { padding: 20px; }
+}

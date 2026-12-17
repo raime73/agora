@@ -5,6 +5,7 @@ const state = { catalog: null, submissionId: null, submissionKey: null, sessionI
   stream: null, pc: null, channel: null, remoteStream: null, audioContext: null,
   meterContext: null, meterFrame: null,
   mixedDestination: null, videoRecorder: null, audioRecorder: null, videoChunks: [], audioChunks: [],
+  recordingStartedAt: null, questionVideoOffsetSeconds: null,
   busy: false, asking: false, heardItems: new Set(), stopped: false, answerBuffer: null, surveyItems: [], pendingMedia: [], mediaUploadBusy: false, interrupted: false };
 
 function status(id, message, isError = false) { const el = $(id); el.textContent = message; el.classList.toggle("error", isError); }
@@ -21,7 +22,7 @@ async function api(url, options = {}) {
   if (!response.ok) {
     let message = `Error ${response.status}`;
     try { message = (await response.json()).error || message; } catch {}
-    throw new Error(message);
+    const error = new Error(message); error.status = response.status; throw error;
   }
   return response.headers.get("content-type")?.includes("application/json") ? response.json() : response.text();
 }
@@ -73,14 +74,14 @@ function deviceError(error) {
   return error?.message || "No se pudieron comprobar los dispositivos.";
 }
 async function checkDevices() {
-  if (!$("consentRecording").checked) return status("deviceStatus", "Primero acepta la información de grabación.", true);
+  if (!$("consentRecording").checked || !$("consentAnalysis").checked) return status("deviceStatus", "Primero acepta la grabación y el análisis facial y vocal.", true);
   releasePreview();
   $("checkDevicesBtn").disabled = true;
   status("deviceStatus", "Solicitando permisos al navegador...");
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error("Este navegador no permite comprobar cámara y micrófono. Usa Chrome o Edge actualizado.");
     if (!window.MediaRecorder) throw new Error("Este navegador no admite la grabación necesaria para la entrevista.");
-    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: { echoCancellation: true, noiseSuppression: true } });
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } }, audio: { echoCancellation: true, noiseSuppression: true } });
     if (state.stage !== "devicePanel" || !$("consentRecording").checked) {
       stream.getTracks().forEach((track) => track.stop());
       return;
@@ -146,25 +147,23 @@ function updateAssignment() {
   const exam = assignment?.assessment_mode === "concept_exam";
   selectOptions($("axis"), (assignment?.axes || []).map((axis) => ({ value: axis, label: axis })), "value", "label");
   const group = assignment?.artifact_expectations?.report?.scope === "team";
-  const individualRequired = Boolean(assignment?.artifact_expectations?.individual_log?.required);
   $("team").required = false;
   $("teamLabel").firstChild.textContent = group ? "Equipo (opcional; si trabajaste en equipo)" : "Equipo (opcional)";
-  $("individualFile").required = individualRequired;
   $("workFile").required = !exam;
-  for (const id of ["teamLabel", "axisLabel", "workFileLabel", "individualFileLabel"]) $(id).classList.toggle("hidden", exam);
+  for (const id of ["teamLabel", "axisLabel", "workFileLabel"]) $(id).classList.toggle("hidden", exam);
   $("uploadBtn").textContent = exam ? "Continuar al consentimiento" : "Guardar entrega";
   $("lookupBtn").textContent = exam ? "Buscar examen previo" : "Buscar mi entrega";
   $("heroEyebrow").textContent = exam ? "EXAMEN ORAL DE CONCEPTOS" : "DEFENSA ORAL BASADA EN TU TRABAJO";
-  $("heroDescription").textContent = exam ? "Explica con tus palabras para qué sirven cinco conceptos de Python. Ágora sólo hará una pregunta de aplicación adicional cuando haga falta; la valoración llega después del examen." : "Ágora lee tu entrega y conversa contigo sobre el proceso, la evidencia y las decisiones que tomaste. La valoración llega después de la entrevista.";
-  $("studentStepTitle").textContent = exam ? "Identifícate para el examen" : "Identifica tu trabajo";
-  $("studentStepDescription").textContent = exam ? "Selecciona la materia y el examen. Sólo necesitas tu matrícula y nombre; no se adjunta archivo." : "Selecciona materia, docente y actividad; busca una entrega previa o adjunta tu trabajo.";
+  $("heroDescription").textContent = exam ? "Explica con tus palabras para qué sirven cinco conceptos de Python. La valoración llega después del examen." : "Una conversación sobre las decisiones detrás de tu trabajo. La valoración llega después de la entrevista.";
+  $("studentStepTitle").textContent = exam ? "Prepara tu examen" : "Prepara tu defensa";
+  $("studentStepDescription").textContent = exam ? "Selecciona la materia y el examen. Sólo necesitas tu matrícula y nombre; no se adjunta archivo." : "Selecciona tu actividad, identifícate y adjunta el trabajo que defenderás.";
   $("consentDescription").textContent = exam ? "Ágora te preguntará para qué sirven for, while, if, match y las funciones. Puedes pensar, hacer pausas, reformular una respuesta o decir que no sabes algo. La IA no te dará respuestas ni una calificación durante la conversación." : "Ágora hará preguntas sobre tu trabajo para observar qué comprendes y cómo razonas. Puedes pensar, hacer pausas, reformular una respuesta o decir que no sabes algo. La IA no te dará respuestas ni una calificación durante la conversación.";
   $("recordingDescription").textContent = exam ? "Cuando inicies formalmente el examen, se grabarán el video de tu cámara y el audio de la conversación. El audio de tu micrófono también se guardará por separado. Se conservarán las preguntas, tus respuestas transcritas y las grabaciones para que el docente las revise y solicite una valoración preliminar." : "Cuando inicies formalmente la entrevista, se grabarán el video de tu cámara y el audio de la conversación. El audio de tu micrófono también se guardará por separado. Se conservarán tu entrega, las preguntas, las respuestas transcritas y las grabaciones para que el docente las revise y solicite una valoración preliminar.";
   $("consentRecordingText").textContent = exam ? "Acepto que se graben mi cámara y micrófono durante el examen y que mis respuestas, el video y el audio se guarden para la revisión académica descrita arriba." : "Acepto que se graben mi cámara y micrófono durante la entrevista y que mi entrega, mis respuestas, el video y el audio se guarden para la revisión académica descrita arriba.";
   $("firstInstruction").textContent = exam ? "Ágora hará una pregunta a la vez sobre for, while, if, match y las funciones." : "Ágora hará una pregunta a la vez sobre el trabajo que seleccionaste.";
   $("thirdInstruction").textContent = exam ? "Si ya explicaste cuándo usarías un concepto, Ágora avanzará. Si falta esa parte, puede hacer una pregunta breve de aplicación. No necesitas memorizar sintaxis." : "Las preguntas pueden adaptarse a tus respuestas y explorar decisiones, alternativas y límites. No necesitas memorizar sintaxis.";
   if (state.storageMode === "drive") $("storageDisclosure").textContent = exam ? "Las respuestas y las grabaciones se conservarán en una carpeta privada de Google Drive administrada por el proyecto. El docente accede a los expedientes mediante una contraseña. Todavía no hay borrado automático. No se graba tu pantalla. Puedes interrumpir el examen; quedará registrado como interrumpido y sin valoración." : "La entrega, las respuestas y las grabaciones se conservarán en una carpeta privada de Google Drive administrada por el proyecto. El docente accede a los expedientes mediante una contraseña. Todavía no hay borrado automático. No se graba tu pantalla. Puedes interrumpir la entrevista; quedará registrada como interrumpida y sin valoración.";
-  $("assignmentNote").textContent = assignment ? (exam ? "Examen oral de cinco conceptos, sin archivo. Puede haber una repregunta de aplicación por concepto si aún no explicaste cuándo lo usarías." : `Contexto: ${assignment.case_study}. Entrega ${group ? "en equipo" : "individual"}; defensa individual.${individualRequired ? " Adjunta el archivo individual requerido." : ""}${assignment.upload_note ? ` ${assignment.upload_note}` : ""}`) : "";
+  $("assignmentNote").textContent = assignment ? (exam ? "Examen oral de cinco conceptos, sin archivo. Puede haber una repregunta de aplicación por concepto si aún no explicaste cuándo lo usarías." : `Contexto: ${assignment.case_study}. Entrega ${group ? "en equipo" : "individual"}; defensa individual.${assignment.upload_note ? ` ${assignment.upload_note}` : ""}`) : "";
 }
 function identity() { return { course_id: $("course").value, teacher_id: $("teacher").value, assignment_id: $("assignment").value,
   student_id: $("studentId").value.trim(), student_name: $("studentName").value.trim(), team: $("team").value.trim(), axis: $("axis").value }; }
@@ -212,12 +211,29 @@ async function uploadToDrive(file) {
 }
 async function uploadInChunks(blob, upload) {
   const chunkSize = 3 * 1024 * 1024;
-  for (let start = 0; start < blob.size; start += chunkSize) {
+  let stalls = 0;
+  while ((upload.nextOffset || 0) < blob.size) {
+    const start = upload.nextOffset || 0;
     const end = Math.min(start + chunkSize, blob.size);
-    const result = await api("/api/uploads/chunk", { method: "POST", headers: {
-      "Content-Type": "application/octet-stream", "Content-Range": `bytes ${start}-${end - 1}/${blob.size}`,
-      "X-Agora-Upload-Token": upload.upload_token }, body: blob.slice(start, end) });
-    if (Boolean(result.complete) !== (end === blob.size)) throw new Error("La carga quedó incompleta. Intenta de nuevo.");
+    let result;
+    try {
+      result = await api("/api/uploads/chunk", { method: "POST", headers: {
+        "Content-Type": "application/octet-stream", "Content-Range": `bytes ${start}-${end - 1}/${blob.size}`,
+        "X-Agora-Upload-Token": upload.upload_token }, body: blob.slice(start, end) });
+    } catch (error) {
+      try {
+        result = await api("/api/uploads/chunk", { method: "POST", headers: {
+          "Content-Range": `bytes */${blob.size}`, "X-Agora-Upload-Token": upload.upload_token } });
+      } catch { throw error; }
+    }
+    if (result.complete) { upload.nextOffset = blob.size; return; }
+    if (!Number.isSafeInteger(result.next_offset) || result.next_offset < start || result.next_offset > end)
+      throw new Error("Google Drive devolvió un avance de carga inválido.");
+    upload.nextOffset = result.next_offset;
+    if (result.next_offset === start) {
+      if (++stalls >= 3) throw new Error("La carga no avanzó después de varios intentos.");
+      await new Promise((resolve) => setTimeout(resolve, stalls * 500));
+    } else stalls = 0;
   }
 }
 async function submissionFile(file) {
@@ -225,20 +241,16 @@ async function submissionFile(file) {
 }
 async function uploadSubmission() {
   const file = $("workFile").files[0];
-  const individualFile = $("individualFile").files[0];
   const data = identity();
   const assignment = state.catalog.assignments.find((item) => item.assignment_id === data.assignment_id);
   const exam = assignment?.assessment_mode === "concept_exam";
   if (!exam && !file) return status("submissionStatus", "Selecciona el archivo de la entrega.", true);
   if (!exam && file.size > 12 * 1024 * 1024) return status("submissionStatus", "El límite es 12 MB.", true);
-  if (!exam && individualFile && individualFile.size > 12 * 1024 * 1024) return status("submissionStatus", "El límite de la bitácora es 12 MB.", true);
   const group = assignment?.artifact_expectations?.report?.scope === "team";
   if (!data.student_id || !data.student_name) return status("submissionStatus", "Completa matrícula y nombre.", true);
-  if (!exam && assignment?.artifact_expectations?.individual_log?.required && !individualFile) return status("submissionStatus", "Adjunta el archivo individual requerido.", true);
   $("uploadBtn").disabled = true; status("submissionStatus", exam ? "Preparando el examen..." : "Extrayendo texto y guardando la entrega...");
   try {
-    const result = await post("/api/submissions", exam ? data : { ...data, file: await submissionFile(file),
-      ...(individualFile ? { individual_file: await submissionFile(individualFile) } : {}) });
+    const result = await post("/api/submissions", exam ? data : { ...data, file: await submissionFile(file) });
     try { localStorage.setItem(`agora-submission:${result.submission_id}`, result.submission_key); } catch {}
     chooseSubmission({ submission_id: result.submission_id, submission_key: result.submission_key, original_filename: exam ? null : file.name, attempts: result.attempts });
     showSubmissions([{ submission_id: result.submission_id, original_filename: exam ? null : file.name, team: data.team || data.student_name, created_at: new Date().toISOString(), attempts: result.attempts }]);
@@ -267,11 +279,12 @@ function startRecording() {
   const videoMime = preferredMime(["video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm"]);
   const audioMime = preferredMime(["audio/webm;codecs=opus", "audio/webm"]);
   state.videoChunks = []; state.audioChunks = [];
-  state.videoRecorder = new MediaRecorder(combined, videoMime ? { mimeType: videoMime } : undefined);
+  state.videoRecorder = new MediaRecorder(combined, { ...(videoMime ? { mimeType: videoMime } : {}), videoBitsPerSecond: 1_000_000, audioBitsPerSecond: 64_000 });
   state.audioRecorder = new MediaRecorder(new MediaStream([mic]), audioMime ? { mimeType: audioMime } : undefined);
   state.videoRecorder.ondataavailable = (event) => { if (event.data.size) state.videoChunks.push(event.data); };
   state.audioRecorder.ondataavailable = (event) => { if (event.data.size) state.audioChunks.push(event.data); };
   state.videoRecorder.start(1000); state.audioRecorder.start(1000);
+  state.recordingStartedAt = performance.now();
   $("recordingBadge").textContent = "GRABANDO"; $("recordingBadge").classList.add("live");
 }
 function stopRecorder(recorder) {
@@ -289,20 +302,25 @@ async function uploadPendingMedia() {
     try {
       if (state.storageMode === "drive") {
         if (!item.fileId) {
-          const upload = await post(`/api/sessions/${state.sessionId}/media-upload`, { kind, size: blob.size });
-          await uploadInChunks(blob, upload);
-          item.fileId = upload.file_id;
+          item.upload ||= await post(`/api/sessions/${state.sessionId}/media-upload`, { kind, size: blob.size });
+          await uploadInChunks(blob, item.upload);
+          item.fileId = item.upload.file_id;
         }
         await post(`/api/sessions/${state.sessionId}/media-complete`, { kind, file_id: item.fileId });
       } else await api(`/api/sessions/${state.sessionId}/${kind}`, { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
-    } catch { failed.push(item); }
+    } catch (error) {
+      if (error.status === 403 && !item.fileId) item.upload = null;
+      item.error = error.message || "Error de red";
+      failed.push(item);
+    }
   }
   state.pendingMedia = failed;
   state.mediaUploadBusy = false;
   $("retryMediaBtn").disabled = false;
   if (failed.length) {
     $("retryMediaBtn").classList.remove("hidden");
-    status("interviewStatus", "No se ha confirmado el guardado de toda la grabación. Conserva esta pestaña abierta y pulsa «Reintentar guardar grabación»; si vuelve a fallar, avisa a tu docente.", true);
+    const details = failed.map(({ kind, blob, error }) => `${kind === "video" ? "Video" : "Audio"} (${(blob.size / 1048576).toFixed(1)} MB): ${error}`).join(" · ");
+    status("interviewStatus", `No se ha confirmado el guardado de toda la grabación. ${details}. Conserva esta pestaña abierta y pulsa «Reintentar guardar grabación»; si vuelve a fallar, avisa a tu docente.`, true);
     return;
   }
   $("retryMediaBtn").classList.add("hidden");
@@ -399,6 +417,8 @@ async function submitSurvey() {
 function sendEvent(value) { if (state.channel?.readyState !== "open") throw new Error("El canal de voz no está disponible."); state.channel.send(JSON.stringify(value)); }
 function speakQuestion(question) {
   state.question = question; state.asking = true;
+  state.questionVideoOffsetSeconds = state.recordingStartedAt === null ? null
+    : Math.max(0, (performance.now() - state.recordingStartedAt) / 1000);
   state.answerBuffer.reset(question.id);
   state.stream.getAudioTracks()[0].enabled = false;
   $("questionText").textContent = question.question;
@@ -416,7 +436,9 @@ async function submitAnswer(text) {
   state.answerBuffer.clear();
   status("interviewStatus", "Guardando tu respuesta y preparando la siguiente pregunta...");
   try {
-    const result = await post(`/api/sessions/${state.sessionId}/answer`, { question_id: questionId, text });
+    const result = await post(`/api/sessions/${state.sessionId}/answer`, {
+      question_id: questionId, text, video_offset_seconds: state.questionVideoOffsetSeconds
+    });
     appendTurn("Estudiante", text);
     if (result.done) await finishInterview();
     else speakQuestion(result.question);
@@ -472,7 +494,7 @@ async function connectVoice() {
   await state.pc.setRemoteDescription({ type: "answer", sdp: answer }); await opened;
 }
 async function startInterview() {
-  if (!state.submissionId || !$("consentRecording").checked) return status("startStatus", "Vuelve al consentimiento y selecciona una entrega.", true);
+  if (!state.submissionId || !$("consentRecording").checked || !$("consentAnalysis").checked) return status("startStatus", "Vuelve al consentimiento y acepta ambas condiciones antes de iniciar.", true);
   if (!devicesLive()) return status("startStatus", "La cámara o el micrófono ya no están disponibles. Vuelve a revisarlos.", true);
   $("startBtn").disabled = true;
   status("startStatus", "Iniciando la entrevista y la grabación...");
@@ -495,9 +517,11 @@ async function startInterview() {
 
 $("course").onchange = updateCourse; $("assignment").onchange = updateAssignment;
 $("uploadBtn").onclick = uploadSubmission; $("lookupBtn").onclick = lookup;
-$("consentRecording").onchange = () => { $("consentNextBtn").disabled = !$("consentRecording").checked; };
+function updateConsentNext() { $("consentNextBtn").disabled = !$("consentRecording").checked || !$("consentAnalysis").checked; }
+$("consentRecording").onchange = updateConsentNext;
+$("consentAnalysis").onchange = updateConsentNext;
 $("backToSubmissionBtn").onclick = () => showStage("studentPanel");
-$("consentNextBtn").onclick = () => { if ($("consentRecording").checked) showStage("devicePanel"); };
+$("consentNextBtn").onclick = () => { if ($("consentRecording").checked && $("consentAnalysis").checked) showStage("devicePanel"); };
 $("checkDevicesBtn").onclick = checkDevices;
 $("backToConsentBtn").onclick = () => { releasePreview(); showStage("consentPanel"); };
 $("deviceNextBtn").onclick = () => { if (devicesLive()) showStage("instructionsPanel"); else status("deviceStatus", "Vuelve a comprobar cámara y micrófono.", true); };
@@ -516,9 +540,9 @@ $("submitSurveyBtn").onclick = submitSurvey;
 $("newInterviewBtn").onclick = () => window.location.assign("/");
 try { const [catalog, storage] = await Promise.all([api("/api/catalog"), api("/api/storage-mode")]);
   state.catalog = catalog; state.storageMode = storage.mode;
+  $("pilotBadge").textContent = storage.mode === "drive" ? "PILOTO EN LÍNEA" : "PILOTO LOCAL";
   if (storage.mode === "drive") {
     $("storageDisclosure").textContent = "La entrega, las respuestas y las grabaciones se conservarán en una carpeta privada de Google Drive administrada por el proyecto. El docente accede a los expedientes mediante una contraseña. Todavía no hay borrado automático. No se graba tu pantalla. Puedes interrumpir la entrevista; quedará registrada como interrumpida y sin valoración.";
-    $("analysisConsentRow").classList.add("hidden"); $("consentAnalysis").checked = false;
   }
   selectOptions($("course"), state.catalog.courses, "course_id", "title"); updateCourse(); }
 catch (error) { status("submissionStatus", error.message, true); }
