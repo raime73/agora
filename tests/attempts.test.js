@@ -12,9 +12,10 @@ const submissions = [
 ];
 const now = Date.parse("2026-12-08T22:00:00Z");
 
-test("Fundamentos y Cálculo tienen tres entrevistas por actividad", () => {
+test("Fundamentos, Cálculo y Estancia tienen tres entrevistas por actividad", () => {
   assert.equal(hasAttemptLimit(student.course_id), true);
   assert.equal(hasAttemptLimit("calculo-diferencial-integral-ma1054"), true);
+  assert.equal(hasAttemptLimit("estancia-investigacion-ma3014"), true);
   assert.equal(hasAttemptLimit("urbanismo-ii-arc-1039"), false);
   const sessions = [
     { submission_id: "uno", status: "completed" },

@@ -1,0 +1,135 @@
+{
+  "schema_version": "agora-assignment-v2",
+  "assignment_id": "estancia-investigacion-articulo-reporte-ma3014",
+  "version": "1.0.0",
+  "course_id": "estancia-investigacion-ma3014",
+  "title": "Artículo o reporte de investigación",
+  "case_study": "Defensa individual del artículo o reporte de la estancia; el tema y las decisiones concretas se identifican en el archivo que entregue cada estudiante",
+  "modality": "Artículo o reporte que puede tener coautores; defensa oral individual",
+  "principle": "La valoración parte de lo que el estudiante explica sobre su propia investigación y de las decisiones que efectivamente aparecen en el archivo entregado.",
+  "source": "Panda-WAND frente a fiTQun.pdf se usó como ejemplo del tipo de entrega; no es una consigna ni una lista de respuestas esperadas.",
+  "review_status": "Estructura inicial para probar la edición desde el panel docente; el enfoque del docente aún no se ha registrado.",
+  "axes": ["Investigación presentada"],
+  "learning_goals": [
+    "Explicar el propósito de la investigación y su relación con el problema estudiado.",
+    "Justificar decisiones de método y reconocer alternativas pertinentes.",
+    "Interpretar resultados en relación con la evidencia y las preguntas del trabajo.",
+    "Reconocer alcances, limitaciones y posibles pasos siguientes.",
+    "Distinguir la contribución propia de las aportaciones de coautores y asesores."
+  ],
+  "observable_process": ["plantear", "decidir", "investigar", "analizar", "interpretar", "revisar", "comunicar"],
+  "artifact_expectations": {
+    "report": {
+      "scope": "team",
+      "required": true,
+      "look_for": ["problema o pregunta de investigación", "objetivo", "método y decisiones", "datos o evidencia", "resultados", "discusión", "limitaciones", "conclusiones", "contribuciones cuando se indiquen"]
+    },
+    "individual_log": {
+      "scope": "individual",
+      "required": false,
+      "look_for": ["aportación personal", "decisiones propias", "cambios de enfoque durante la estancia"]
+    }
+  },
+  "knowledge_topics": [
+    {
+      "criterion_id": "research_purpose",
+      "title": "Comprensión del propósito de la investigación",
+      "weight": 20,
+      "core_understanding": "Una investigación responde a un problema o pregunta delimitada; el estudiante comprende por qué es relevante y qué busca averiguar el trabajo que presenta.",
+      "why_relevant": "Permite reconocer el sentido del trabajo antes de valorar sus procedimientos.",
+      "question_focus": "Relación entre el propósito declarado y una decisión visible en el trabajo",
+      "artifact_sources": ["report"],
+      "artifact_cues": ["resumen", "introducción", "objetivo", "pregunta", "problema"],
+      "evidence_to_find": ["problema, pregunta u objetivo expresado en la entrega"],
+      "decisions_to_probe": ["delimitación del problema", "elección del objetivo o alcance"],
+      "reflection_lenses": ["fundamento", "conexión"],
+      "acceptable_variations": ["preguntas exploratorias, comparativas o aplicadas si se justifican en el trabajo"],
+      "avoid_assuming": ["que el estudiante definió por sí solo la pregunta de investigación"]
+    },
+    {
+      "criterion_id": "research_method",
+      "title": "Criterio en las decisiones metodológicas",
+      "weight": 25,
+      "core_understanding": "Las elecciones de datos, procedimientos, herramientas o comparaciones tienen una razón y condicionan qué conclusiones pueden sostenerse.",
+      "why_relevant": "La defensa permite apreciar si entiende cómo se produjo la evidencia.",
+      "question_focus": "Razón y alcance de una elección metodológica descrita en el artículo o reporte",
+      "artifact_sources": ["report"],
+      "artifact_cues": ["métodos", "metodología", "datos", "muestras", "selección", "comparación"],
+      "evidence_to_find": ["decisión sobre datos, procedimiento, herramienta o comparación"],
+      "decisions_to_probe": ["elegir un procedimiento", "establecer una comparación", "definir una selección"],
+      "reflection_lenses": ["fundamento", "alternativa", "límite"],
+      "acceptable_variations": ["métodos diferentes siempre que su elección y alcance puedan explicarse"],
+      "avoid_assuming": ["que el estudiante diseñó cada parte del método", "que una decisión reportada fue necesariamente óptima"]
+    },
+    {
+      "criterion_id": "research_interpretation",
+      "title": "Interpretación de resultados y evidencia",
+      "weight": 25,
+      "core_understanding": "Un resultado adquiere sentido al relacionarse con la pregunta, el método y la evidencia; describir una cifra no equivale a interpretar lo que permite concluir.",
+      "why_relevant": "Distingue la comprensión del hallazgo de la repetición del texto escrito.",
+      "question_focus": "Significado de un resultado concreto y cómo la evidencia respalda su interpretación",
+      "artifact_sources": ["report"],
+      "artifact_cues": ["resultados", "tabla", "figura", "discusión", "conclusiones"],
+      "evidence_to_find": ["resultado, figura, tabla o conclusión relacionada con la pregunta"],
+      "decisions_to_probe": ["interpretar un resultado", "elegir qué hallazgo destacar", "comparar una explicación alternativa"],
+      "reflection_lenses": ["conexión", "verificación", "fundamento"],
+      "acceptable_variations": ["interpretaciones prudentes que reconozcan incertidumbre y evidencia disponible"],
+      "avoid_assuming": ["que una diferencia observada prueba por sí sola una causa", "que el estudiante produjo personalmente todos los resultados"]
+    },
+    {
+      "criterion_id": "research_limits",
+      "title": "Alcances, límites y revisión",
+      "weight": 20,
+      "core_understanding": "Las conclusiones dependen de supuestos y condiciones; reconocer límites ayuda a decidir qué comprobar o modificar en una investigación posterior.",
+      "why_relevant": "Permite valorar juicio científico y capacidad de revisar el trabajo.",
+      "question_focus": "Alcance de una conclusión del reporte y efecto de una condición o supuesto diferente",
+      "artifact_sources": ["report"],
+      "artifact_cues": ["limitaciones", "discusión", "supuestos", "trabajo futuro", "siguiente paso"],
+      "evidence_to_find": ["límite, supuesto, incertidumbre o propuesta de continuación"],
+      "decisions_to_probe": ["acotar una conclusión", "revisar un supuesto", "priorizar una comprobación posterior"],
+      "reflection_lenses": ["límite", "revisión", "transferencia"],
+      "acceptable_variations": ["límites identificados en datos, método, interpretación o aplicación"],
+      "avoid_assuming": ["que un resultado puede extrapolarse fuera de las condiciones estudiadas"]
+    },
+    {
+      "criterion_id": "research_ownership",
+      "title": "Aportación personal y comprensión del trabajo conjunto",
+      "weight": 10,
+      "core_understanding": "En un artículo con varios autores, el estudiante distingue qué aportó personalmente y comprende cómo su parte se relaciona con el conjunto de la investigación.",
+      "why_relevant": "La defensa es individual aunque la entrega pueda tener coautores o asesores.",
+      "question_focus": "Aportación propia vinculada con una decisión o resultado descrito en la entrega",
+      "artifact_sources": ["report", "individual_log"],
+      "artifact_cues": ["autores", "contribuciones", "agradecimientos", "implementación", "métodos"],
+      "evidence_to_find": ["sección, procedimiento o resultado al que el estudiante pueda vincular su aportación"],
+      "decisions_to_probe": ["describir una contribución propia", "relacionarla con el trabajo de otros participantes"],
+      "reflection_lenses": ["autoría", "conexión"],
+      "acceptable_variations": ["contribuciones de diseño, análisis, implementación, revisión o comunicación"],
+      "avoid_assuming": ["que el orden de autoría determina la aportación exacta", "que el estudiante realizó personalmente todo el reporte"]
+    }
+  ],
+  "oral_rubric": [
+    { "id": "research_purpose", "label": "Comprende el propósito de la investigación", "weight": 20, "anchor": "Relaciona el propósito con el problema y con una decisión del trabajo." },
+    { "id": "research_method", "label": "Justifica decisiones metodológicas", "weight": 25, "anchor": "Explica por qué se eligió un procedimiento y qué permite observar." },
+    { "id": "research_interpretation", "label": "Interpreta resultados con evidencia", "weight": 25, "anchor": "Conecta un resultado del trabajo con la evidencia y su alcance." },
+    { "id": "research_limits", "label": "Reconoce límites y posibilidades de revisión", "weight": 20, "anchor": "Explica un límite de las conclusiones y cómo podría comprobarse o revisarse." },
+    { "id": "research_ownership", "label": "Distingue su aportación personal", "weight": 10, "anchor": "Identifica una contribución propia y su relación con el trabajo colectivo." }
+  ],
+  "interview_policy": {
+    "target_questions": 5,
+    "max_questions": 7,
+    "max_followups_per_topic": 1,
+    "style": "Curioso, breve y neutral; una pregunta a la vez, vinculada a la entrega o a una respuesta previa.",
+    "prohibitions": ["No corregir ni calificar en voz alta", "No enseñar ni sugerir respuestas", "No presumir aportaciones personales a partir de la autoría", "No interpretar emociones como aprendizaje"]
+  },
+  "question_generation": {
+    "selection_rule": "Partir de decisiones o resultados identificables en el artículo o reporte entregado; adaptar el tema específico a ese archivo sin atribuir al estudiante trabajo de sus coautores.",
+    "abstraction_level": "specific",
+    "requires_artifact_anchor": true,
+    "one_question_at_a_time": true,
+    "no_expected_answer_in_question": true,
+    "no_correction_during_interview": true
+  },
+  "deliverable_requirements": {
+    "platform_upload": "Sube el artículo o reporte de la estancia en PDF, TXT o Markdown. Si tiene coautores, la defensa sigue siendo individual."
+  }
+}

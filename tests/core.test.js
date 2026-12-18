@@ -5,8 +5,8 @@ import { isAnchoredQuestion, planInterview, planningExcerpt, validatePlannedQues
 
 test("la materia y actividad son válidas y ambas rúbricas suman 100", async () => {
   const { courses, assignments } = await catalog();
-  assert.equal(courses.length, 3);
-  assert.equal(assignments.length, 4);
+  assert.equal(courses.length, 4);
+  assert.equal(assignments.length, 5);
   for (const assignment of assignments) {
     assert.equal(validateAssignment(assignment, courses.find((course) => course.course_id === assignment.course_id)), true);
   }
@@ -30,6 +30,13 @@ test("la materia y actividad son válidas y ambas rúbricas suman 100", async ()
   assert.match(calculo.scenario_options["Phoenix, Arizona"].source_measure, /millones de galones/);
   assert.match(calculo.scenario_options["Chihuahua, Chihuahua"].source_measure, /m³/);
   assert.match(calculo.deliverable_requirements.platform_upload, /Excel/);
+  const estancia = assignments.find((item) => item.course_id === "estancia-investigacion-ma3014");
+  const materiaEstancia = courses.find((item) => item.course_id === estancia.course_id);
+  assert.equal(materiaEstancia.code, "MA3014");
+  assert.equal(materiaEstancia.instructors[0].name, "Saúl Cuen-Rochin");
+  assert.equal(estancia.title, "Artículo o reporte de investigación");
+  assert.equal(estancia.interview_policy.target_questions, 5);
+  assert.equal(estancia.assessment_revision, undefined);
 });
 
 test("el mapa de conocimientos cubre cada criterio con el mismo peso", async () => {

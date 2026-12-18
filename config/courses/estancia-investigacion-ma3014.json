@@ -1,0 +1,11 @@
+{
+  "schema_version": "agora-course-v1",
+  "course_id": "estancia-investigacion-ma3014",
+  "title": "Estancia de investigación",
+  "code": "MA3014",
+  "instructors": [
+    { "id": "estancia-saul-cuen-rochin", "name": "Saúl Cuen-Rochin" }
+  ],
+  "course_competency": "Comunica y defiende con evidencia el proceso, las decisiones y los alcances de un trabajo de investigación realizado durante la estancia.",
+  "source": "Alta solicitada por el docente; el artículo Panda-WAND frente a fiTQun se proporcionó como ejemplo de entrega."
+}
