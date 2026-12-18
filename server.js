@@ -125,7 +125,7 @@ function publicCatalog() {
         upload_note: deliverable_requirements?.platform_upload || null })) };
 }
 function teacherAssignments() {
-  return { courses: CATALOG.courses.map(({ course_id, title, instructors }) => ({ course_id, title, instructors })),
+  return { courses: CATALOG.courses.map(({ course_id, title, code, instructors }) => ({ course_id, title, code, instructors })),
     assignments: CATALOG.assignments.map((assignment) => ({ assignment_id: assignment.assignment_id,
       course_id: assignment.course_id, title: assignment.title, version: assignment.version,
       criteria: editableCriteria(assignment), assessment_revision: assignment.assessment_revision || null })) };
@@ -351,7 +351,7 @@ async function completionReceipt(session) {
   const course = CATALOG.courses.find((item) => item.course_id === submission.course_id);
   const assignment = assignmentForSession(session, submission);
   return { session_id: session.session_id, student_name: submission.student_name, student_id: submission.student_id,
-    course_title: course?.title || submission.course_id, assignment_title: assignment.title,
+    course_title: course ? `${course.title}${course.code ? ` · ${course.code}` : ""}` : submission.course_id, assignment_title: assignment.title,
     registered_at: session.survey.submitted_at, attempt_number: session.attempt_number, attempt_limit: session.attempt_limit };
 }
 async function saveSurvey(req, res, sessionId) {

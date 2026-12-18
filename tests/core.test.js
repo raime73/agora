@@ -5,8 +5,8 @@ import { isAnchoredQuestion, planInterview, planningExcerpt, validatePlannedQues
 
 test("la materia y actividad son válidas y ambas rúbricas suman 100", async () => {
   const { courses, assignments } = await catalog();
-  assert.equal(courses.length, 4);
-  assert.equal(assignments.length, 5);
+  assert.equal(courses.length, 5);
+  assert.equal(assignments.length, 6);
   for (const assignment of assignments) {
     assert.equal(validateAssignment(assignment, courses.find((course) => course.course_id === assignment.course_id)), true);
   }
@@ -37,6 +37,12 @@ test("la materia y actividad son válidas y ambas rúbricas suman 100", async ()
   assert.equal(estancia.title, "Artículo o reporte de investigación");
   assert.equal(estancia.interview_policy.target_questions, 5);
   assert.equal(estancia.assessment_revision, undefined);
+  const laboral = assignments.find((item) => item.course_id === "estancia-laboral-tc3076");
+  const materiaLaboral = courses.find((item) => item.course_id === laboral.course_id);
+  assert.equal(materiaLaboral.code, "TC3076");
+  assert.equal(materiaLaboral.instructors[0].name, "Alberto Aguilar González");
+  assert.equal(laboral.artifact_expectations.report.scope, "individual");
+  assert.equal(laboral.interview_policy.target_questions, 5);
 });
 
 test("el mapa de conocimientos cubre cada criterio con el mismo peso", async () => {

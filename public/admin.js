@@ -42,7 +42,8 @@ function labelValue(label, value) {
   return p;
 }
 function submissionFor(session) { return state.submissions.find((item) => item.submission_id === session.submission_id); }
-function courseTitle(id) { return state.catalog?.courses.find((item) => item.course_id === id)?.title || id; }
+function courseLabel(course) { return course.code ? `${course.title} · ${course.code}` : course.title; }
+function courseTitle(id) { const course = state.catalog?.courses.find((item) => item.course_id === id); return course ? courseLabel(course) : id; }
 function assignmentTitle(id) { return state.catalog?.assignments.find((item) => item.assignment_id === id)?.title || id; }
 function needsReview(session) { return Boolean(session.evaluation && (!session.teacher_review || session.teacher_review.status === "needs_followup")); }
 function recordingLabel(session) { return session.media?.video ? "Video registrado" : session.media?.audio ? "Solo audio" : "Sin grabación"; }
@@ -103,7 +104,7 @@ async function loadEditor() {
   try {
     const selectedCourse = $("editorCourse").value;
     state.editorCatalog = await api("/api/teacher/assignments");
-    $("editorCourse").replaceChildren(...state.editorCatalog.courses.map((item) => new Option(item.title, item.course_id)));
+    $("editorCourse").replaceChildren(...state.editorCatalog.courses.map((item) => new Option(courseLabel(item), item.course_id)));
     if (state.editorCatalog.courses.some((item) => item.course_id === selectedCourse)) $("editorCourse").value = selectedCourse;
     populateEditorAssignments();
   } catch (error) { editorStatus(error.message, true); }
@@ -238,7 +239,7 @@ function renderBatchControls() {
 function populateFilters() {
   const course = $("courseFilter"), selectedCourse = course.value;
   course.replaceChildren(new Option("Todas las materias", "all"),
-    ...(state.catalog?.courses || []).map((item) => new Option(item.title, item.course_id)));
+    ...(state.catalog?.courses || []).map((item) => new Option(courseLabel(item), item.course_id)));
   course.value = [...course.options].some((item) => item.value === selectedCourse) ? selectedCourse : "all";
   populateAssignmentFilter();
 }

@@ -1,0 +1,134 @@
+{
+  "schema_version": "agora-assignment-v2",
+  "assignment_id": "estancia-laboral-reporte-actividades-tc3076",
+  "version": "1.0.0",
+  "course_id": "estancia-laboral-tc3076",
+  "title": "Reporte de actividades en empresa de desarrollo de software",
+  "case_study": "Actividades profesionales que el estudiante documenta en su reporte de estancia laboral en una empresa de desarrollo de software",
+  "modality": "Reporte individual de actividades; defensa oral individual",
+  "principle": "La entrevista interpreta las actividades y decisiones que realmente aparecen en el reporte, sin presumir que todos los estudiantes realizaron las mismas tareas.",
+  "review_status": "Base inicial editable; el docente puede registrar su enfoque de valoración desde el panel.",
+  "axes": ["Experiencia documentada en la empresa"],
+  "learning_goals": [
+    "Explicar el contexto de las actividades realizadas y la propia responsabilidad en ellas.",
+    "Justificar decisiones técnicas o de trabajo relacionadas con el reporte.",
+    "Interpretar resultados, pruebas o evidencias del trabajo realizado.",
+    "Reconocer la colaboración, los obstáculos y los límites de la propia intervención.",
+    "Relacionar lo aprendido durante la estancia con situaciones profesionales futuras."
+  ],
+  "observable_process": ["comprender una necesidad", "planear", "desarrollar o apoyar", "coordinar", "comprobar", "ajustar", "aprender"],
+  "artifact_expectations": {
+    "report": {
+      "scope": "individual",
+      "required": true,
+      "look_for": ["contexto de la empresa o proyecto sin información reservada", "responsabilidades del estudiante", "actividades realizadas", "decisiones o procedimientos", "herramientas utilizadas cuando sean relevantes", "resultados o evidencias", "obstáculos y ajustes", "aprendizajes y reflexión"]
+    },
+    "individual_log": {
+      "scope": "individual",
+      "required": false,
+      "look_for": ["aportación personal", "decisiones propias", "registro de actividades"]
+    }
+  },
+  "knowledge_topics": [
+    {
+      "criterion_id": "work_context",
+      "title": "Comprensión de la tarea y responsabilidad propia",
+      "weight": 20,
+      "core_understanding": "El estudiante reconoce qué necesidad atendía una actividad de su estancia y cuál fue su responsabilidad concreta dentro del trabajo de la empresa.",
+      "why_relevant": "Sitúa la aportación personal en un propósito profesional reconocible.",
+      "question_focus": "Relación entre una actividad documentada, su propósito y la participación del estudiante",
+      "artifact_sources": ["report"],
+      "artifact_cues": ["objetivo", "actividad", "responsabilidad", "proyecto", "necesidad"],
+      "evidence_to_find": ["actividad o responsabilidad descrita en el reporte"],
+      "decisions_to_probe": ["definir el alcance de una tarea", "priorizar una necesidad", "asumir una responsabilidad"],
+      "reflection_lenses": ["conexión", "autoría"],
+      "acceptable_variations": ["participación en programación, pruebas, análisis, soporte, documentación, diseño u otras tareas pertinentes"],
+      "avoid_assuming": ["que el estudiante diseñó todo el proyecto", "que todas sus actividades fueron de programación"]
+    },
+    {
+      "criterion_id": "work_decisions",
+      "title": "Criterio en decisiones de trabajo",
+      "weight": 25,
+      "core_understanding": "Las herramientas, procedimientos y prioridades empleados durante la estancia responden a condiciones concretas y tienen alternativas y consecuencias.",
+      "why_relevant": "Permite observar si comprende las razones de su manera de trabajar.",
+      "question_focus": "Razón de una decisión técnica u organizativa que aparezca en el reporte",
+      "artifact_sources": ["report"],
+      "artifact_cues": ["decidí", "elegí", "implementé", "herramienta", "procedimiento", "metodología"],
+      "evidence_to_find": ["decisión sobre una herramienta, procedimiento, secuencia o ajuste"],
+      "decisions_to_probe": ["elegir una herramienta o procedimiento", "ordenar tareas", "modificar una solución"],
+      "reflection_lenses": ["fundamento", "alternativa", "consecuencia"],
+      "acceptable_variations": ["decisiones técnicas u organizativas acordes con el rol desempeñado"],
+      "avoid_assuming": ["que la empresa permitió elegir todas las herramientas", "que una elección fue exclusivamente individual"]
+    },
+    {
+      "criterion_id": "work_evidence",
+      "title": "Interpretación de resultados y comprobación",
+      "weight": 25,
+      "core_understanding": "Una actividad profesional puede valorarse por el resultado observado y por la forma en que se comprobó su funcionamiento o utilidad dentro del alcance del estudiante.",
+      "why_relevant": "Distingue la ejecución de tareas de la comprensión de sus efectos.",
+      "question_focus": "Cómo interpretó o verificó un resultado descrito en su reporte",
+      "artifact_sources": ["report"],
+      "artifact_cues": ["resultado", "prueba", "validación", "evidencia", "entrega", "verificación"],
+      "evidence_to_find": ["resultado, prueba, revisión o evidencia de una actividad"],
+      "decisions_to_probe": ["elegir una comprobación", "interpretar un resultado", "identificar qué faltaba verificar"],
+      "reflection_lenses": ["verificación", "fundamento", "límite"],
+      "acceptable_variations": ["pruebas formales, revisión de colegas, demostraciones o evidencias apropiadas a la tarea"],
+      "avoid_assuming": ["que toda actividad produjo un sistema terminado", "que el resultado de la empresa depende solo del estudiante"]
+    },
+    {
+      "criterion_id": "work_collaboration",
+      "title": "Colaboración, obstáculos y ajustes",
+      "weight": 15,
+      "core_understanding": "El trabajo en una empresa implica dependencias, acuerdos y obstáculos; el estudiante distingue su aporte y explica cómo se adaptó a las condiciones reales.",
+      "why_relevant": "Muestra comprensión del proceso profesional además del producto final.",
+      "question_focus": "Efecto de una colaboración, dificultad o cambio mencionado en el reporte",
+      "artifact_sources": ["report"],
+      "artifact_cues": ["equipo", "colaboración", "dificultad", "reto", "cambio", "ajuste"],
+      "evidence_to_find": ["interacción de equipo, dificultad o ajuste en alguna actividad"],
+      "decisions_to_probe": ["coordinar una tarea", "responder a un obstáculo", "revisar un plan"],
+      "reflection_lenses": ["autoría", "revisión", "consecuencia"],
+      "acceptable_variations": ["trabajo individual supervisado o colaboración directa con compañeros"],
+      "avoid_assuming": ["que el estudiante tuvo autoridad para resolver por sí solo todos los obstáculos"]
+    },
+    {
+      "criterion_id": "work_learning",
+      "title": "Aprendizaje y transferencia profesional",
+      "weight": 15,
+      "core_understanding": "El estudiante puede reconocer qué aprendió de una experiencia concreta y en qué circunstancias ese aprendizaje le sería útil o requeriría adaptación.",
+      "why_relevant": "Conecta la estancia con el desarrollo de criterio profesional.",
+      "question_focus": "Aprendizaje derivado de una actividad específica y condiciones para aplicarlo de nuevo",
+      "artifact_sources": ["report"],
+      "artifact_cues": ["aprendizaje", "reflexión", "conclusión", "mejoraría", "siguiente"],
+      "evidence_to_find": ["aprendizaje, reflexión o conclusión vinculada con una actividad"],
+      "decisions_to_probe": ["revisar una práctica propia", "aplicar lo aprendido en otra situación"],
+      "reflection_lenses": ["transferencia", "revisión", "límite"],
+      "acceptable_variations": ["aprendizajes técnicos, de coordinación, comunicación o manejo de problemas"],
+      "avoid_assuming": ["que aprender implica haber dominado por completo una herramienta"]
+    }
+  ],
+  "oral_rubric": [
+    { "id": "work_context", "label": "Comprende la actividad y su responsabilidad", "weight": 20, "anchor": "Explica una actividad, su propósito y su propia participación." },
+    { "id": "work_decisions", "label": "Justifica decisiones de trabajo", "weight": 25, "anchor": "Relaciona una decisión documentada con las condiciones que la motivaron." },
+    { "id": "work_evidence", "label": "Interpreta y comprueba resultados", "weight": 25, "anchor": "Explica qué observó, cómo lo comprobó y qué puede concluir." },
+    { "id": "work_collaboration", "label": "Reconoce colaboración y ajustes", "weight": 15, "anchor": "Distingue aportes y explica cómo respondió a una condición real del trabajo." },
+    { "id": "work_learning", "label": "Reflexiona sobre el aprendizaje profesional", "weight": 15, "anchor": "Vincula un aprendizaje con una actividad y con una posible aplicación futura." }
+  ],
+  "interview_policy": {
+    "target_questions": 5,
+    "max_questions": 7,
+    "max_followups_per_topic": 1,
+    "style": "Conversación breve, neutral y vinculada a actividades del reporte; una pregunta a la vez.",
+    "prohibitions": ["No corregir ni calificar en voz alta", "No enseñar ni sugerir respuestas", "No pedir código fuente ni datos reservados de la empresa", "No atribuir al estudiante decisiones de todo el equipo", "No interpretar emociones como aprendizaje"]
+  },
+  "question_generation": {
+    "selection_rule": "Tomar una actividad, decisión o resultado que aparezca en el reporte de ese estudiante; no convertir la estancia en un examen genérico de programación.",
+    "abstraction_level": "specific",
+    "requires_artifact_anchor": true,
+    "one_question_at_a_time": true,
+    "no_expected_answer_in_question": true,
+    "no_correction_during_interview": true
+  },
+  "deliverable_requirements": {
+    "platform_upload": "Sube tu reporte individual en PDF, TXT o Markdown. Describe tu trabajo y sus resultados sin incluir contraseñas ni información reservada de la empresa."
+  }
+}

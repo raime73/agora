@@ -1,0 +1,11 @@
+{
+  "schema_version": "agora-course-v1",
+  "course_id": "estancia-laboral-tc3076",
+  "title": "Estancia laboral",
+  "code": "TC3076",
+  "instructors": [
+    { "id": "estancia-laboral-alberto-aguilar-gonzalez", "name": "Alberto Aguilar González" }
+  ],
+  "course_competency": "Explica y valora su participación en actividades profesionales de una empresa de desarrollo de software, las decisiones tomadas, sus resultados y los aprendizajes transferibles.",
+  "source": "Alta solicitada por el docente para reportes de actividades realizadas en una empresa de desarrollo de software."
+}

@@ -117,6 +117,7 @@ function selectOptions(select, items, valueKey, labelKey) {
     const option = document.createElement("option"); option.value = item[valueKey]; option.textContent = item[labelKey]; return option;
   }));
 }
+function courseLabel(course) { return course.code ? `${course.title} · ${course.code}` : course.title; }
 function renderActivityChoices(assignments) {
   const multiple = assignments.length > 1;
   $("assignmentLabel").classList.toggle("hidden", multiple);
@@ -544,5 +545,5 @@ try { const [catalog, storage] = await Promise.all([api("/api/catalog"), api("/a
   if (storage.mode === "drive") {
     $("storageDisclosure").textContent = "La entrega, las respuestas y las grabaciones se conservarán en una carpeta privada de Google Drive administrada por el proyecto. El docente accede a los expedientes mediante una contraseña. Todavía no hay borrado automático. No se graba tu pantalla. Puedes interrumpir la entrevista; quedará registrada como interrumpida y sin valoración.";
   }
-  selectOptions($("course"), state.catalog.courses, "course_id", "title"); updateCourse(); }
+  selectOptions($("course"), state.catalog.courses.map((course) => ({ ...course, display_name: courseLabel(course) })), "course_id", "display_name"); updateCourse(); }
 catch (error) { status("submissionStatus", error.message, true); }
