@@ -14,6 +14,7 @@ Obtener evidencia del aprendizaje auténtico mediante una entrevista oral indivi
 - Nombre y matrícula son datos declarados para localizar y vincular una entrega. Su coincidencia no acredita identidad. En el despliegue público, cada entrega y entrevista reciben claves aleatorias independientes guardadas en el navegador del estudiante; sus hashes quedan en Drive.
 - La página del estudiante está en `/` y el panel docente en `/admin`, sin enlace desde la página principal.
 - El consentimiento para grabar y los permisos de cámara y micrófono son pasos de la experiencia, independientes de la autenticación.
+- El estudiante puede reemplazar el archivo de una entrega si todavía no tiene entrevistas vinculadas. Si ya existe alguna entrevista, puede retirar la entrega de su lista y cargar otra; el registro retirado y su historial se conservan para el docente. Reemplazar y retirar requieren la clave de la entrega, no sólo nombre y matrícula.
 - `OPENAI_API_KEY` es una credencial del servidor para llamar a OpenAI; permanece en el entorno local y nunca se entrega al navegador. No es una credencial del alumno ni del docente.
 - El prototipo sin autenticación se ejecuta en `127.0.0.1`. El modo público usa Google Drive privado para registros y medios, carga directa de archivos y protección docente. El acceso estudiantil mediante clave de navegador no sustituye una identidad institucional.
 
@@ -52,11 +53,12 @@ La nueva prueba descrita en las Partes 1 y 2 usa propuestas de proyecto de un cu
 
 ## Decisiones pendientes para otra fase
 
-La identidad institucional, roles por docente, recuperación de acceso estudiantil y borrado programado siguen pendientes. La protección docente por contraseña y el vínculo estudiantil por clave de navegador son controles iniciales para la prueba pública; no acreditan quién respondió la entrevista.
+La identidad institucional, roles por docente, recuperación de acceso estudiantil, política de retención y borrado permanente siguen pendientes. La protección docente por contraseña y el vínculo estudiantil por clave de navegador son controles iniciales para la prueba pública; no acreditan quién respondió la entrevista. Retirar una entrega sólo la oculta al estudiante y bloquea nuevas entrevistas; no borra los datos conservados para el docente.
 
 ## Registro de decisiones
 
 - 2026-12-04: el propietario pidió publicación en Vercel para estudiantes reales, videos en Google Drive y acceso docente protegido. El piloto local sigue sin contraseña; el despliegue público exige las credenciales docentes y de Drive.
+- 2026-12-27: se permite reemplazar el archivo de una entrega antes de cualquier entrevista vinculada. Después de iniciar una entrevista, el estudiante puede retirar la entrega de su lista y subir una nueva, conservando el expediente y sus entrevistas para el docente.
 
 - 2026-12-03: el propietario aclaró explícitamente que, por el momento, Ágora no tendrá autenticación. Esta decisión acota los requisitos de acceso de la Parte 2 sin cambiar la finalidad pedagógica de la Parte 1.
 - 2026-12-03: el propietario pidió consentimiento, prueba de dispositivos e instrucciones en pantallas sucesivas, con inicio formal y grabación únicamente tras el último botón.

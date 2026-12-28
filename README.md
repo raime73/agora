@@ -8,6 +8,8 @@ El [contrato de contenido](docs/CONTRATO_JSON_DOCENTE.md) explica cómo cada tem
 
 La [especificación vigente](SPEC.md) distingue el piloto local del despliegue público. En el público, `/admin` exige una cuenta docente (Raime, Isa o Liz). El estudiante usa una clave aleatoria guardada en su navegador para volver a su entrega; nombre y matrícula no verifican identidad.
 
+Desde la lista de entregas, el estudiante puede reemplazar el archivo mientras no exista ninguna entrevista vinculada. Si ya hay una entrevista, puede retirar la entrega de su lista y cargar una nueva; el expediente retirado y sus entrevistas permanecen disponibles para el docente. Estas acciones requieren la clave aleatoria de esa entrega.
+
 ## Arranque local
 
 1. Copiar `.env.example` a `.env` y sustituir el marcador por una clave propia de OpenAI. En este equipo el `.env` local ya está configurado; nunca debe subirse a GitHub.
@@ -94,7 +96,7 @@ El alumno acepta explícitamente la grabación antes de probar los dispositivos.
 
 ## Estado y límites del piloto
 
-Esta versión se vincula a una entrega cargada en Ágora. La búsqueda usa matrícula y nombre, sin comprobar identidad institucional. El modo público protege el panel docente con contraseña y requiere la clave aleatoria de la entrega para retomarla desde el navegador donde se cargó. Si se borran los datos del navegador, el estudiante necesita volver a subir el trabajo. Todavía faltan inicio de sesión institucional, recuperación de sesiones, política de retención y borrado, pruebas de accesibilidad y pruebas con alumnos reales. El ejemplo recibido es una consigna, no una entrega estudiantil; aún no se ha comprobado la personalización de preguntas con un trabajo auténtico.
+Esta versión se vincula a una entrega cargada en Ágora. La búsqueda usa matrícula y nombre, sin comprobar identidad institucional. El modo público protege el panel docente con contraseña y requiere la clave aleatoria de la entrega para retomarla o administrarla desde el navegador donde se cargó. Si se borran los datos del navegador, el estudiante necesita volver a subir el trabajo. El estudiante puede reemplazar un archivo antes de cualquier entrevista o retirar una entrega de su lista; retirar no borra el expediente ni las entrevistas del docente. Todavía faltan inicio de sesión institucional, recuperación de sesiones, política de retención y borrado permanente, pruebas de accesibilidad y pruebas con alumnos reales. El ejemplo recibido es una consigna, no una entrega estudiantil; aún no se ha comprobado la personalización de preguntas con un trabajo auténtico.
 
 En Vercel se graban video y voz y se guardan en Drive; el análisis facial y vocal que depende de Python y `ffmpeg` permanece disponible sólo en local. No participa en la valoración del aprendizaje.
 
