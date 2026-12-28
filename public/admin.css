@@ -13,6 +13,13 @@
 .criteria-editor .editor-content{padding-top:12px}
 .editor-current{background:var(--soft);border-left:3px solid var(--accent);padding:10px 14px;margin:12px 0 18px}
 .editor-current p{margin:3px 0}
+.active-criteria{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0 18px;background:#fff}
+.active-criteria>summary{font-weight:700;color:var(--accent);cursor:pointer}
+.active-criteria-content{padding-top:8px}
+.active-criteria-content h4{margin:14px 0 6px}
+.active-criterion{border-top:1px solid var(--line);padding:10px 0}
+.active-criterion h5{margin:0 0 6px}
+.active-criterion p{margin:5px 0}
 .editor-criterion{border:1px solid var(--line);padding:15px;margin:12px 0;background:#fff}
 .editor-criterion h4{margin:0 0 10px}
 .editor-criterion textarea{width:100%;min-height:72px}

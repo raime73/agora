@@ -83,12 +83,37 @@ function showCurrentCriteria() {
   clearEditorProposal();
   const assignment = editorAssignment();
   const box = $("editorCurrent"); box.replaceChildren();
-  if (!assignment) return;
+  const details = $("activeCriteriaDetails");
+  const content = $("activeCriteriaContent");
+  content.replaceChildren();
+  if (!assignment) {
+    details.classList.add("hidden");
+    $("teacherGuidance").value = "";
+    return;
+  }
+  details.classList.remove("hidden");
+  details.querySelector("summary").textContent = `Ver especificaciones activas · versión ${assignment.version}`;
   box.append(el("strong", `${assignment.title} · versión ${assignment.version}`));
   const list = el("ul");
   for (const item of assignment.criteria) list.append(el("li", `${item.label} · ${item.weight} %`));
   box.append(list);
-  $("teacherGuidance").value = assignment.assessment_revision?.teacher_text || "";
+  const revision = assignment.assessment_revision;
+  content.append(el("p", revision?.updated_at
+    ? `Última actualización: ${date(revision.updated_at)}`
+    : "Especificación base de la actividad.", "muted"));
+  content.append(el("h4", "Enfoque del docente"));
+  content.append(el("p", revision?.teacher_text || "No se guardó texto docente adicional en esta versión."));
+  content.append(el("h4", "Criterios y porcentajes"));
+  for (const criterion of assignment.criteria) {
+    const card = el("article", undefined, "active-criterion");
+    card.append(el("h5", `${criterion.label} · ${criterion.weight} %`),
+      labelValue("Qué debe demostrar el alumno", criterion.anchor),
+      labelValue("Comprensión que se busca observar", criterion.core_understanding),
+      labelValue("Por qué importa", criterion.why_relevant),
+      labelValue("Enfoque de la pregunta", criterion.question_focus));
+    content.append(card);
+  }
+  $("teacherGuidance").value = revision?.teacher_text || "";
   editorStatus("Escribe o dicta el enfoque que quieres aplicar a esta actividad.");
 }
 function populateEditorAssignments() {
