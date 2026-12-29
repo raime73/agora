@@ -34,6 +34,8 @@ flowchart TD
 
 Ágora pregunta por evidencia, fundamentos, alternativas, límites, uso de IA y contribución personal. No te dice durante la entrevista si una respuesta es correcta, no te da pistas y no muestra una calificación al terminar. Si falla la transcripción, puedes escribir la respuesta en el campo de respaldo. Si interrumpes la sesión, queda sin valoración.
 
+En tu lista puedes reemplazar el archivo si todavía no tiene entrevistas. Si ya hay alguna, puedes retirar la entrega de tu lista y subir otra. El docente conserva la entrega retirada y las entrevistas asociadas; para reemplazar o retirar necesitas el acceso guardado en el navegador donde registraste la entrega.
+
 La grabación empieza sólo después de pulsar el botón final de inicio. La casilla de análisis facial y vocal posterior es opcional y no influye en la valoración académica.
 
 La grabación se detiene al terminar la defensa. Entonces aparece una encuesta de siete afirmaciones sobre la experiencia y un comentario opcional. Sus respuestas no afectan la nota.

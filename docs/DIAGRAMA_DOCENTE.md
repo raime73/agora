@@ -32,10 +32,11 @@ flowchart TD
 - **Ficha Word:** materia, tarea, archivos esperados y un bloque por conocimiento que desea observar. Los pesos de los temas deben sumar 100.
 - **Skill de conversión:** transforma la ficha en JSON de materia y actividad; marca campos vacíos o contradicciones para que el docente los corrija.
 - **Actividad JSON:** guarda la intención docente, evidencias a buscar, decisiones a explorar, criterios orales y reglas de pregunta. Un proyecto final distinto tendría su propio JSON.
+- **Editor en `/admin`:** el docente describe su enfoque, revisa y ajusta la propuesta de criterios y activa una nueva versión. Puede volver a desplegar **Ver especificaciones activas** para consultar el texto docente, los criterios, sus pesos y sus descripciones.
 - **Entrega:** el estudiante carga el reporte colectivo y puede añadir la bitácora individual si está separada.
 
 ## Qué recibe al revisar
 
 El panel `http://127.0.0.1:3100/admin` muestra la entrega extraída, la bitácora, los turnos de la entrevista, el video y la encuesta final. Al pulsar **Generar valoración**, Ágora devuelve observaciones por criterio con citas de las respuestas y un puntaje propuesto sólo cuando la evidencia es suficiente. El docente puede registrar una revisión local y solicitar aparte el análisis facial y vocal sólo si el estudiante marcó la autorización opcional; ambos quedan fuera de la nota.
 
-**Alcance actual:** la ficha Word se convierte con una skill; todavía no hay un editor dentro de la web. Es un piloto local sin autenticación docente ni institucional y sin publicación automática de resultados al alumno. La rúbrica oral propuesta necesita calibración docente antes de emplearse como calificación oficial.
+**Alcance actual:** la ficha Word se convierte con una skill y el editor web permite revisar las especificaciones activas de cada actividad. Es un piloto local sin autenticación docente ni institucional y sin publicación automática de resultados al alumno. La rúbrica oral propuesta necesita calibración docente antes de emplearse como calificación oficial.

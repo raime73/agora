@@ -9,13 +9,14 @@ import { considerFollowup, createRealtimeCall, evaluateInterview, planInterview 
 import { proposeAssessmentEdit } from "./lib/ai.js";
 import { buildAssessmentRevision, editableCriteria } from "./lib/assignment-editor.js";
 import { attemptExpired, attemptStatus, hasAttemptLimit } from "./lib/attempts.js";
+import { canReplaceSubmission } from "./lib/submission-management.js";
 import { CONSENT_VERSION, recordConsent } from "./lib/consent.js";
 import { SURVEY_ITEMS, SURVEY_VERSION, summarizeSurveys, validateSurvey } from "./lib/survey.js";
 import { extractTextFromBytes } from "./lib/extract.js";
 import { clearTeacherCookie, isTeacher, parseTeacherUsers, teacherCookie, teacherIdentity } from "./lib/teacher-auth.js";
 import { interviewCounts } from "./public/interview-selection.js";
 import { seekableVideo, sendLocalAttachment, sendLocalMedia } from "./lib/local-video.js";
-import { downloadDriveFile, initiateDriveUpload, listStoredJson, openDriveVideo, readStoredJson as readJson, uploadDriveChunk,
+import { deleteDriveFile, downloadDriveFile, initiateDriveUpload, listStoredJson, openDriveVideo, readStoredJson as readJson, uploadDriveChunk,
   storageMode, verifyDriveFile, writeStoredJson as writeJson } from "./lib/storage.js";
 
 const exec = promisify(execFile);
@@ -235,25 +236,97 @@ async function createSubmission(req, res) {
     warning: [submission.extraction_warning, submission.individual_log_warning].filter(Boolean).join(" ") || null, attempts,
     individual_log_chars: logText.length, next: "Inicia la defensa oral." });
 }
+function submissionKeyMatches(submission, key) {
+  const expected = String(submission.submission_key_hash || "");
+  const received = hash(String(key || ""));
+  return expected.length === received.length && crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(received));
+}
+async function replaceSubmission(req, res, submissionId) {
+  if (!isId(submissionId)) return error(res, 400, "Entrega inválida.");
+  const input = await inputJson(req, storageMode === "drive" ? 1024 * 1024 : 36 * 1024 * 1024);
+  const submission = await readJson(submissionPath(submissionId));
+  if (!submissionKeyMatches(submission, input.submission_key)) return error(res, 403, "La clave no autoriza cambios en esta entrega.");
+  const sessions = await listStored(path.join(DATA, "sessions"));
+  if (submission.withdrawn_at) return error(res, 409, "Esta entrega ya fue retirada.");
+  if (!submission.file_extension) return error(res, 409, "Esta actividad no tiene un archivo que se pueda reemplazar.");
+  if (!canReplaceSubmission(submission, sessions)) return error(res, 409, "Ya existe una entrevista vinculada. Retira esta entrega y carga la versión corregida como una nueva.");
+  if (!input.file?.name || !(storageMode === "drive" ? input.file.file_id : input.file.base64))
+    return error(res, 400, "Adjunta la versión corregida en PDF, TXT o Markdown.");
+  const extension = path.extname(String(input.file.name)).toLowerCase();
+  if (![".pdf", ".txt", ".md"].includes(extension)) return error(res, 400, "Formato admitido: PDF, TXT o Markdown.");
+  const bytes = storageMode === "drive"
+    ? await downloadDriveFile((await verifyDriveFile(input.file.file_id, { kind: "files", maxBytes: 12 * 1024 * 1024 })).id)
+    : Buffer.from(input.file.base64, "base64");
+  if (!bytes.length || bytes.length > 12 * 1024 * 1024) return error(res, 413, "El archivo debe medir entre 1 byte y 12 MB.");
+  if (extension === ".pdf" && bytes.subarray(0, 5).toString() !== "%PDF-") return error(res, 400, "El archivo no parece un PDF válido.");
+  if (hash(bytes) === submission.file_sha256) return error(res, 409, "El archivo es idéntico al que ya está guardado.");
+  const extracted = await extractTextFromBytes(bytes, extension);
+  const text = safeText(extracted, 50000);
+  if (text.length < 100) return error(res, 422, "Se extrajo muy poco texto. Si el PDF está escaneado, agrega una versión con texto seleccionable.");
+  const localFileName = storageMode === "local" ? `work-${id()}${extension}` : null;
+  if (localFileName) {
+    const dir = path.join(DATA, "files", submissionId);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, localFileName), bytes, { mode: 0o600 });
+  }
+  const previous = { localFileName: submission.local_file_name || `work${submission.file_extension || ""}`,
+    driveFileId: submission.drive_file_id };
+  const updated = { ...submission, original_filename: path.basename(input.file.name).slice(0, 200),
+    file_sha256: hash(bytes), file_extension: extension, drive_file_id: storageMode === "drive" ? input.file.file_id : null,
+    local_file_name: localFileName, extraction_chars: text.length, extracted_text: text,
+    extraction_warning: extracted.length > 50000 ? "Texto truncado a 50 000 caracteres." : null,
+    updated_at: new Date().toISOString(), replacement_count: (submission.replacement_count || 0) + 1 };
+  try { await writeJson(submissionPath(submissionId), updated); }
+  catch (cause) {
+    if (localFileName) await fs.rm(path.join(DATA, "files", submissionId, localFileName), { force: true });
+    throw cause;
+  }
+  let cleanupWarning = null;
+  try {
+    if (storageMode === "drive" && previous.driveFileId) await deleteDriveFile(previous.driveFileId, "files");
+    if (storageMode === "local") await fs.rm(path.join(DATA, "files", submissionId, previous.localFileName), { force: true });
+  } catch (cause) {
+    console.error("No se pudo retirar el archivo anterior de la entrega:", cause.message);
+    cleanupWarning = " La versión anterior quedó almacenada; avisa al docente para que pueda revisarlo.";
+  }
+  json(res, 200, { submission_id: submissionId, original_filename: updated.original_filename,
+    extraction_chars: text.length, warning: [updated.extraction_warning, cleanupWarning].filter(Boolean).join(" ") || null });
+}
+async function withdrawSubmission(req, res, submissionId) {
+  if (!isId(submissionId)) return error(res, 400, "Entrega inválida.");
+  const input = await inputJson(req);
+  const submission = await readJson(submissionPath(submissionId));
+  if (!submissionKeyMatches(submission, input.submission_key)) return error(res, 403, "La clave no autoriza cambios en esta entrega.");
+  if (!submission.withdrawn_at) {
+    submission.withdrawn_at = new Date().toISOString();
+    submission.updated_at = submission.withdrawn_at;
+    await writeJson(submissionPath(submissionId), submission);
+  }
+  json(res, 200, { submission_id: submissionId, withdrawn_at: submission.withdrawn_at });
+}
 async function lookupSubmission(req, res) {
   const input = await inputJson(req);
   configured(input.course_id, input.assignment_id, input.teacher_id);
   const submissions = await listStored(path.join(DATA, "submissions"));
+  const sessions = await listStored(path.join(DATA, "sessions"));
   const matches = submissions
     .filter((item) => item.student_id === safeText(input.student_id, 70) && item.student_name.toLocaleLowerCase("es") === safeText(input.student_name, 120).toLocaleLowerCase("es") &&
       item.course_id === input.course_id && item.assignment_id === input.assignment_id && item.teacher_id === input.teacher_id &&
+      !item.withdrawn_at &&
       (storageMode === "local" || (item.submission_key_hash && hash(String(input.access_keys?.[item.submission_id] || "")) === item.submission_key_hash)))
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
   const attempts = hasAttemptLimit(input.course_id)
-    ? attemptStatus(submissions, await listStored(path.join(DATA, "sessions")), input) : null;
-  json(res, 200, { submissions: matches.map(({ submission_id, created_at, team, axis, original_filename }) =>
-    ({ submission_id, created_at, team, axis, original_filename, attempts })) });
+    ? attemptStatus(submissions, sessions, input) : null;
+  json(res, 200, { submissions: matches.map(({ submission_id, created_at, team, axis, original_filename, file_extension, assignment_id }) =>
+    ({ submission_id, assignment_id, created_at, team, axis, original_filename, file_extension,
+      can_replace: Boolean(file_extension) && canReplaceSubmission({ submission_id }, sessions), attempts })) });
 }
 async function startSession(req, res) {
   const input = await inputJson(req);
   const consent = { ...recordConsent(input.consent), storage_mode: storageMode };
   if (!isId(input.submission_id)) return error(res, 400, "Entrega inválida.");
   const submission = await readJson(submissionPath(input.submission_id));
+  if (submission.withdrawn_at) return error(res, 409, "Esta entrega fue retirada. Busca otra entrega o carga una nueva versión.");
   await refreshAssignment(submission.assignment_id);
   if (safeText(input.student_id, 70) !== submission.student_id) return error(res, 403, "La matrícula no corresponde a la entrega.");
   if (storageMode === "drive" && hash(String(input.submission_key || "")) !== submission.submission_key_hash) return error(res, 403, "Esta entrega no pertenece a este navegador.");
@@ -549,6 +622,10 @@ export async function handler(req, res) {
     if (req.method === "POST" && pathname === "/api/uploads/chunk") return await proxyUploadChunk(req, res);
     if (req.method === "POST" && pathname === "/api/submissions") return await createSubmission(req, res);
     if (req.method === "POST" && pathname === "/api/submissions/lookup") return await lookupSubmission(req, res);
+    if (req.method === "POST" && parts[0] === "api" && parts[1] === "submissions" && parts.length === 4) {
+      if (parts[3] === "replace") return await replaceSubmission(req, res, parts[2]);
+      if (parts[3] === "withdraw") return await withdrawSubmission(req, res, parts[2]);
+    }
     if (req.method === "POST" && pathname === "/api/sessions") return await startSession(req, res);
     if (req.method === "POST" && parts[0] === "api" && parts[1] === "sessions" && parts.length === 4) {
       const sessionId = parts[2];
@@ -632,7 +709,10 @@ export async function handler(req, res) {
       const originalName = parts[4] === "report" ? submission.original_filename : submission.individual_log_filename;
       const fileId = parts[4] === "report" ? submission.drive_file_id : submission.individual_drive_file_id;
       if (!fileId) return error(res, 404, "Archivo no disponible.");
-      return await sendLocalAttachment(res, path.join(DATA, "files", parts[3], parts[4]), originalName);
+      const localFileName = parts[4] === "report"
+        ? submission.local_file_name || `work${submission.file_extension || ""}`
+        : submission.individual_local_file_name || `individual-log${path.extname(originalName || "")}`;
+      return await sendLocalAttachment(res, path.join(DATA, "files", parts[3], localFileName), originalName);
     }
     if (req.method === "GET") return await staticFile(req, res, pathname);
     error(res, 404, "Ruta no encontrada.");

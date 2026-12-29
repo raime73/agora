@@ -2,6 +2,7 @@ import { createAnswerBuffer } from "./answer-buffer.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { catalog: null, submissionId: null, submissionKey: null, sessionId: null, sessionKey: null, storageMode: "local", question: null, stage: "studentPanel", deviceReady: false,
+  replacingSubmission: null,
   stream: null, pc: null, channel: null, remoteStream: null, audioContext: null,
   meterContext: null, meterFrame: null,
   mixedDestination: null, videoRecorder: null, audioRecorder: null, videoChunks: [], audioChunks: [],
@@ -143,6 +144,8 @@ function updateCourse() {
 }
 function updateAssignment() {
   const assignment = state.catalog.assignments.find((item) => item.assignment_id === $("assignment").value);
+  if (state.replacingSubmission && state.replacingSubmission.assignment_id !== assignment?.assignment_id)
+    state.replacingSubmission = null;
   for (const button of $("assignmentChoices").querySelectorAll("button"))
     button.setAttribute("aria-pressed", String(button.dataset.assignmentId === assignment?.assignment_id));
   const exam = assignment?.assessment_mode === "concept_exam";
@@ -177,6 +180,9 @@ function savedSubmissionKeys() {
   return keys;
 }
 function chooseSubmission(item) {
+  state.replacingSubmission = null;
+  const assignment = state.catalog.assignments.find((entry) => entry.assignment_id === $("assignment").value);
+  $("uploadBtn").textContent = assignment?.assessment_mode === "concept_exam" ? "Continuar al consentimiento" : "Guardar entrega";
   const submissionKey = item.submission_key || savedSubmissionKeys()[item.submission_id] || null;
   if (state.storageMode === "drive" && !submissionKey) return status("submissionStatus", "La clave de esta entrega no está en este navegador; vuelve a adjuntar el trabajo.", true);
   if (item.attempts?.remaining === 0) return status("submissionStatus", "Ya utilizaste los tres intentos de esta actividad. Consulta a tu docente.", true);
@@ -198,7 +204,43 @@ function showSubmissions(items) {
     const card = element("div", undefined, "card");
     const info = element("div"); info.append(element("strong", item.original_filename || "Examen de conceptos"), element("small", `${item.team || "Equipo"} · ${new Date(item.created_at).toLocaleString("es-MX")}${item.attempts ? ` · ${item.attempts.remaining} de ${item.attempts.limit} intentos disponibles` : ""}`));
     const button = element("button", item.original_filename ? "Elegir entrega" : "Elegir examen", "secondary"); button.type = "button"; button.disabled = item.attempts?.remaining === 0; button.onclick = () => chooseSubmission(item);
-    card.append(info, button); $("submissionList").append(card);
+    card.append(info, button);
+    const key = item.submission_key || savedSubmissionKeys()[item.submission_id];
+    if (item.can_replace) {
+      const replace = element("button", state.replacingSubmission?.submission_id === item.submission_id ? "Cancelar reemplazo" : "Reemplazar archivo", "secondary");
+      replace.type = "button"; replace.disabled = !key;
+      replace.onclick = () => {
+        if (state.replacingSubmission?.submission_id === item.submission_id) {
+          state.replacingSubmission = null;
+          $("uploadBtn").textContent = "Guardar entrega";
+          $("workFile").value = "";
+          status("submissionStatus", "Reemplazo cancelado.");
+          showSubmissions(items);
+          return;
+        }
+        state.replacingSubmission = { ...item, submission_key: key };
+        $("uploadBtn").textContent = "Reemplazar entrega";
+        $("workFile").value = "";
+        status("submissionStatus", "Selecciona la versión corregida y pulsa «Reemplazar entrega».");
+        showSubmissions(items);
+        $("workFile").click();
+      };
+      card.append(replace);
+    }
+    const withdraw = element("button", "Retirar de mi lista", "secondary");
+    withdraw.type = "button"; withdraw.disabled = !key;
+    withdraw.onclick = async () => {
+      if (!window.confirm("La entrega dejará de aparecer en tu lista y no podrás volver a seleccionarla. El docente conservará esta entrega y sus entrevistas; podrás cargar una nueva versión. Esta acción no se puede deshacer desde aquí. ¿Retirarla?")) return;
+      withdraw.disabled = true;
+      try {
+        await post(`/api/submissions/${item.submission_id}/withdraw`, { submission_key: key });
+        state.replacingSubmission = null;
+        await lookup();
+        status("submissionStatus", "Entrega retirada de tu lista. El expediente se conserva para el docente.");
+      } catch (error) { status("submissionStatus", error.message, true); withdraw.disabled = false; }
+    };
+    card.append(withdraw);
+    $("submissionList").append(card);
   }
 }
 async function fileBase64(file) {
@@ -245,6 +287,24 @@ async function uploadSubmission() {
   const data = identity();
   const assignment = state.catalog.assignments.find((item) => item.assignment_id === data.assignment_id);
   const exam = assignment?.assessment_mode === "concept_exam";
+  if (state.replacingSubmission) {
+    const target = state.replacingSubmission;
+    if (!file) return status("submissionStatus", "Selecciona el archivo corregido antes de reemplazar la entrega.", true);
+    if (file.size > 12 * 1024 * 1024) return status("submissionStatus", "El límite es 12 MB.", true);
+    $("uploadBtn").disabled = true;
+    status("submissionStatus", "Validando y reemplazando la entrega...");
+    try {
+      const result = await post(`/api/submissions/${target.submission_id}/replace`, {
+        submission_key: target.submission_key, file: await submissionFile(file)
+      });
+      state.replacingSubmission = null;
+      $("uploadBtn").textContent = exam ? "Continuar al consentimiento" : "Guardar entrega";
+      showSubmissions([{ ...target, original_filename: result.original_filename, can_replace: true }]);
+      status("submissionStatus", `Entrega reemplazada. Se extrajeron ${result.extraction_chars.toLocaleString("es-MX")} caracteres.${result.warning ? ` ${result.warning}` : ""}`);
+    } catch (error) { status("submissionStatus", error.message, true); }
+    finally { $("uploadBtn").disabled = false; }
+    return;
+  }
   if (!exam && !file) return status("submissionStatus", "Selecciona el archivo de la entrega.", true);
   if (!exam && file.size > 12 * 1024 * 1024) return status("submissionStatus", "El límite es 12 MB.", true);
   const group = assignment?.artifact_expectations?.report?.scope === "team";
@@ -254,12 +314,16 @@ async function uploadSubmission() {
     const result = await post("/api/submissions", exam ? data : { ...data, file: await submissionFile(file) });
     try { localStorage.setItem(`agora-submission:${result.submission_id}`, result.submission_key); } catch {}
     chooseSubmission({ submission_id: result.submission_id, submission_key: result.submission_key, original_filename: exam ? null : file.name, attempts: result.attempts });
-    showSubmissions([{ submission_id: result.submission_id, original_filename: exam ? null : file.name, team: data.team || data.student_name, created_at: new Date().toISOString(), attempts: result.attempts }]);
+    showSubmissions([{ submission_id: result.submission_id, assignment_id: data.assignment_id, submission_key: result.submission_key, can_replace: !exam,
+      original_filename: exam ? null : file.name, team: data.team || data.student_name, created_at: new Date().toISOString(), attempts: result.attempts }]);
     status("submissionStatus", exam ? "Examen preparado. Revisa el consentimiento antes de continuar." : `Entrega guardada. Se extrajeron ${result.extraction_chars.toLocaleString("es-MX")} caracteres.${result.warning ? ` ${result.warning}` : ""}`);
   } catch (error) { status("submissionStatus", error.message, true); }
   finally { $("uploadBtn").disabled = false; }
 }
 async function lookup() {
+  state.replacingSubmission = null;
+  const assignment = state.catalog.assignments.find((entry) => entry.assignment_id === $("assignment").value);
+  $("uploadBtn").textContent = assignment?.assessment_mode === "concept_exam" ? "Continuar al consentimiento" : "Guardar entrega";
   const data = identity();
   if (!data.student_id || !data.student_name) return status("submissionStatus", "Escribe matrícula y nombre completo para buscar.", true);
   status("submissionStatus", "Buscando entrega...");
